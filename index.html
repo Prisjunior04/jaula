@@ -1612,7 +1612,7 @@ const meX=()=>{$('mA').value=sv.apo||'';$('mN').value=sv.nat!=null?sv.nat:'';for
 $('mA').oninput=e=>{sv.apo=e.target.value.trim();save()};$('mN').onchange=e=>{sv.nat=e.target.value===''?null:+e.target.value;save()};$('mX').onclick=()=>{audio();CR?creator(true):creator()};
 {const o=$('bMe').onclick;$('bMe').onclick=()=>{o();meX()}}
 
-let last=performance.now(),slow=0,run=true;const loop=t=>{if(!run)return;const raw=Math.max(0,t-last),d=Math.min(.05,raw/1000);last=t;if(raw<200)ft+=(raw-ft)*.04;if(WC.on){if(ft>23.5&&q0>.42&&++slow>24){q0=Math.max(.42,q0-.08);slow=0;ft=19}else if(ft<15&&q0<WC.q0&&++slow>240){q0=Math.min(WC.q0,q0+.05);slow=0}}else if(!CFG.q&&ft>24&&q0>.55&&++slow>60){q0-=.12;slow=0;ft=17}WC.ft=ft;step(d);render(d);requestAnimationFrame(loop)};
+let last=performance.now(),slow=0,run=true;const loop=t=>{if(!run)return;const raw=Math.max(0,t-last),d=Math.min(.05,raw/1000);last=t;if(raw<200)ft+=(raw-ft)*.04;if(WC.on){if(ft>23.5&&q0>.42&&++slow>24){q0=Math.max(.42,q0-.08);slow=0;ft=19}else if(ft<15&&q0<WC.q0&&++slow>240){q0=Math.min(WC.q0,q0+.05);slow=0}}else if(!CFG.q&&ft>24&&q0>.55&&++slow>60){q0-=.12;slow=0;ft=17}WC.ft=ft;if(WC.on&&WC.pump&&!WC.busy&&performance.now()-WC.lastSend>20)WC.pump();step(d);render(d);requestAnimationFrame(loop)};
 // ---------- modo cámara: tu peleador de carrera copia tus movimientos (MediaPipe Pose Landmarker) ----------
 // Las imágenes de la cámara se procesan solo en este dispositivo: no se guardan ni se envían.
 const WC={on:false,ready:false,cal:null,calN:0,calBuf:null,w:0,seen:-9,blk:false,mx:0,my:0,stream:null,wk:null,lm:null,busy:false,lastSend:0,fps:0,ms:0,act:'',actT:0,
@@ -1656,7 +1656,7 @@ function wcCalStep(S,I0,t){const b=WC.calBuf;b.push({t,S:S.map(p=>[...p]),I0:{v:
  const sm=wcM(A[11],A[12]),hm=wcM(A[23],A[24]),U=wcNz(wcV(sm,hm));let L=wcV(A[23],A[24]);if(wcL(L)<.05)L=wcV(A[11],A[12]);L=wcNz(wcV(L,U.map(u=>u*wcD(L,U))));const Fw=wcX(L,U);
  const I1={v:b[b.length-1].I0.v,x:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.x[i],0)/b.length),y:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.y[i],0)/b.length)};
  const ax={L,U,F:Fw},m=wcMeasure(A,I1,ax);
- WC.cal={ax,m,len:m.hand.map(h=>Math.max(.42,Math.min(.8,h.len))),sw:wcL(wcV(A[11],A[12])),pl:m.hand[1].r[2]>m.hand[0].r[2]+.04?1:0};WC.calN=0;WC.h=[{},{}];WC.hd={t:0};wcFilters();wcStatus();toneS(660,990,.16,.12,'triangle')}
+ WC.cal={ax,m,len:m.hand.map(h=>Math.max(.42,Math.min(.8,h.len))),sw:wcL(wcV(A[11],A[12])),pl:m.hand[1].r[2]>m.hand[0].r[2]+.04?1:0};WC.calN=0;WC.h=[{},{}];WC.hd={t:0};WC.mb=null;wcFilters();wcStatus();toneS(660,990,.16,.12,'triangle')}
 // reconoce golpes, guardia, esquivas y pasos
 function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  // recorrido de cada puño (metros, relativo a su hombro y escalado al largo del brazo):
@@ -1667,9 +1667,9 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
   if(WC.dbg)WC.dbg.push([t.toFixed(2),sd,x.toFixed(2),y.toFixed(2),z.toFixed(2),st.toFixed(2),h.cd|0].join(' '));
   // rearme: el puño vuelve a la guardia (o pasó medio segundo)
   if(h.cd&&t-h.ft>.22&&(st<h.fs-.18||t-h.ft>.55))h.cd=0;
-  if(h.cd||H_.length<3||t-(WC.lf||0)<.2||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
+  if(h.cd||H_.length<2||t-(WC.lf||0)<.2||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
   let xo=-9,yn=9,zn=9,sn=9,tY=0,tX=0,pre=-9;for(const e of H_){if(e.x>xo){xo=e.x;tX=e.t}if(e.y<yn){yn=e.y;tY=e.t}if(e.z<zn)zn=e.z;if(e.st<sn)sn=e.st}for(const e of H_){if(e.t>=tY)break;if(e.y>pre)pre=e.y}
-  const gy0=c0.hand[sd].rs[1]/u,gx=xo-x,gy=y-yn,gz=z-zn,gs=st-sn,wind=xo-c0.hand[sd].rs[0]*o/u,dip=pre>yn+.1?gy0-yn:0;let k=null,v=0;
+  const gy0=c0.hand[sd].rs[1]/u,gx=xo-x,gy=y-yn,gz=z-zn,gs=st-sn,wind=xo-c0.hand[sd].rs[0]*o/u,dip=pre>yn+.1?Math.max(gy0,Math.min(pre,gy0+.12))-yn:0;let k=null,v=0;
   if(gx>.34*s&&x<-.08&&wind>.1&&tX<t){k='hook';v=gx+.3}
   else if(dip>.16*s&&gy>.4*s&&y>gy0+.12&&tY<t&&wind<.17){k='upper';v=gy}
   else if(st>.86&&gs>.26*s&&(gy>.2*s&&y-gy0>.36*s||gz>.1*s)&&dip<.16&&wind<.17){k=sd==c.pl?'jab':'cross';v=gs+Math.max(gy,gz)}
@@ -1701,7 +1701,9 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>.24*s){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok&&f.dg>0&&f.dgk!='weave'){f.dg=0;dodge(f,'weave');f.dgk='weave'}}
  if(fire&&ok)wcFire(fire);if(fire){WC.act=(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
  // pasos: acercarte/alejarte (largo del tronco en la imagen, no cambia al girar) y moverte a los lados (cadera)
- if((CFG.wcm??1)&&m.img&&c0.img){const busy=H.cd||H.pd||t-recent<.35,ix=c0.img.x-m.img.x,rw=m.img.tl/c0.img.tl-1,dz=(v,z)=>Math.abs(v)<z?0:(v-Math.sign(v)*z)/(1-z);
+ if((CFG.wcm??1)&&m.img&&c0.img){const mb=WC.mb||(WC.mb={x:c0.img.x,tl:c0.img.tl,t}),kb=Math.min(1,Math.max(0,t-mb.t)/2.2);mb.t=t;mb.x+=(m.img.x-mb.x)*kb;mb.tl+=(m.img.tl-mb.tl)*kb;
+  // la referencia sigue despacio tu posición: un paso mueve al peleador un momento y luego se queda quieto (no se va solo contra la reja)
+  const busy=H.cd||H.pd||t-recent<.35,ix=mb.x-m.img.x,rw=m.img.tl/mb.tl-1,dz=(v,z)=>Math.abs(v)<z?0:(v-Math.sign(v)*z)/(1-z);
   const tx=busy?0:cl(dz(cl(ix/.16,-1,1),.45),-1,1),ty=busy?0:cl(dz(cl(rw/.32,-1,1),.5),-1,1)*(1-.6*Math.abs(tx)),k=Math.min(1,(t-(WC.mt||t))*8);WC.mt=t;WC.mx+=(tx-WC.mx)*k;WC.my+=(ty-WC.my)*k;if(Math.abs(WC.mx)<.02)WC.mx=0;if(Math.abs(WC.my)<.02)WC.my=0}else{WC.mx=WC.my=0}}
 const wcCtl=()=>WC.on&&WC.cal&&!WC.calN&&mode=='fight'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].cx&&performance.now()/1000-WC.seen<.35;
 function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=e.sd==WC.cal.pl?0:1;
@@ -1716,12 +1718,12 @@ function wcPose(f,G){const on=wcCtl()&&!f.down&&!f.win&&!(f.fall>.02)&&!f.gp&&!f
  const ls=c.pl?-1:1,tw=cl(m.tw-c0.tw,-.9,.9)*ls,ln=cl(m.ln-c0.ln,-.5,.6),sd=cl(m.sd-c0.sd,-.5,.5)*ls;
  G[I.tw]+=-tw*.85*wd;G[I.ln]+=ln*.9*wd;G[I.sd]+=sd*.8*wd;G[I.hx]+=cl((m.nose[0]-c0.nose[0])*.35,-.08,.08)*ls*wd;
  if(m.leg!=null&&c0.leg!=null)G[I.hy]+=cl((m.leg-c0.leg)*.9,-.28,.05)*wd;
-  for(const s of[0,1]){const sl=s==c.pl?0:1,ls=c.pl?-1:1,b=sl?I.Rx:I.Lx,q=m.hand[s],q0=c0.hand[s],dx=cl(q.r[0]-q0.r[0],-.35,.35),dy=cl(q.r[1]-q0.r[1],-.45,.35),dz=cl(q.r[2]-q0.r[2],-.25,.35);
+  for(const s of[0,1]){const sl=s==c.pl?0:1,ls=c.pl?-1:1,b=sl?I.Rx:I.Lx,q=m.hand[s],q0=c0.hand[s],dx=cl(q.r[0]-q0.r[0],-.35,.35),dy=cl((q.r[1]-q0.r[1])*.6,-.35,.18),dz=cl(q.r[2]-q0.r[2],-.25,.35);
   G[b]+=dx*ls*.95*wd;G[b+1]+=dy*.95*wd;G[b+2]+=dz*.7*wd;
   const eo=cl(((q.e[0]-q0.e[0])*(s?-1:1))*2.2,-.3,.8);G[sl?I.eR:I.eL]+=eo*wd;G[sl?I.sR:I.sL]+=cl((q.rs[1]-q0.rs[1])*.08,-.02,.04)*wd}}
 // ---------- cámara, detector y vista previa ----------
 function wcStatus(){const s=$('wcS'),t=$('wcT'),pm=$('wcMsg');let txt='',cls='';
- if(!WC.on){txt='Cámara apagada';cls=''}else if(!WC.ready){txt=WC.load||'Preparando detector…';cls='w'}else if(WC.calN>0){txt=WC.vis?`Quieto en guardia… ${Math.round((WC.calP||0)*100)}%`:'Ponte frente a la cámara';cls='w'}else if(!WC.vis){txt='No te veo: ponte frente a la cámara';cls='w'}else if(!WC.cal){txt='Te veo. Toca Calibrar';cls='w'}else{txt='Te veo · '+Math.round(WC.fps)+' fps';cls='ok'}
+ if(!WC.on){txt='Cámara apagada';cls=''}else if(!WC.ready){txt=WC.load||'Preparando detector…';cls='w'}else if(WC.calN>0){txt=WC.vis?`Quieto en guardia… ${Math.round((WC.calP||0)*100)}%`:'Ponte frente a la cámara';cls='w'}else if(!WC.vis){txt='No te veo: ponte frente a la cámara';cls='w'}else if(!WC.cal){txt='Te veo. Toca Calibrar';cls='w'}else{txt='Te veo · '+Math.round(WC.fps)+' fps · '+(WC.dev||'CPU')+' '+Math.round(WC.msA||WC.ms||0)+' ms · '+(WC.mode=='worker'?'en paralelo':'hilo principal');cls='ok'}
  if(s){s.textContent=txt;s.className=cls}if(t){t.textContent=cls=='ok'?Math.round(WC.fps)+' fps':!WC.vis&&WC.ready?'No te veo':WC.calN>0?'Calibrando':'…';t.className=cls}if(pm&&WC.err)pm.textContent=WC.err;wcBtns()}
 function wcBtns(){const has=!!CR,on=WC.on;$('wcOn').hidden=on;$('wcOff').hidden=!on;$('wcCal').hidden=!(on&&WC.ready);$('wcCal').textContent=WC.cal?'Volver a calibrar':'Calibrar';
  const go=on&&WC.ready&&WC.cal&&has;$('wcGo').disabled=!go;$('wcCar').disabled=!go;$('wcNo').hidden=has;
@@ -1744,23 +1746,28 @@ async function wcStart(){if(WC.on)return;audio();WC.err='';$('wcMsg').textConten
 function wcInit(model){return new Promise((res,rej)=>{let done=false,w;const fb=async()=>{if(done)return;done=true;try{w&&w.terminate()}catch(e){}WC.wk=null;try{await wcMain(model.slice?model:model);res()}catch(e){rej(e)}};
  try{w=new Worker('cam/pose-worker.js',{type:'module'})}catch(e){return fb()}
  const to=setTimeout(fb,25000);w.onerror=()=>{clearTimeout(to);fb()};
- w.onmessage=e=>{const m=e.data;if(m.t=='ready'){if(done)return;done=true;clearTimeout(to);WC.wk=w;WC.mode='worker';res()}else if(m.t=='err'){clearTimeout(to);fb()}else if(m.t=='r'){WC.busy=false;if(!m.skip){WC.ms=m.ms;wcResult(m.d,m.ts);wcDraw()}}};
+ w.onmessage=e=>{const m=e.data;if(m.t=='ready'){if(done)return;done=true;clearTimeout(to);WC.wk=w;WC.mode='worker';WC.dev='CPU';res()}else if(m.t=='err'){clearTimeout(to);fb()}else if(m.t=='dev'){WC.dev=m.dev;wcStatus()}else if(m.t=='r'){WC.inf=Math.max(0,(WC.inf||0)-1);WC.busy=WC.inf>=2;if(!m.skip){WC.ms=m.ms;WC.msA=(WC.msA||m.ms)+(m.ms-(WC.msA||m.ms))*.1;wcResult(m.d,m.ts);wcDraw()}}};
  const copy=model.slice(0);w.postMessage({t:'init',model:copy},[copy])})}
 async function wcMain(model){const mod=await import(new URL('cam/vision_bundle.mjs',location.href).href),fs=await mod.FilesetResolver.forVisionTasks(new URL('cam',location.href).href);
- WC.lm=await mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate:'CPU'},runningMode:'VIDEO',numPoses:1});WC.mode='main'}
+ WC.lm=await mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:new Uint8Array(model),delegate:'CPU'},runningMode:'VIDEO',numPoses:1});WC.mode='main';WC.dev='CPU';WC.mod=mod;WC.fs=fs;WC.model=model}
+// hilo principal: si el procesador va lento prueba la tarjeta gráfica con imágenes reales y se queda con la más rápida
+function wcMainDev(){const ms=WC.ms;WC.mN=(WC.mN||0)+1;
+ if(WC.gt=='test'){WC.gN++;if(WC.gN>3)WC.gA+=(ms-WC.gA)*(WC.gN<7?.5:.15);if(WC.gN>=18){if(WC.gA<WC.cA*.85){WC.dev='GPU';WC.msA=WC.gA;try{WC.lmC.close()}catch(e){}}else{WC.lm=WC.lmC;try{WC.lmG.close()}catch(e){}WC.lmG=null}WC.gt='done';wcStatus()}return}
+ WC.msA=(WC.msA||ms)+(ms-(WC.msA||ms))*.1;
+ if(!WC.gt&&WC.mN>12&&WC.msA>20&&WC.mod){WC.gt='load';WC.mod.PoseLandmarker.createFromOptions(WC.fs,{baseOptions:{modelAssetBuffer:new Uint8Array(WC.model),delegate:'GPU'},runningMode:'VIDEO',numPoses:1}).then(g=>{if(!WC.on){g.close();return}WC.lmC=WC.lm;WC.lmG=g;WC.lm=g;WC.gt='test';WC.gN=0;WC.gA=0;WC.cA=WC.msA}).catch(()=>{WC.gt='done'})}}
 function wcLoop(){if(!WC.on)return;const v=$('wcVid');clearTimeout(WC.loopT);
- const go=()=>{if(!WC.on)return;const nowp=performance.now(),gap=WC.mode=='main'?(WC.ft>24?50:33):(WC.ft>25&&q0<=.43?30:15);
+ const go=WC.pump=()=>{clearTimeout(WC.loopT);if(!WC.on)return;const nowp=performance.now(),gap=WC.mode=='main'?(WC.ft>24?50:33):28;
   if(document.hidden||WC.busy||v.readyState<2||nowp-WC.lastSend<gap){WC.loopT=setTimeout(go,WC.busy?8:Math.max(4,gap-(nowp-WC.lastSend)));return}
   const vw=v.videoWidth,vh=v.videoHeight;if(vw)WC.ar=vh/vw;if(!vw){WC.loopT=setTimeout(go,50);return}
   const c=WC.cvs||(WC.cvs=document.createElement('canvas')),sc=Math.min(1,256/Math.max(vw,vh));c.width=Math.round(vw*sc);c.height=Math.round(vh*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   WC.lastSend=nowp;const ts=Math.round(nowp);
-  if(WC.mode=='worker'&&WC.wk&&self.createImageBitmap){WC.busy=true;createImageBitmap(c).then(b=>{if(!WC.wk){b.close&&b.close();return}WC.wk.postMessage({t:'f',b,ts},[b])}).catch(()=>{WC.busy=false});WC.loopT=setTimeout(go,gap)}
-  else if(WC.lm){let r=null;const t0=performance.now();try{r=WC.lm.detectForVideo(c,ts)}catch(e){}WC.ms=performance.now()-t0;const a=r&&r.landmarks&&r.landmarks[0],w=r&&r.worldLandmarks&&r.worldLandmarks[0];let d=null;
+  if(WC.mode=='worker'&&WC.wk&&self.createImageBitmap){WC.inf=(WC.inf||0)+1;WC.busy=WC.inf>=2;createImageBitmap(c).then(b=>{if(!WC.wk){b.close&&b.close();return}WC.wk.postMessage({t:'f',b,ts},[b])}).catch(()=>{WC.inf=Math.max(0,WC.inf-1);WC.busy=WC.inf>=2});WC.loopT=setTimeout(go,gap)}
+  else if(WC.lm){let r=null;const t0=performance.now();try{r=WC.lm.detectForVideo(c,ts)}catch(e){if(WC.lm===WC.lmG){WC.lm=WC.lmC;WC.dev='CPU'}}WC.ms=performance.now()-t0;wcMainDev();const a=r&&r.landmarks&&r.landmarks[0],w=r&&r.worldLandmarks&&r.worldLandmarks[0];let d=null;
    if(a&&w){d=new Float32Array(WCN*7);for(let i=0;i<WCN;i++){const p=a[i],q=w[i],k=i*7;d[k]=p.x;d[k+1]=p.y;d[k+2]=p.z;d[k+3]=p.visibility??1;d[k+4]=q.x;d[k+5]=q.y;d[k+6]=q.z}}wcResult(d,ts);wcDraw();WC.loopT=setTimeout(go,gap)}
   else WC.loopT=setTimeout(go,100)};go()}
 function wcStop(){clearTimeout(WC.loopT);if(WC.stream)for(const t of WC.stream.getTracks())t.stop();WC.stream=null;for(const id of['wcVid','wcVid2']){const v=$(id);if(v){v.pause();v.srcObject=null}}
- try{WC.wk&&WC.wk.postMessage({t:'close'})}catch(e){}setTimeout(()=>{try{WC.wk&&WC.wk.terminate()}catch(e){}WC.wk=null},300);try{WC.lm&&WC.lm.close()}catch(e){}WC.lm=null;
- if(WC.on&&WC.q0)q0=CFG.q==2?.62:CFG.q==1?1:Math.max(q0,.55);WC.on=false;WC.ready=false;WC.busy=false;WC.calN=0;WC.vis=0;WC.blk=false;WC.mx=WC.my=0;WC.w=0;WC.sm=null;WC.pv=null;wcStatus();for(const id of['wcC','wcC2']){const c=$(id);c&&c.getContext('2d').clearRect(0,0,c.width,c.height)}}
+ try{WC.wk&&WC.wk.postMessage({t:'close'})}catch(e){}setTimeout(()=>{try{WC.wk&&WC.wk.terminate()}catch(e){}WC.wk=null},300);try{WC.lm&&WC.lm.close()}catch(e){}for(const k of['lmC','lmG'])try{WC[k]&&WC[k]!==WC.lm&&WC[k].close()}catch(e){}WC.lm=WC.lmC=WC.lmG=null;WC.gt='';WC.mN=0;WC.msA=0;
+ if(WC.on&&WC.q0)q0=CFG.q==2?.62:CFG.q==1?1:Math.max(q0,.55);WC.on=false;WC.ready=false;WC.busy=false;WC.inf=0;WC.calN=0;WC.vis=0;WC.blk=false;WC.mx=WC.my=0;WC.w=0;WC.sm=null;WC.pv=null;wcStatus();for(const id of['wcC','wcC2']){const c=$(id);c&&c.getContext('2d').clearRect(0,0,c.width,c.height)}}
 // esqueleto encima de la vista previa (en espejo, como un espejo de verdad)
 const WCB=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function wcDraw(){const big=!$('wcP').hidden,c=$(big?'wcC':'wcC2'),v=$(big?'wcVid':'wcVid2');if(!c||c.offsetParent===null)return;const W=c.clientWidth,H=c.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(c.width!=Math.round(W*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}

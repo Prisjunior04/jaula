@@ -3,24 +3,19 @@
 // Las imágenes nunca salen del dispositivo: no se guardan ni se envían a ningún sitio.
 import {PoseLandmarker} from './vision_bundle.mjs';
 
-let lm = null, busy = false, files = null, model = null, n = 0, avg = 0, triedGPU = false;
+let lm = null, busy = false, pend = null, files = null, model = null, n = 0, avg = 0, triedGPU = false;
 const opts = d => ({
   baseOptions: {modelAssetBuffer: new Uint8Array(model), delegate: d},
   runningMode: 'VIDEO', numPoses: 1,
   minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5
 });
-// si el procesador va justo (>22 ms por imagen), prueba la tarjeta gráfica y se queda con lo más rápido
-async function tryGPU() {
+// si el procesador va justo, prueba la tarjeta gráfica con imágenes reales y se queda con la más rápida
+let gpu = null, phase = 'cpu', gN = 0, gAvg = 0, cAvg = 0;
+async function startGPU() {
   triedGPU = true;
-  try {
-    const g = await PoseLandmarker.createFromOptions(files, opts('GPU'));
-    const c = new OffscreenCanvas(256, 192), x = c.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, 256, 192);
-    let t = 0; const T0 = 1;
-    for (let i = 0; i < 6; i++) { const t0 = performance.now(); g.detectForVideo(c, T0 + i * 40); if (i > 1) t += performance.now() - t0; }
-    if (t / 4 < avg * .8) { const old = lm; lm = g; n = 0; avg = t / 4; try { old.close(); } catch (e) {} postMessage({t: 'gpu'}); } else g.close();
-  } catch (e) {}
+  try { gpu = await PoseLandmarker.createFromOptions(files, opts('GPU')); phase = 'gpu-test'; gN = 0; gAvg = 0; cAvg = avg; }
+  catch (e) { gpu = null; phase = 'cpu'; postMessage({t: 'dev', dev: 'CPU', why: 'sin GPU'}); }
 }
-
 const pack = r => {
   const a = r && r.landmarks && r.landmarks[0], w = r && r.worldLandmarks && r.worldLandmarks[0];
   if (!a || !w) return null;
@@ -33,6 +28,26 @@ const pack = r => {
   }
   return o;
 };
+
+async function run(m) {
+    const b = m.b;
+    busy = true;
+    let d = null, ms = 0;
+    const use = phase === 'gpu-test' || phase === 'gpu' ? gpu : lm;
+    try { const t0 = performance.now(); d = pack(use.detectForVideo(b, m.ts)); ms = performance.now() - t0; }
+    catch (err) { postMessage({t: 'warn', e: String(err && err.message || err)}); if (use === gpu) { phase = 'cpu'; try { gpu.close(); } catch (e) {} gpu = null; } }
+    b.close && b.close();
+    if (phase === 'gpu-test' && use === gpu) {
+      gN++; if (gN > 3) gAvg += (ms - gAvg) * (gN < 7 ? .5 : .15);
+      if (gN >= 18) {
+        if (gAvg < cAvg * .85) { phase = 'gpu'; try { lm.close(); } catch (e) {} lm = gpu; avg = gAvg; postMessage({t: 'dev', dev: 'GPU'}); }
+        else { phase = 'cpu'; try { gpu.close(); } catch (e) {} gpu = null; postMessage({t: 'dev', dev: 'CPU'}); }
+      }
+    } else if (use === lm) { n++; avg += (ms - avg) * (n < 5 ? .5 : .1); }
+    busy = false;
+    postMessage({t: 'r', ts: m.ts, d, ms}, d ? [d.buffer] : []);
+    if (!triedGPU && n > 12 && avg > 20) { busy = true; await startGPU(); busy = false; }
+}
 
 onmessage = async e => {
   const m = e.data;
@@ -47,17 +62,14 @@ onmessage = async e => {
       postMessage({t: 'err', e: String(err && err.message || err)});
     }
   } else if (m.t === 'f') {
-    const b = m.b;
-    if (!lm || busy) { b.close && b.close(); postMessage({t: 'r', ts: m.ts, d: null, skip: 1}); return; }
-    busy = true;
-    let d = null, ms = 0;
-    try { const t0 = performance.now(); d = pack(lm.detectForVideo(b, m.ts)); ms = performance.now() - t0; n++; avg += (ms - avg) * (n < 5 ? .5 : .1); } catch (err) { postMessage({t: 'warn', e: String(err && err.message || err)}); }
-    b.close && b.close();
-    busy = false;
-    postMessage({t: 'r', ts: m.ts, d, ms}, d ? [d.buffer] : []);
-    if (!triedGPU && n > 30 && avg > 22 && typeof OffscreenCanvas !== 'undefined') { busy = true; await tryGPU(); busy = false; }
+    // si llega una imagen mientras se procesa otra, se guarda solo la más nueva (sin retraso acumulado)
+    if (!lm) { m.b.close && m.b.close(); postMessage({t: 'r', ts: m.ts, d: null, skip: 1}); return; }
+    if (busy) { if (pend) { pend.b.close && pend.b.close(); postMessage({t: 'r', ts: pend.ts, d: null, skip: 1}); } pend = m; return; }
+    await run(m);
+    while (pend && !busy) { const q = pend; pend = null; await run(q); }
   } else if (m.t === 'close') {
     try { lm && lm.close(); } catch (err) {}
+    try { gpu && gpu !== lm && gpu.close(); } catch (err) {}
     lm = null;
     close();
   }
