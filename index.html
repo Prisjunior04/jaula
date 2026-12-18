@@ -107,7 +107,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <div class="lb">Moverte con el cuerpo (pasos)</div><div class="sw" id="wcMov"></div>
 <details id="wcHow"><summary>Cómo colocarte y qué reconoce</summary>
 <p>Apoya el teléfono de frente, a la altura del pecho o un poco más abajo, a unos 2 metros, con buena luz. Que se te vea al menos de la cintura para arriba (mejor el cuerpo entero). Al activar la cámara, quédate un segundo quieto en guardia para calibrar.</p>
-<dl><dt>Jab</dt><dd>Estira recta la mano de adelante.</dd><dt>Directo</dt><dd>Estira recta la mano de atrás.</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza a un lado, agáchate o échate atrás.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
+<dl><dt>Jab</dt><dd>Estira recta la mano que tu peleador tiene adelante (la izquierda si es diestro). Tu brazo izquierdo mueve su brazo izquierdo y el derecho, el derecho.</dd><dt>Directo</dt><dd>Estira recta la mano que tu peleador tiene atrás (la derecha si es diestro).</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza a un lado, agáchate o échate atrás.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
 <p>Tus brazos, tronco, cadera y cabeza también mueven al peleador entre golpe y golpe. Los botones de la pantalla siguen funcionando.</p></details>
 <p class="wcPr">La imagen se procesa solo en este dispositivo: no se graba ni se envía a ningún sitio. La cámara se apaga al tocar Detener o al cerrar el juego.</p>
 <button class="b" id="wcBk">Volver</button>
@@ -1688,7 +1688,7 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
   const gy0=G_.y/u,gx=xo-x,gy=y-yn,gz=z-zn,gs=st-sn,wind=xo-G_.x*o/u,dip=pre>yn+.1?Math.max(gy0,Math.min(pre,gy0+.12))-yn:0;let k=null,v=0;
   if(gx>.34*s&&x<-.08&&wind>.1&&tX<t){k='hook';v=gx+.3}
   else if(dip>.16*s&&gy>.4*s&&y>gy0+.12&&tY<t&&wind<.17){k='upper';v=gy}
-  else if(st>.86&&gs>.26*s&&(gy>.2*s&&y-gy0>.36*s||gz>.1*s)&&dip<.16&&wind<.17){k=sd==c.pl?'jab':'cross';v=gs+Math.max(gy,gz)}
+  else if(st>.86&&gs>.26*s&&(gy>.2*s&&y-gy0>.36*s||gz>.1*s)&&dip<.16&&wind<.17){k=wcHand(f,sd)?'cross':'jab';v=gs+Math.max(gy,gz)}
   h.act=Math.max(wind,dip-.06,0);
   if(k&&h.vm<(WC.vmin??2)*s){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'lento',k,sd,h.vm.toFixed(2)].join(' '));k=null}
   if(k){const body=c0.leg!=null&&m.leg!=null&&m.leg-c0.leg<-.14;(WC.cand||(WC.cand=[])).push({k,sd,body,v,t,st,dbg:[gx,gy,gz,gs,dip,wind,h.vm,WC.h[1-sd].vm||0].map(x=>x.toFixed(2)).join(' ')})}}
@@ -1716,8 +1716,8 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
    else if(P.dd>.24*s)k='weave';
    else if(Math.abs(P.dl)>.17*s&&(P.dd>.1*s||Math.abs(P.tw)<.3&&Math.abs(P.dl)>.2*s)){k='slip';side=Math.sign(P.dl)}
    else if(Math.abs(P.tw)>.4*s&&Math.abs(P.dl)>.11&&P.dd<.1&&P.a[P.tw>0?0:1]<.12&&P.t-recent>.55)k='body';
-   if(k=='body'){const sd=P.tw>0?0:1;H.cd=1;H.ft=t;WC.lf=t;const hh=WC.h[sd];hh.cd=1;hh.ft=t;hh.fs=1;fire={k:sd==c.pl?'jab':'cross',sd,body:1};if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'body',sd,P.tw.toFixed(2),P.dl.toFixed(2)].join(' '))}
-   else if(k){H.cd=1;H.ft=t;H.k=k;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));if(ok&&f.dg<=0){dodge(f,k);f.dgk=k;if(k=='slip'&&f.dg>0)f.dgs=side*(c.pl?-1:1)}}
+   if(k=='body'){const sd=P.tw>0?0:1;H.cd=1;H.ft=t;WC.lf=t;const hh=WC.h[sd];hh.cd=1;hh.ft=t;hh.fs=1;fire={k:wcHand(f,sd)?'cross':'jab',sd,body:1};if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'body',sd,P.tw.toFixed(2),P.dl.toFixed(2)].join(' '))}
+   else if(k){H.cd=1;H.ft=t;H.k=k;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));if(ok&&f.dg<=0){dodge(f,k);f.dgk=k;if(k=='slip'&&f.dg>0)f.dgs=side*f.m}}
    else if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'nada',P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2),P.a.map(v=>v.toFixed(2))].join(' '))}}
  // la esquiva lateral que termina en agachada se convierte en agachada
  if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>.24*s){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok&&f.dg>0&&f.dgk!='weave'){f.dg=0;dodge(f,'weave');f.dgk='weave'}}
@@ -1727,8 +1727,10 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
   // la referencia sigue despacio tu posición: un paso mueve al peleador un momento y luego se queda quieto (no se va solo contra la reja)
   const busy=H.cd||H.pd||t-recent<.35,ix=mb.x-m.img.x,rw=m.img.tl/mb.tl-1,dz=(v,z)=>Math.abs(v)<z?0:(v-Math.sign(v)*z)/(1-z);
   const tx=busy?0:cl(dz(cl(ix/.16,-1,1),.45),-1,1),ty=busy?0:cl(dz(cl(rw/.32,-1,1),.5),-1,1)*(1-.6*Math.abs(tx)),k=Math.min(1,(t-(WC.mt||t))*8);WC.mt=t;WC.mx+=(tx-WC.mx)*k;WC.my+=(ty-WC.my)*k;if(Math.abs(WC.mx)<.02)WC.mx=0;if(Math.abs(WC.my)<.02)WC.my=0}else{WC.mx=WC.my=0}}
+// tu brazo izquierdo mueve el brazo izquierdo del peleador y el derecho el derecho (0 = mano adelantada del peleador, 1 = mano de atrás)
+const wcHand=(f,sd)=>(sd==0)==(f.m>0)?0:1;
 const wcCtl=()=>WC.on&&WC.cal&&!WC.calN&&mode=='fight'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].cx&&performance.now()/1000-WC.seen<.35;
-function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=e.sd==WC.cal.pl?0:1;
+function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=wcHand(f,e.sd);
  // gancho y uppercut con la mano que usaste (throwP alterna mano si se repite: se le indica cuál)
  if(e.k=='hook'||e.k=='upper')f.lh=want==d.a?null:{a:d.a,t:now};audio();throwP(f,e.k,e.body)}
 // imitación: tus brazos, tronco, cadera y cabeza mueven el esqueleto del peleador (por encima de su guardia)
@@ -1738,10 +1740,10 @@ function wcPose(f,G){const on=wcCtl()&&!f.down&&!f.win&&!(f.fall>.02)&&!f.gp&&!f
  const bs={hy:g.hy,hx:0,hz:0,tw:g.tw,ln:g.ln,sd:0,hp:.1,hw:0};for(const k in bs)G[I[k]]=mix(G[I[k]],bs[k],.6*wd);
  for(let i=0;i<3;i++){G[I.Lx+i]=mix(G[I.Lx+i],g.L[i],.6*wd);G[I.Rx+i]=mix(G[I.Rx+i],g.R[i],.6*wd)}
  // tronco: relativo a tu postura de los últimos segundos (si estás quieto, el peleador queda quieto); zona muerta contra el temblor
- const B=WC.hd&&WC.hd.b,dzn=(v,z)=>Math.abs(v)<z?0:v-Math.sign(v)*z,ls=c.pl?-1:1,tw=cl(dzn(m.tw-(B?B.tw:c0.tw),.06),-.8,.8)*ls,ln=cl(dzn(m.ln-(B?B.ln:c0.ln),.04),-.45,.5),sd=cl(dzn(m.sd-c0.sd,.05),-.4,.4)*ls;
+ const B=WC.hd&&WC.hd.b,dzn=(v,z)=>Math.abs(v)<z?0:v-Math.sign(v)*z,ls=f.m,tw=cl(dzn(m.tw-(B?B.tw:c0.tw),.06),-.8,.8)*ls,ln=cl(dzn(m.ln-(B?B.ln:c0.ln),.04),-.45,.5),sd=cl(dzn(m.sd-c0.sd,.05),-.4,.4)*ls;
  G[I.tw]+=-tw*.8*wd;G[I.ln]+=ln*.85*wd;G[I.sd]+=sd*.7*wd;G[I.hx]+=cl(dzn(m.nose[0]-(B?B.n[0]:c0.nose[0]),.03)*.35,-.07,.07)*ls*wd;
  if(m.leg!=null&&c0.leg!=null)G[I.hy]+=cl((m.leg-c0.leg)*.9,-.28,.05)*wd;
-  for(const s of[0,1]){const sl=s==c.pl?0:1,ls=c.pl?-1:1,b=sl?I.Rx:I.Lx,q=m.hand[s],q0=c0.hand[s],
+  for(const s of[0,1]){const sl=wcHand(f,s),ls=f.m,b=sl?I.Rx:I.Lx,q=m.hand[s],q0=c0.hand[s],
    // cada brazo por separado; si ese brazo se ve con poca confianza, vuelve suave a la guardia
    cf=WC.hv=WC.hv||[1,1];const vv=WC.pv&&WC.pv.v?Math.min(WC.pv.v[13+s],WC.pv.v[15+s]):1;cf[s]+=((vv>.6?1:0)-cf[s])*.15;const hw=wd*cf[s],
    dx=cl(dzn(q.r[0]-q0.r[0],.035),-.25,.25),dy=cl(dzn(q.r[1]-q0.r[1],.035)*.55,-.3,.15),dz=cl(dzn(q.r[2]-q0.r[2],.035),-.2,.25);
