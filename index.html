@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <h1>Jaula</h1><p class="sub">MMA · solo puños</p><p id="rec">Solo puños. Tres asaltos. Seis rivales hasta el cinturón.</p>
 <div class="mg"><button class="b p" id="bFight">Jugar</button><button class="b p" id="bCar">Modo carrera</button>
 <button class="b p" id="wcB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Jugar con cámara</button>
-<button class="b" id="bTrain">Entrenamiento</button><button class="b" id="bRf">Manoplas y palos</button>
+<button class="b" id="bTrain">Entrenamiento</button>
 <button class="b" id="bGym">Gimnasio</button><button class="b" id="bMe">Personalización</button>
 <button class="b" id="bRank">Clasificación mundial</button><button class="b" id="bRec">Récord e historial</button>
 <button class="b" id="bHof">Salón de la fama</button><button class="b" id="bCfg">Configuración</button>
@@ -1450,7 +1450,7 @@ function rfGo(from){audio();const i0=CFG.int;CFG.int=0;try{start(0,true)}finally
  F[0]=mk(me,0,RZ0,0);F[1]=mk(coach('mano'),0,RZ1,PI);$('n0').textContent=F[0].c.n;$('n1').textContent='Entrenador';$('wcP').hidden=true;
  RFX={from,wait:1,t:0,sc:0,k:0,mx:0,lv:3,sp:CFG.rfs??0,it:[],nx:.6,n:0,lp:null,dg:-9,dgo:0,done:0,cT:0,np:0,hp:0,nb:0,hb:0};rfUI(1);rfLabel(null);rfHud();wcBtns();
  const E=$('rfE'),sp=()=>`<div class="sw" id="rfV">${RFV.map((v,i)=>`<button aria-pressed="${(CFG.rfs??0)==i}">${v.n}</button>`).join('')}</div>`;
- E.innerHTML=`<h2>Manoplas y palos</h2><p>Tu entrenador te lanza manoplas, una detrás de otra. Arriba sale el golpe que tienes que tirar y con qué mano. Golpea cada manopla con el brazo de su lado. Cuando venga un palo, agáchate o esquiva. Tienes 3 vidas y ${RDUR} segundos.</p><p style="opacity:.8">${rfCam()?'Usando la cámara.':'Sin cámara: usa los botones de golpe y Esquiva (o activa la cámara en Jugar con cámara).'}</p><div class="lb">Velocidad</div>${sp()}<button class="b p" id="rfB">Empezar</button>`;E.hidden=false;
+ E.innerHTML=`<h2>Manoplas y palos</h2><p>Tu entrenador te lanza manoplas, una detrás de otra. Arriba sale el golpe que tienes que tirar y con qué mano. Golpea cada manopla con el brazo de su lado. Cuando venga un palo, agáchate o esquiva. Tienes 3 vidas y ${RDUR} segundos.</p><p style="opacity:.8">Usando la cámara: tira los golpes y agáchate con tu cuerpo.</p><div class="lb">Velocidad</div>${sp()}<button class="b p" id="rfB">Empezar</button>`;E.hidden=false;
  const bind=()=>[...$('rfV').children].forEach((b,i)=>b.onclick=()=>{audio();CFG.rfs=i;save();if(RFX)RFX.sp=i;$('rfV').outerHTML=sp();bind()});bind();
  $('rfB').onclick=()=>{audio();E.hidden=true;if(RFX){RFX.wait=0;S.bell(1);rfCue('¡Vamos!','w')}}}
 function rfHud(){const R=RFX;if(!R)return;$('rfS').textContent=R.sc;$('rfT').textContent=fmt(Math.max(0,Math.ceil(RDUR-R.t)));$('rfL').textContent='♥'.repeat(R.lv)+'♡'.repeat(3-R.lv);$('rfK').textContent=R.k>1?'Racha '+R.k:''}
@@ -1481,7 +1481,7 @@ function rfHit(o){const R=RFX;if(!R||!R.it.includes(o)||o.st!='ok')return;const[
  rfCue(!ty?'Bien, pero era '+NAME[o.pk].toLowerCase():pf?'¡Perfecto!':R.k>=5&&R.k%5==0?'¡Racha de '+R.k+'!':'¡Bien!',ty?'ok':'w');rfHud()}
 function rfEnd(why){const R=RFX;if(!R||R.done)return;R.done=1;const best=Math.max(sv.rfb||0,R.sc),rec=R.sc>0&&R.sc>(sv.rfb||0);sv.rfb=best;save();S.bell(2);
  const E=$('rfE');E.innerHTML=`<h2>${why=='lv'?'Sin vidas':'¡Tiempo!'}</h2><p><b style="font-size:24px">${R.sc} puntos</b>${rec?'<br>¡Nuevo récord!':''}</p><p>Manoplas: ${R.hp} de ${R.np} (con el golpe pedido: ${R.ty||0})<br>Palos esquivados: ${R.hb} de ${R.nb}<br>Mejor racha: ${R.mx}<br>Tu récord: ${best}</p><div class="row"><button class="b p" id="rfA">Otra vez</button><button class="b" id="rfX">Salir</button></div>`;E.hidden=false;
- $('rfA').onclick=()=>rfGo(R.from);$('rfX').onclick=()=>{audio();home();if(R.from=='cam')wcOpen()}}
+ $('rfA').onclick=()=>{if(rfCam())rfGo('cam');else{audio();home();wcOpen()}};$('rfX').onclick=()=>{audio();home();wcOpen()}}
 function rfStep(d){const R=RFX,[a,b]=F;if(!R||!a||!b)return;a.x=0;a.z=RZ0;a.vx=a.vz=0;b.x=0;b.z=RZ1;b.vx=b.vz=0;a.st=b.st=100;a.hp=b.hp=100;b.ev=null;b.q=null;if(b.p&&!b.p.demo)b.p=null;
  if(R.cT>0&&(R.cT-=d)<=0)$('rfC').style.opacity=0;
  if(R.wait||R.done||mode!='fight')return;R.t+=d;const V_=RFV[R.sp];
@@ -1500,7 +1500,7 @@ function rfDraw(){const R=RFX;if(!R)return;
  if(!rfPad)rfPad=dyn(...gridM(24,14,(u,w)=>{const a=u*2*PI,b=w*PI,s=Math.sin(b);return[Math.cos(a)*s*.14,Math.sin(a)*s*.17,-Math.cos(b)*.06]},(u,w)=>w<.13?[.8,.03,.04,.6]:w<.17?[.9,.9,.88,.5]:[.035,.035,.04,.55]));
  if(!rfBar)rfBar=dyn(...gridM(36,8,(u,w)=>{const a=w*2*PI;return[(u-.5)*1.9,Math.cos(a)*.034,Math.sin(a)*.034]},u=>Math.floor(u*36)%6==0?[.92,.9,.86,.5]:[.62,.04,.05,.55]));
  for(const o of R.it){const[p,s,r]=rfPos(o);if(s<=.01)continue;const m=o.k=='pad'?mul(T(p[0],p[1],p[2]),mul(RY(r[0]),RX(r[1]))):mul(T(p[0],p[1],p[2]),RZ(o.ang));for(let i=0;i<12;i++)m[i]*=s;dynD(o.k=='pad'?rfPad:rfBar,m)}}
-$('wcRf').onclick=()=>{if(WC.cal)rfGo('cam')};$('bRf').onclick=()=>rfGo('menu');
+$('wcRf').onclick=()=>{if(rfCam())rfGo('cam')};
 
 // ---------- cámara y dibujo
 let camAz=null,dbg=null,eye=[2,1.7,3],tgt=[0,1.3,0],camYaw=0,q0=1,ft=16,W=0,H=0;
