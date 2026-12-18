@@ -1675,7 +1675,7 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/A,x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u;
   const H_=h.hs||(h.hs=[]);H_.push({t,x,y,z,st});while(H_.length&&t-H_[0].t>.42)H_.shift();
   // velocidad del puño (brazos/segundo): un golpe es rápido; levantar o mover el brazo, no
-  {const V_=h.vs||(h.vs=[]);let v=0;for(let j=H_.length-2;j>=0&&t-H_[j].t<=.26;j--){const e=H_[j],dt=t-e.t;if(dt>=.05){v=Math.hypot(x-e.x,y-e.y,z-e.z)/dt*(dt>.13?1.35:1);break}}V_.push({t,v});{let e0=H_[0];for(const e of H_){if(t-e.t<=.16){e0=e;break}}h.dv=[x-e0.x,y-e0.y,z-e0.z]}while(V_.length&&t-V_[0].t>.3)V_.shift();h.vm=V_.reduce((a,e)=>Math.max(a,e.v),0)}
+  {const V_=h.vs||(h.vs=[]);let v=0;for(let j=H_.length-2;j>=0&&t-H_[j].t<=.26;j--){const e=H_[j],dt=t-e.t;if(dt>=.05){v=Math.hypot(x-e.x,y-e.y,z-e.z)/dt*(dt>.13?1.35:1);break}}V_.push({t,v});{let e0=H_[0];for(let j=H_.length-2;j>=0;j--){if(t-H_[j].t>=.05){e0=H_[j];if(t-H_[j].t>=.15)break}}h.dv=[x-e0.x,y-e0.y,z-e0.z]}while(V_.length&&t-V_[0].t>.3)V_.shift();h.vm=V_.reduce((a,e)=>Math.max(a,e.v),0)}
   if(WC.dbg)WC.dbg.push([t.toFixed(2),sd,x.toFixed(2),y.toFixed(2),z.toFixed(2),st.toFixed(2),h.cd|0].join(' '));
   // rearme: el puño vuelve a la guardia (o pasó medio segundo)
   if(h.cd&&t-h.ft>.22&&(st<h.fs-.18||t-h.ft>.55))h.cd=0;
@@ -1767,7 +1767,7 @@ async function wcStart(){if(WC.on)return;audio();WC.err='';$('wcMsg').textConten
  if(!WC.on)return;WC.ready=true;wcFilters();wcStatus();wcLoop();if(!WC.cal)wcCalStart()}
 // detector en un hilo aparte (Worker); si el navegador no puede, en el hilo principal con menos fotogramas
 function wcInit(model){return new Promise((res,rej)=>{let done=false,w;const fb=async()=>{if(done)return;done=true;try{w&&w.terminate()}catch(e){}WC.wk=null;try{await wcMain(model.slice?model:model);res()}catch(e){rej(e)}};
- try{w=new Worker('cam/pose-worker.js?v=4',{type:'module'})}catch(e){return fb()}
+ try{w=new Worker('cam/pose-worker.js?v=5',{type:'module'})}catch(e){return fb()}
  const to=setTimeout(fb,25000);w.onerror=()=>{clearTimeout(to);fb()};
  w.onmessage=e=>{const m=e.data;if(m.t=='ready'){if(done)return;done=true;clearTimeout(to);WC.wk=w;WC.mode='worker';WC.dev='CPU';res()}else if(m.t=='err'){clearTimeout(to);fb()}else if(m.t=='dev'){WC.dev=m.dev;wcStatus()}else if(m.t=='r'){WC.inf=Math.max(0,(WC.inf||0)-1);WC.busy=WC.inf>=2;if(!m.skip){WC.ms=m.ms;WC.msA=(WC.msA||m.ms)+(m.ms-(WC.msA||m.ms))*.1;wcResult(m.d,m.ts);wcDraw()}}};
  const copy=model.slice(0);w.postMessage({t:'init',model:copy},[copy])})}
