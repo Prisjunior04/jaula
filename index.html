@@ -1744,7 +1744,7 @@ async function wcStart(){if(WC.on)return;audio();WC.err='';$('wcMsg').textConten
  if(!WC.on)return;WC.ready=true;wcFilters();wcStatus();wcLoop();if(!WC.cal)wcCalStart()}
 // detector en un hilo aparte (Worker); si el navegador no puede, en el hilo principal con menos fotogramas
 function wcInit(model){return new Promise((res,rej)=>{let done=false,w;const fb=async()=>{if(done)return;done=true;try{w&&w.terminate()}catch(e){}WC.wk=null;try{await wcMain(model.slice?model:model);res()}catch(e){rej(e)}};
- try{w=new Worker('cam/pose-worker.js',{type:'module'})}catch(e){return fb()}
+ try{w=new Worker('cam/pose-worker.js?v=3',{type:'module'})}catch(e){return fb()}
  const to=setTimeout(fb,25000);w.onerror=()=>{clearTimeout(to);fb()};
  w.onmessage=e=>{const m=e.data;if(m.t=='ready'){if(done)return;done=true;clearTimeout(to);WC.wk=w;WC.mode='worker';WC.dev='CPU';res()}else if(m.t=='err'){clearTimeout(to);fb()}else if(m.t=='dev'){WC.dev=m.dev;wcStatus()}else if(m.t=='r'){WC.inf=Math.max(0,(WC.inf||0)-1);WC.busy=WC.inf>=2;if(!m.skip){WC.ms=m.ms;WC.msA=(WC.msA||m.ms)+(m.ms-(WC.msA||m.ms))*.1;wcResult(m.d,m.ts);wcDraw()}}};
  const copy=model.slice(0);w.postMessage({t:'init',model:copy},[copy])})}
