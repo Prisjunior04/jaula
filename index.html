@@ -103,7 +103,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <div class="row"><button class="b p" id="wcOn">Activar cámara</button><button class="b" id="wcCal" hidden>Calibrar</button><button class="b" id="wcOff" hidden>Detener cámara</button></div>
 <div id="wcNo" hidden><p>Primero crea tu peleador en el modo carrera.</p><button class="b p" id="wcNoB">Ir al modo carrera</button></div>
 <div class="row wcGr"><button class="b p" id="wcGo" disabled>Pelea de exhibición</button><button class="b" id="wcCar" disabled>Ir a mi carrera</button></div>
-<button class="b p" id="wcRf" disabled>Entrenamiento: manoplas y palos</button>
+<div class="lb">Ejercicios con cámara</div><div class="wcEx"><button class="b p" id="wcRf" disabled>Manoplas y palos</button><button class="b p" id="wcRfC" disabled>Combos</button><button class="b p" id="wcRfE" disabled>Esquivas</button><button class="b p" id="wcRfG" disabled>Guardia y respuesta</button></div>
 <div class="lb">Sensibilidad de los golpes</div><div class="sw" id="wcSen"></div>
 <div class="lb">Moverte con el cuerpo (pasos)</div><div class="sw" id="wcMov"></div>
 <details id="wcHow"><summary>Cómo colocarte y qué reconoce</summary>
@@ -1436,71 +1436,95 @@ function carDraw(){if(rep)return;if(mode=='menu'||mode=='end'&&endR&&endR.w.win)
  if(MG.k==1){if(!padM)padM=dyn(...gridM(22,12,(u,w)=>{const a=u*2*PI,b=w*PI;return[Math.cos(a)*Math.sin(b)*.105,Math.sin(a)*Math.sin(b)*.125,-Math.cos(b)*.045]},(u,w)=>w<.16?[.85,.85,.8,.5]:w<.5?[.5,.015,.02,.6]:[.02,.02,.02,.5]));for(const h of hands(F[1]))dynD(padM,T(h[0],h[1],h[2]-.075))}}
 $('bCar').onclick=()=>{audio();nw='';cold=null;hub()};
 
-// ---------- entrenamiento "Manoplas y palos": el entrenador te lanza manoplas (golpéalas con el brazo de su lado) y palos (agáchate o esquiva)
+// ---------- ejercicios con cámara: Manoplas y palos, Combos, Esquivas y Guardia y respuesta
 var RFX=null;
-const RFV=[{n:'Lento',T:3.1,Tm:2.4,g:1,gm:.7,pre:1,h:.85,w:.95},{n:'Normal',T:2.3,Tm:1.7,g:.75,gm:.5,pre:.75,h:.6,w:.7},{n:'Rápido',T:1.7,Tm:1.2,g:.5,gm:.35,pre:.55,h:.4,w:.5}],RZ0=-1.5,RZ1=2.3,RDUR=90;
+const RFV=[{n:'Lento',T:3.1,Tm:2.4,g:1,gm:.7,pre:1,h:.85,w:.95,a:1.5,am:1.1},{n:'Normal',T:2.3,Tm:1.7,g:.75,gm:.5,pre:.75,h:.6,w:.7,a:1.1,am:.8},{n:'Rápido',T:1.7,Tm:1.2,g:.5,gm:.35,pre:.55,h:.4,w:.5,a:.8,am:.6}],RZ0=-1.5,RZ1=2.3,RDUR=90;
+const RFE={
+ pads:{n:'Manoplas y palos',d:'Tu entrenador te lanza manoplas, una detrás de otra. Arriba sale el golpe que tienes que tirar y con qué mano. Golpea cada manopla con el brazo de su lado. Cuando venga un palo, agáchate o esquiva.'},
+ combo:{n:'Combos',d:'Arriba sale una combinación de golpes, por ejemplo Jab · Directo · Gancho. Las manoplas llegan seguidas en ese orden: golpea cada una con el golpe y la mano que toca. Si completas el combo entero, ganas puntos extra.'},
+ esq:{n:'Esquivas',d:'Viene un palo hacia tu cabeza. Arriba sale hacia dónde moverte: esquiva a la izquierda, a la derecha o agáchate. Mueve la cabeza rápido hacia ese lado justo antes de que llegue.'},
+ grd:{n:'Guardia y respuesta',d:'Tu entrenador se acerca y te tira golpes. Cuando salga ¡GUARDIA!, sube las dos manos a la cara. Después de taparte, responde con un golpe rápido para ganar puntos extra.'}};
+const RCB=[[J_,C_],[J_,J_,C_],[J_,C_,H_],[J_,C_,H_,C_],[J_,U_,C_],[C_,H_,C_],[J_,C_,U_],[H_,C_,H_]];
 let rfPad=null,rfBar=null;
 function rfUI(on){let e=$('rfH');if(!e){e=document.createElement('div');e.id='rfH';e.innerHTML='<div id="rfTop"><span id="rfS">0</span><span id="rfT"></span><span id="rfL"></span></div><div id="rfN"><b></b><small></small></div><div id="rfK"></div><b id="rfC"></b><div id="rfE" hidden></div>';$('hud').appendChild(e);
-  const st=document.createElement('style');st.textContent=`#rfH{position:absolute;inset:0;pointer-events:none}#rfTop{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 124px);transform:translateX(-50%);display:flex;gap:16px;align-items:center;background:#000b;padding:6px 16px;border-radius:8px;font-weight:800;font-size:20px;white-space:nowrap}#rfS::after{content:' pts';font-size:12px;opacity:.75}#rfL{color:#ff4b55;letter-spacing:2px}#rfN{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 168px);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}#rfN b{display:block;font-size:44px;font-weight:900;line-height:1;letter-spacing:1px;text-transform:uppercase;color:#ffd45e;text-shadow:0 2px 12px #000}#rfN small{display:block;font-size:18px;font-weight:800;margin-top:4px;text-shadow:0 1px 6px #000}#rfN.bar b{color:#ff6b6b}#rfK{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 236px);transform:translateX(-50%);font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;white-space:nowrap}#rfC{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 280px);transform:translate(-50%,-50%);font-size:30px;font-weight:900;text-align:center;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:94vw}#rfC.ok{color:#7dff9b}#rfC.no{color:#ff6b6b}#rfC.w{color:#ffd45e}#rfE{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;background:#140b0cf2;border:1px solid #ffffff24;border-radius:12px;padding:18px 20px;width:min(380px,92vw);text-align:center;max-height:92vh;overflow:auto}#rfE h2{margin:0 0 8px}#rfE p{margin:0 0 12px;line-height:1.35}#rfE .sw{justify-content:center;margin-bottom:12px}`;document.head.appendChild(st)}
+  const st=document.createElement('style');st.textContent=`#rfH{position:absolute;inset:0;pointer-events:none}#rfTop{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 124px);transform:translateX(-50%);display:flex;gap:16px;align-items:center;background:#000b;padding:6px 16px;border-radius:8px;font-weight:800;font-size:20px;white-space:nowrap}#rfS::after{content:' pts';font-size:12px;opacity:.75}#rfL{color:#ff4b55;letter-spacing:2px}#rfN{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 168px);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}#rfN b{display:block;font-size:44px;font-weight:900;line-height:1;letter-spacing:1px;text-transform:uppercase;color:#ffd45e;text-shadow:0 2px 12px #000}#rfN small{display:block;font-size:18px;font-weight:800;margin-top:4px;text-shadow:0 1px 6px #000}#rfN.bar b{color:#ff6b6b}#rfN.grd b{color:#7fc4ff}#rfN b i{font-style:normal;opacity:.35}#rfN b.cb{font-size:32px;color:#ffffff99}#rfN b u{color:#ffd45e;text-decoration:underline;text-underline-offset:6px}#rfK{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 236px);transform:translateX(-50%);font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;white-space:nowrap}#rfC{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 280px);transform:translate(-50%,-50%);font-size:30px;font-weight:900;text-align:center;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:94vw}#rfC.ok{color:#7dff9b}#rfC.no{color:#ff6b6b}#rfC.w{color:#ffd45e}#rfE{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;background:#140b0cf2;border:1px solid #ffffff24;border-radius:12px;padding:18px 20px;width:min(380px,92vw);text-align:center;max-height:92vh;overflow:auto}#rfE h2{margin:0 0 8px}#rfE p{margin:0 0 12px;line-height:1.35}#rfE .sw{justify-content:center;margin-bottom:12px}`;document.head.appendChild(st)}
  e.hidden=!on;if(!on)$('rfE').hidden=true}
 function rfOff(){if(RFX){RFX=null;rfUI(0)}}
 const rfCam=()=>!!(WC.on&&WC.cal&&!WC.calN);
 function rfCue(t,c=''){const e=$('rfC');if(!e)return;e.textContent=t;e.className=c;e.style.opacity=1;if(RFX)RFX.cT=1.3}
-function rfGo(from){audio();const i0=CFG.int;CFG.int=0;try{start(0,true)}finally{CFG.int=i0}let me=CR?cMe():mine();if(rfCam()&&!me.cs)me={...me,cs:1};
- F[0]=mk(me,0,RZ0,0);F[1]=mk(coach('mano'),0,RZ1,PI);$('n0').textContent=F[0].c.n;$('n1').textContent='Entrenador';$('wcP').hidden=true;
- RFX={from,wait:1,t:0,sc:0,k:0,mx:0,lv:3,sp:CFG.rfs??0,it:[],nx:.6,n:0,lp:null,dg:-9,dgo:0,done:0,cT:0,np:0,hp:0,nb:0,hb:0};rfUI(1);rfLabel(null);rfHud();wcBtns();
+const rfBest=ex=>ex=='pads'?sv.rfb||0:(sv.rfr&&sv.rfr[ex])||0;
+function rfGo(from,ex='pads'){audio();const i0=CFG.int;CFG.int=0;try{start(0,true)}finally{CFG.int=i0}let me=CR?cMe():mine();if(rfCam()&&!me.cs)me={...me,cs:1};
+ const cz=ex=='grd'?RZ0+1.05:RZ1;F[0]=mk(me,0,RZ0,0);F[1]=mk(coach(ex=='grd'?0:'mano'),0,cz,PI);$('n0').textContent=F[0].c.n;$('n1').textContent='Entrenador';$('wcP').hidden=true;
+ RFX={from,ex,cz,wait:1,t:0,sc:0,k:0,mx:0,lv:3,sp:CFG.rfs??0,it:[],nx:.6,n:0,lp:null,dg:-9,dgo:0,done:0,cT:0,np:0,hp:0,nb:0,hb:0,ty:0,q:[],nc:0,cc:0,ng:0,gb:0,rr:0,resp:-9};rfUI(1);rfLabel(null);rfHud();wcBtns();
  const E=$('rfE'),sp=()=>`<div class="sw" id="rfV">${RFV.map((v,i)=>`<button aria-pressed="${(CFG.rfs??0)==i}">${v.n}</button>`).join('')}</div>`;
- E.innerHTML=`<h2>Manoplas y palos</h2><p>Tu entrenador te lanza manoplas, una detrás de otra. Arriba sale el golpe que tienes que tirar y con qué mano. Golpea cada manopla con el brazo de su lado. Cuando venga un palo, agáchate o esquiva. Tienes 3 vidas y ${RDUR} segundos.</p><p style="opacity:.8">Usando la cámara: tira los golpes y agáchate con tu cuerpo.</p><div class="lb">Velocidad</div>${sp()}<button class="b p" id="rfB">Empezar</button>`;E.hidden=false;
+ E.innerHTML=`<h2>${RFE[ex].n}</h2><p>${RFE[ex].d} ${ex=='combo'?'Tienes':'Tienes 3 vidas y'} ${RDUR} segundos.</p><p style="opacity:.8">Usando la cámara: tira los golpes y muévete con tu cuerpo.${rfBest(ex)?' Tu récord: '+rfBest(ex)+'.':''}</p><div class="lb">Velocidad</div>${sp()}<button class="b p" id="rfB">Empezar</button>`;E.hidden=false;
  const bind=()=>[...$('rfV').children].forEach((b,i)=>b.onclick=()=>{audio();CFG.rfs=i;save();if(RFX)RFX.sp=i;$('rfV').outerHTML=sp();bind()});bind();
  $('rfB').onclick=()=>{audio();E.hidden=true;if(RFX){RFX.wait=0;S.bell(1);rfCue('¡Vamos!','w')}}}
-function rfHud(){const R=RFX;if(!R)return;$('rfS').textContent=R.sc;$('rfT').textContent=fmt(Math.max(0,Math.ceil(RDUR-R.t)));$('rfL').textContent='♥'.repeat(R.lv)+'♡'.repeat(3-R.lv);$('rfK').textContent=R.k>1?'Racha '+R.k:''}
-// golpe que se pide: al principio solo jab y directo; luego también ganchos y uppercuts con cualquier mano
-function rfLabel(o){const e=$('rfN');if(!e)return;if(!o){e.style.opacity=0;return}e.className=o.k=='bar'?'bar':'';const[b,sm]=e.children;
- if(o.k=='bar'){b.textContent='¡Palo!';sm.textContent='Agáchate o esquiva'}else{b.textContent=NAME[o.pk];sm.textContent=o.sd?'Mano derecha ▶':'◀ Mano izquierda'}e.style.opacity=1}
-function rfSpawn(){const R=RFX,V_=RFV[R.sp],q=Math.min(1,R.n/30),T=mix(V_.T,V_.Tm,q),b=F[1],a=F[0];R.n++;let o;
- if(R.n>4&&Math.random()<.22&&R.lk!='bar'){o={k:'bar',t:-V_.pre,pre:V_.pre,T:T*1.1,ang:rnd(.4,-.4),y:1.62};R.nb++;S.sw(.45)}
- else{const ks=R.n<=4?[J_,C_]:[J_,C_,J_,C_,H_,U_];let pk=ks[Math.random()*ks.length|0];if(pk==R.lk&&Math.random()<.6)pk=ks[Math.random()*ks.length|0];
-  const lead=a.m>0?0:1,sd=pk==J_?lead:pk==C_?1-lead:Math.random()<.5?0:1;
-  const hs=hands(b),h=hs[0][0]>hs[1][0]==!sd?hs[0]:hs[1];o={k:'pad',pk,sd,t:-V_.pre,pre:V_.pre,T,P0:[h[0],h[1],h[2]-.12],y:pk==U_?1.3:1.4+rnd(.12),sp:rnd(1,-1)};R.np++;later(V_.pre*.6,()=>RFX===R&&pw4(b,sd?J_:C_))}
+function rfHud(){const R=RFX;if(!R)return;$('rfS').textContent=R.sc;$('rfT').textContent=fmt(Math.max(0,Math.ceil(RDUR-R.t)));$('rfL').textContent=R.ex=='combo'?'':'♥'.repeat(Math.max(0,R.lv))+'♡'.repeat(3-Math.max(0,R.lv));$('rfK').textContent=R.k>1?'Racha '+R.k:''}
+const rfSide=sd=>sd?'Mano derecha ▶':'◀ Mano izquierda';
+function rfLabel(o){const e=$('rfN');if(!e)return;if(!o){e.style.opacity=0;return}const[b,sm]=e.children,R=RFX;b.className='';e.className='';
+ if(o.k=='bar'){e.className='bar';if(o.mv=='slip'){b.textContent='Esquiva';sm.textContent=o.side>0?'◀ A la izquierda':'A la derecha ▶'}else if(o.mv=='weave'){b.textContent='¡Agáchate!';sm.textContent='▼ Baja la cabeza'}else{b.textContent='¡Palo!';sm.textContent='Agáchate o esquiva'}}
+ else if(o.k=='atk'){e.className='grd';b.textContent='¡Guardia!';sm.textContent='Viene '+(o.pk==J_?'un jab':o.pk==C_?'un directo':'un gancho')+': manos a la cara'}
+ else if(o.cb){b.className='cb';b.innerHTML=o.cb.map((k,i)=>i<o.ci?`<i>${NAME[k]}</i>`:i==o.ci?`<u>${NAME[k]}</u>`:NAME[k]).join(' · ');sm.textContent=rfSide(o.sd)}
+ else{b.textContent=NAME[o.pk];sm.textContent=rfSide(o.sd)}e.style.opacity=1}
+// lado de la mano: el jab con la mano de adelante de tu peleador, el directo con la de atrás; gancho y uppercut con la que toque
+function rfPadOf(pk,sd,pre){const R=RFX,V_=RFV[R.sp],q=Math.min(1,R.n/30),b=F[1],hs=hands(b),h=hs[0][0]>hs[1][0]==!sd?hs[0]:hs[1];R.np++;later(pre*.6,()=>RFX===R&&pw4(b,sd?J_:C_));
+ return{k:'pad',pk,sd,t:-pre,pre,T:mix(V_.T,V_.Tm,q)*(R.ex=='combo'?.85:1),P0:[h[0],h[1],h[2]-.12],y:pk==U_?1.3:1.4+rnd(.12),sp:rnd(1,-1)}}
+function rfSpawn(){const R=RFX,V_=RFV[R.sp],q=Math.min(1,R.n/30),a=F[0],b=F[1],lead=a.m>0?0:1;R.n++;let o;
+ if(R.ex=='esq'){const r=Math.random(),mv=R.n<=2?'slip':r<.36?'weave':'slip',side=Math.random()<.5?1:-1;o={k:'bar',mv,side,t:-V_.pre,pre:V_.pre,T:mix(V_.T,V_.Tm,q)*1.05,ang:mv=='slip'?PI/2+rnd(.15,-.15):rnd(.2,-.2),x:mv=='slip'?-side*.12:0,y:mv=='slip'?1.55:1.62};R.nb++;S.sw(.45)}
+ else if(R.ex=='grd'){const pk=[J_,C_,H_][Math.random()*3|0],pre=mix(V_.a,V_.am,q);o={k:'atk',pk,t:-pre,pre,T:0};R.ng++;later(Math.max(0,pre-PU[pk].h*1.1),()=>{if(RFX===R&&R.cur===o){b.p=null;b.stun=0;pw4(b,pk)}})}
+ else if(R.ex=='combo'){if(!R.q.length){const cb=RCB[Math.min(RCB.length,2+(R.nc>>1))*Math.random()|0];let last=-1;R.q=cb.map((pk,i)=>{const sd=pk==J_?lead:pk==C_?1-lead:last<0?lead:1-last;last=sd;return{pk,sd,i}});R.cb=cb;R.cok=0;R.nc++}
+  const c=R.q.shift();o=rfPadOf(c.pk,c.sd,c.i?.45:V_.pre);o.cb=R.cb;o.ci=c.i}
+ else if(R.n>4&&Math.random()<.22&&R.lk!='bar'){o={k:'bar',t:-V_.pre,pre:V_.pre,T:mix(V_.T,V_.Tm,q)*1.1,ang:rnd(.4,-.4),y:1.62};R.nb++;S.sw(.45)}
+ else{const ks=R.n<=4?[J_,C_]:[J_,C_,J_,C_,H_,U_];let pk=ks[Math.random()*ks.length|0];if(pk==R.lk&&Math.random()<.6)pk=ks[Math.random()*ks.length|0];const sd=pk==J_?lead:pk==C_?1-lead:Math.random()<.5?0:1;o=rfPadOf(pk,sd,V_.pre)}
  R.lk=o.k=='bar'?'bar':o.pk;R.it.push(o);R.cur=o;rfLabel(o)}
 const rfRot=o=>o.pk==H_?[o.sd?.9:-.9,-.1]:o.pk==U_?[0,-.6]:[0,-.15];
-function rfPos(o){if(o.t<0){const s=Math.max(0,1+o.t/o.pre);if(o.k=='bar')return[[0,o.y,RZ1-.5],s,[0,0]];return[o.P0,s,rfRot(o)]}
- if(o.k=='bar'){const z=mix(RZ1-.5,RZ0,o.t/o.T),s=o.t>o.T+.9?Math.max(0,1-(o.t-o.T-.9)/.3):1;return[[0,o.y,z],s,[0,0]]}
+function rfPos(o){const R=RFX;if(o.t<0){const s=Math.max(0,1+o.t/o.pre);if(o.k=='bar')return[[o.x||0,o.y,R.cz-.5],s,[0,0]];return[o.P0,s,rfRot(o)]}
+ if(o.k=='bar'){const z=mix(R.cz-.5,RZ0,o.t/o.T),s=o.t>o.T+.9?Math.max(0,1-(o.t-o.T-.9)/.3):1;return[[o.x||0,o.y,z],s,[0,0]]}
  const P1=[o.sd?-.24:.24,o.y,RZ0+.62],e=o.et||0,rr=rfRot(o);
  if(o.st=='hit')return[[o.hp[0]+o.v[0]*e,o.hp[1]+o.v[1]*e-4.9*e*e,o.hp[2]+o.v[2]*e],Math.max(0,1-e/.7),[rr[0]+o.sp*e*9,rr[1]-e*7]];
  if(o.st=='miss')return[[P1[0]*(1+e*1.5),P1[1]-e*e*3,P1[2]-e*1.4],Math.max(0,1-e/.45),rr];
  if(o.t<o.T){const u=o.t/o.T,k=u*u*(3-2*u)*.3+u*.7;return[[mix(o.P0[0],P1[0],k),mix(o.P0[1],P1[1],k)+.25*Math.sin(PI*u),mix(o.P0[2],P1[2],k)],1,rr]}
  return[[P1[0],P1[1]+Math.sin((o.t-o.T)*7)*.012,P1[2]],1,rr]}
-function rfPunch(p){const R=RFX,a=F[0],V_=RFV[R.sp],sd=(p.a?-1:1)*a.m>0?0:1;let best=null;
- for(const o of R.it)if(o.k=='pad'&&!o.st&&o.t>=o.T-V_.w&&o.sd==sd&&(!best||o.t>best.t))best=o;
+function rfPunch(p){const R=RFX,a=F[0],V_=RFV[R.sp],sd=(p.a?-1:1)*a.m>0?0:1;
+ if(R.ex=='grd'){if(R.t<R.resp){R.resp=-9;R.rr++;R.sc+=10;S.hit(.5,false,'jab');rfCue('¡Buena respuesta!','ok');rfHud()}return}
+ let best=null;for(const o of R.it)if(o.k=='pad'&&!o.st&&o.t>=o.T-V_.w&&o.sd==sd&&(!best||o.t>best.t))best=o;
  if(best){best.st='ok';best.gk=p.k;later(Math.max(0,(p.H-p.t)*.85),()=>rfHit(best))}
  else if(R.it.some(o=>o.k=='pad'&&!o.st&&o.t>=o.T-V_.w))rfCue(sd?'¡Con la izquierda!':'¡Con la derecha!','no')}
 function rfHit(o){const R=RFX;if(!R||!R.it.includes(o)||o.st!='ok')return;const[p]=rfPos(o),dt=Math.abs(o.t-o.T),pf=dt<.25,ty=o.gk==o.pk;
- o.st='hit';o.et=0;o.hp=p;o.v=[rnd(.6,-.6),1.3,3.2];R.k++;R.mx=Math.max(R.mx,R.k);R.hp++;if(ty)R.ty=(R.ty||0)+1;R.sc+=10+(ty?10:0)+(pf?5:0)+Math.min(10,R.k-1);
+ o.st='hit';o.et=0;o.hp=p;o.v=[rnd(.6,-.6),1.3,3.2];R.k++;R.mx=Math.max(R.mx,R.k);R.hp++;if(ty)R.ty++;R.sc+=10+(ty?10:0)+(pf?5:0)+Math.min(10,R.k-1);
  S.hit(pf||ty?.8:.55,false,'jab');spray(p,pf?12:7,[0,.3,1]);shake=pf?.03:.015;if(pf)ex=Math.min(1,ex+.25);
+ if(o.cb){if(ty)R.cok++;if(o.ci==o.cb.length-1&&R.cok==o.cb.length){R.cc++;R.sc+=25;S.cheer(.4);rfCue('¡Combo completo!','ok');rfHud();return}}
  rfCue(!ty?'Bien, pero era '+NAME[o.pk].toLowerCase():pf?'¡Perfecto!':R.k>=5&&R.k%5==0?'¡Racha de '+R.k+'!':'¡Bien!',ty?'ok':'w');rfHud()}
-function rfEnd(why){const R=RFX;if(!R||R.done)return;R.done=1;const best=Math.max(sv.rfb||0,R.sc),rec=R.sc>0&&R.sc>(sv.rfb||0);sv.rfb=best;save();S.bell(2);
- const E=$('rfE');E.innerHTML=`<h2>${why=='lv'?'Sin vidas':'¡Tiempo!'}</h2><p><b style="font-size:24px">${R.sc} puntos</b>${rec?'<br>¡Nuevo récord!':''}</p><p>Manoplas: ${R.hp} de ${R.np} (con el golpe pedido: ${R.ty||0})<br>Palos esquivados: ${R.hb} de ${R.nb}<br>Mejor racha: ${R.mx}<br>Tu récord: ${best}</p><div class="row"><button class="b p" id="rfA">Otra vez</button><button class="b" id="rfX">Salir</button></div>`;E.hidden=false;
- $('rfA').onclick=()=>{if(rfCam())rfGo('cam');else{audio();home();wcOpen()}};$('rfX').onclick=()=>{audio();home();wcOpen()}}
-function rfStep(d){const R=RFX,[a,b]=F;if(!R||!a||!b)return;a.x=0;a.z=RZ0;a.vx=a.vz=0;b.x=0;b.z=RZ1;b.vx=b.vz=0;a.st=b.st=100;a.hp=b.hp=100;b.ev=null;b.q=null;if(b.p&&!b.p.demo)b.p=null;
+function rfOuch(R,a,t){R.lv--;R.k=0;S.hit(.7,false,'jab');a.k[9]-=6;$('hurt').style.opacity=.55;shake=.04;rfCue(R.lv>0?t:'¡Te dio!','no');if(R.lv<=0)later(.6,()=>RFX===R&&rfEnd('lv'))}
+function rfEnd(why){const R=RFX;if(!R||R.done)return;R.done=1;rfLabel(null);const old=rfBest(R.ex),best=Math.max(old,R.sc),rec=R.sc>0&&R.sc>old;if(R.ex=='pads')sv.rfb=best;else{sv.rfr=sv.rfr||{};sv.rfr[R.ex]=best}save();S.bell(2);
+ const st=R.ex=='combo'?`Golpes: ${R.hp} de ${R.np} (con el golpe pedido: ${R.ty})<br>Combos completos: ${R.cc} de ${R.nc}`:R.ex=='esq'?`Esquivas: ${R.hb} de ${R.nb}`:R.ex=='grd'?`Golpes tapados: ${R.gb} de ${R.ng}<br>Respuestas: ${R.rr}`:`Manoplas: ${R.hp} de ${R.np} (con el golpe pedido: ${R.ty})<br>Palos esquivados: ${R.hb} de ${R.nb}`;
+ const E=$('rfE');E.innerHTML=`<h2>${why=='lv'?'Sin vidas':'¡Tiempo!'}</h2><p><b style="font-size:24px">${R.sc} puntos</b>${rec?'<br>¡Nuevo récord!':''}</p><p>${st}<br>Mejor racha: ${R.mx}<br>Tu récord: ${best}</p><div class="row"><button class="b p" id="rfA">Otra vez</button><button class="b" id="rfX">Salir</button></div>`;E.hidden=false;
+ $('rfA').onclick=()=>{if(rfCam())rfGo('cam',R.ex);else{audio();home();wcOpen()}};$('rfX').onclick=()=>{audio();home();wcOpen()}}
+function rfStep(d){const R=RFX,[a,b]=F;if(!R||!a||!b)return;a.x=0;a.z=RZ0;a.vx=a.vz=0;b.x=0;b.z=R.cz;b.vx=b.vz=0;a.st=b.st=100;a.hp=b.hp=100;b.stun=0;b.ev=null;b.q=null;if(b.p&&!b.p.demo)b.p=null;
  if(R.cT>0&&(R.cT-=d)<=0)$('rfC').style.opacity=0;
  if(R.wait||R.done||mode!='fight')return;R.t+=d;const V_=RFV[R.sp];
  const p=a.p;if(p&&p!==R.lp&&!p.demo){R.lp=p;rfPunch(p)}
- if(a.dg>0&&!(R.dgo>0))R.dg=R.t;R.dgo=a.dg;
- // una detrás de otra: la siguiente sale cuando terminó la anterior y pasó una pausa corta
- const busy=R.cur&&(R.cur.k=='bar'?!R.cur.ck:!R.cur.st||R.cur.st=='ok');
- if(!busy){if(R.cur){R.cur=null;rfLabel(null);R.nx=mix(V_.g,V_.gm,Math.min(1,R.n/30))}if((R.nx-=d)<=0&&R.t<RDUR-3)rfSpawn()}
+ // esquiva: cuándo empezó, de qué tipo y hacia qué lado (1 = tu izquierda)
+ if(a.dg>0){if(!(R.dgo>0))R.dg=R.t;R.dgk=a.dk;R.dgs=Math.sign((a.dgs||1)*a.m)}R.dgo=a.dg;
+ // una detrás de otra: la siguiente sale cuando terminó la anterior y pasó una pausa corta (en los combos, casi seguida)
+ const c=R.cur,busy=c&&(c.k=='pad'?!c.st||c.st=='ok':!c.ck);
+ if(!busy){if(c){R.cur=null;rfLabel(null);R.nx=R.q.length?.12:mix(V_.g,V_.gm,Math.min(1,R.n/30))*(R.ex=='combo'?1.4:1)}if((R.nx-=d)<=0&&(R.t<RDUR-3||R.q.length))rfSpawn()}
  for(const o of R.it){o.t+=d;if(o.et!=null)o.et+=d;
-  if(o.k=='pad'){if(!o.st&&o.t>o.T+V_.h){o.st='miss';o.et=0;R.k=0;rfCue('¡Se te pasó!','no')}if(o.st=='hit'&&o.et>.7||o.st=='miss'&&o.et>.45||o.st=='ok'&&o.t>o.T+V_.h+1.5)o.gone=1}
-  else{if(!o.ck&&o.t>=o.T){o.ck=1;if(a.dg>0||R.t-R.dg<.85){R.hb++;R.k++;R.mx=Math.max(R.mx,R.k);R.sc+=15;S.sw(.6);rfCue('¡Esquivado!','ok')}
-    else{R.lv--;R.k=0;S.hit(.7,false,'jab');a.k[9]-=6;$('hurt').style.opacity=.55;shake=.04;rfCue(R.lv>0?'¡Te dio! Agáchate o esquiva':'¡Te dio!','no');if(R.lv<=0)later(.6,()=>RFX===R&&rfEnd('lv'))}}
+  if(o.k=='pad'){if(!o.st&&o.t>o.T+V_.h){o.st='miss';o.et=0;R.k=0;if(o.cb){R.q=[]}rfCue('¡Se te pasó!','no')}if(o.st=='hit'&&o.et>.7||o.st=='miss'&&o.et>.45||o.st=='ok'&&o.t>o.T+V_.h+1.5)o.gone=1}
+  else if(o.k=='atk'){if(!o.ck&&o.t>=0){o.ck=1;const blk=a.block||WC.blk&&!a.p,dg=a.dg>0||R.t-R.dg<.7;
+    if(blk||dg){R.gb++;R.k++;R.mx=Math.max(R.mx,R.k);R.sc+=blk?10:8;S.blk();a.k[12]+=1.5;R.resp=R.t+1.3;rfCue(blk?'¡Bien tapado! Responde':'¡Esquivado! Responde','ok')}else rfOuch(R,a,'¡Te dio! Manos a la cara')}
+   if(o.t>.4)o.gone=1}
+  else{if(!o.ck&&o.t>=o.T){o.ck=1;const rec=a.dg>0||R.t-R.dg<.85;let ok=rec,wr=0;
+    if(rec&&o.mv=='weave')ok=R.dgk=='weave'||R.dgk=='back';else if(rec&&o.mv=='slip'){ok=R.dgk=='weave'||R.dgk=='back'||R.dgk=='slip'&&R.dgs==o.side;wr=!ok}
+    if(ok){R.hb++;R.k++;R.mx=Math.max(R.mx,R.k);R.sc+=15;S.sw(.6);rfCue('¡Esquivado!','ok')}else rfOuch(R,a,wr?'¡Al otro lado!':o.mv=='weave'?'¡Te dio! Agáchate':o.mv=='slip'?'¡Te dio! Mueve la cabeza':'¡Te dio! Agáchate o esquiva')}
    if(o.t>o.T+1.3)o.gone=1}}
- R.it=R.it.filter(o=>!o.gone);rfHud();if(R.t>=RDUR&&!R.it.length)rfEnd('t')}
+ R.it=R.it.filter(o=>!o.gone);rfHud();if(R.t>=RDUR&&!R.it.length&&!R.q.length)rfEnd('t')}
 function rfDraw(){const R=RFX;if(!R)return;
  if(!rfPad)rfPad=dyn(...gridM(24,14,(u,w)=>{const a=u*2*PI,b=w*PI,s=Math.sin(b);return[Math.cos(a)*s*.14,Math.sin(a)*s*.17,-Math.cos(b)*.06]},(u,w)=>w<.13?[.8,.03,.04,.6]:w<.17?[.9,.9,.88,.5]:[.035,.035,.04,.55]));
  if(!rfBar)rfBar=dyn(...gridM(36,8,(u,w)=>{const a=w*2*PI;return[(u-.5)*1.9,Math.cos(a)*.034,Math.sin(a)*.034]},u=>Math.floor(u*36)%6==0?[.92,.9,.86,.5]:[.62,.04,.05,.55]));
- for(const o of R.it){const[p,s,r]=rfPos(o);if(s<=.01)continue;const m=o.k=='pad'?mul(T(p[0],p[1],p[2]),mul(RY(r[0]),RX(r[1]))):mul(T(p[0],p[1],p[2]),RZ(o.ang));for(let i=0;i<12;i++)m[i]*=s;dynD(o.k=='pad'?rfPad:rfBar,m)}}
-$('wcRf').onclick=()=>{if(rfCam())rfGo('cam')};
+ for(const o of R.it){if(o.k=='atk')continue;const[p,s,r]=rfPos(o);if(s<=.01)continue;const m=o.k=='pad'?mul(T(p[0],p[1],p[2]),mul(RY(r[0]),RX(r[1]))):mul(T(p[0],p[1],p[2]),RZ(o.ang));for(let i=0;i<12;i++)m[i]*=s;dynD(o.k=='pad'?rfPad:rfBar,m)}}
+for(const[id,ex]of[['wcRf','pads'],['wcRfC','combo'],['wcRfE','esq'],['wcRfG','grd']])$(id).onclick=()=>{if(rfCam())rfGo('cam',ex)};
 
 // ---------- cámara y dibujo
 let camAz=null,dbg=null,eye=[2,1.7,3],tgt=[0,1.3,0],camYaw=0,q0=1,ft=16,W=0,H=0;
@@ -1824,7 +1848,7 @@ function wcStatus(){const s=$('wcS'),t=$('wcT'),pm=$('wcMsg');let txt='',cls='';
  if(!WC.on){txt='Cámara apagada';cls=''}else if(!WC.ready){txt=WC.load||'Preparando detector…';cls='w'}else if(WC.calN>0){txt=!WC.vis?'Ponte frente a la cámara':WC.calHint||`Quieto en guardia… ${Math.round((WC.calP||0)*100)}%`;cls='w'}else if(!WC.vis){txt='No te veo: ponte frente a la cámara';cls='w'}else if(!WC.cal){txt='Te veo. Toca Calibrar';cls='w'}else{txt='Te veo · '+Math.round(WC.fps)+' fps · '+(WC.dev||'CPU')+' '+Math.round(WC.msA||WC.ms||0)+' ms · '+(WC.mode=='worker'?'en paralelo':'hilo principal');cls='ok'}
  if(s){s.textContent=txt;s.className=cls}if(t){t.textContent=cls=='ok'?Math.round(WC.fps)+' fps':!WC.vis&&WC.ready?'No te veo':WC.calN>0?'Calibrando':'…';t.className=cls}if(pm&&WC.err)pm.textContent=WC.err;wcBtns()}
 function wcBtns(){const has=!!CR,on=WC.on;$('wcOn').hidden=on;$('wcOff').hidden=!on;$('wcCal').hidden=!(on&&WC.ready);$('wcCal').textContent=WC.cal?'Volver a calibrar':'Calibrar';
- const go=on&&WC.ready&&WC.cal&&has;$('wcGo').disabled=!go;$('wcRf').disabled=!(on&&WC.ready&&WC.cal);$('wcCar').disabled=!go;$('wcNo').hidden=has;
+ const go=on&&WC.ready&&WC.cal&&has;$('wcGo').disabled=!go;for(const id of['wcRf','wcRfC','wcRfE','wcRfG'])$(id).disabled=!(on&&WC.ready&&WC.cal);$('wcCar').disabled=!go;$('wcNo').hidden=has;
  $('wcV').hidden=!on||!$('wcP').hidden;$('wcV').classList.toggle('hud',!$('hud').hidden)}
 async function wcFetch(url,lab,part){const r=await fetch(url);if(!r.ok)throw new Error('No se encontró '+url);const n=+r.headers.get('content-length')||0;if(!r.body||!n){const b=await r.arrayBuffer();return b}
  const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;WC.load=`${lab} ${Math.min(99,Math.round((part[0]+got/n*part[1])))}%`;wcStatus()}
@@ -1930,7 +1954,7 @@ cloudOn=true;
  if(CR&&$('cHub')&&!$('cHub').hidden)try{hubU()}catch(e){}
 }catch(e){cloudSt='err'}})();
 requestAnimationFrame(loop)}
-</script><style>
+</script><style>.wcEx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.wcEx .b{margin:0;min-height:54px}
 /* horizontal: el contenido a la derecha y la jaula a la vista a la izquierda, todo cabe sin cortarse */
 #fs{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:40;height:40px;padding:0 12px;border-radius:6px;background:#1b0c0dcc;border:1px solid #fff4;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
 #fs svg{width:18px;height:18px}#hud:not([hidden])~#fs,#pres:not([hidden])~#fs{display:none}
