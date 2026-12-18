@@ -13,14 +13,17 @@ juego (con temblor añadido, como el detector real, y con su retraso) y el esque
 - **Retraso**: desplazamiento en el tiempo que mejor alinea la muñeca real con la del peleador.
 - **Estabilidad**: temblor de la muñeca del peleador cuando la real está quieta (aceleración por fotograma y desviación en mm).
 - **Velocidad**: velocidad máxima de la muñeca real y la del peleador (lento frente a explosivo).
-- **Impacto**: con el rival quieto delante a 0,8, 1 y 1,3 m, si cada golpe conecta o falla, y que empujar despacio o
-  mantener el brazo extendido no genera golpes.
+- **Impacto**: con el rival quieto delante a 0,8, 1 y 1,3 m, si cada golpe (jab, directo, gancho, gancho rápido,
+  uppercut) conecta o falla y cuánto daño hace, y que empujar despacio no genera golpes.
 
 ```
 npm i -D playwright            # si no lo tienes
 node pruebas/mocap.js                          # captura fiel
 node pruebas/mocap.js --modo=asistido          # el control anterior, para comparar
 node pruebas/mocap.js --fps=60 --lat=25        # con un detector más rápido
+node pruebas/mocap.js --real=0.45              # como una cámara de verdad: profundidad aplastada (x0,45) y con más
+                                               # temblor, y muñeca borrosa (poca confianza) en los golpes rápidos
+node pruebas/mocap.js --real=0.45 --fps=15 --lat=90 --ruido=0.01   # móvil lento
 node pruebas/mocap.js --foto=directo --salida=foto.png   # foto del juego con el panel de medidas
 ```
 

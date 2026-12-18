@@ -108,7 +108,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <details id="wcHow"><summary>Cómo colocarte y qué reconoce</summary>
 <p>Apoya el teléfono de frente, a la altura del pecho o un poco más abajo, a unos 2 metros, con buena luz. Que se te vea al menos de la cintura para arriba (mejor el cuerpo entero). Al activar la cámara, quédate un segundo quieto en guardia para calibrar.</p>
 <dl><dt>Jab</dt><dd>Estira recta la mano que tu peleador tiene adelante (la izquierda si es diestro). Tu brazo izquierdo mueve su brazo izquierdo y el derecho, el derecho.</dd><dt>Directo</dt><dd>Estira recta la mano que tu peleador tiene atrás (la derecha si es diestro).</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza a un lado, agáchate o échate atrás.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
-<p>Captura fiel: tu peleador copia la dirección de cada hueso de tu cuerpo, sin sustituir tus movimientos por animaciones. Lo de arriba solo decide qué cuenta para el juego (qué golpe fue, si te cubres, si esquivas); el movimiento que se ve es siempre el tuyo. Para las piernas, que se te vea el cuerpo entero. En Asistido, el peleador reconoce tus golpes y los hace con sus propias animaciones. Los botones de la pantalla siguen funcionando.</p><p>Medidas de la captura (prueba): durante la pelea muestra tu esqueleto (amarillo) junto al del peleador (rojo), de frente y de lado, con el retraso, el temblor y la diferencia en grados. La velocidad de los puños es una estimación a partir de la imagen: una cámara no puede medir la fuerza real de un golpe.</p></details>
+<p>Captura fiel: tu peleador copia la dirección de cada hueso de tu cuerpo, sin sustituir tus movimientos por animaciones. Un golpe sale cuando tu puño va rápido: hacia delante es un recto, cruzando es un gancho y subiendo es un uppercut. Hace daño si tu guante llega al rival. Empujar despacio o mantener el brazo estirado no golpea. El movimiento que se ve es siempre el tuyo. Para las piernas, que se te vea el cuerpo entero. En Asistido, el peleador reconoce tus golpes y los hace con sus propias animaciones. Los botones de la pantalla siguen funcionando.</p><p>Medidas de la captura (prueba): durante la pelea muestra tu esqueleto (amarillo) junto al del peleador (rojo), de frente y de lado, con el retraso, el temblor y la diferencia en grados. La velocidad de los puños es una estimación a partir de la imagen: una cámara no puede medir la fuerza real de un golpe.</p></details>
 <p class="wcPr">La imagen se procesa solo en este dispositivo: no se graba ni se envía a ningún sitio. La cámara se apaga al tocar Detener o al cerrar el juego.</p>
 <button class="b" id="wcBk">Volver</button>
 </div></div>
@@ -1014,14 +1014,18 @@ const HSt={t:0,hit:0,miss:0,dodge:0,guard:0,part:0,flash:0,fko:0,stag:0,v:{}},VN
  ZD={menton:1.25,sien:1.15,cara:1,frente:.75,higado:1.15,plexo:1,costillas:.9},ZC={menton:1.5,sien:1.2,cara:.8,frente:.45},ZK={menton:1,sien:.7,cara:.3,frente:.12},
  ZR={menton:'menton',sien:'lado',cara:'cara',frente:'cara',higado:'costado',costillas:'costado',plexo:'cuerpo'};window.HSt=HSt;
 const segD=(P,A,B)=>{const ab=V.s(B,A),t=cl(V.d(V.s(P,A),ab)/(V.d(ab,ab)||1e-6)),Q=V.a(A,V.m(ab,t));return[V.l(V.s(P,Q)),Q]};
-function hitScan(a,d){const p=a.p,u=p.t/p.H;if(u<.45)return;
+function hitScan(a,d){const p=a.p,u=p.t/p.H;if(u<(p.wc?.12:.45))return;
  if(d.down||d.fall>.08){if(u>1.16){p.hit=true;p.miss=1}return}
- const g=(p.a?-1:1)*a.m,wi=(g>0?4:7)+2,W=gp(a.jp,wi),E=gp(a.jp,wi-1),ds=d.c.s,c=V.a(W,V.m(V.n(V.s(W,E)),.045*a.c.s)),rg=.058*a.c.s,tol=p.wc?.07:.012;let hit=null,gap;
+ const g=(p.a?-1:1)*a.m,wi=(g>0?4:7)+2,W=gp(a.jp,wi),E=gp(a.jp,wi-1),ds=d.c.s,c=V.a(W,V.m(V.n(V.s(W,E)),.045*a.c.s)),rg=.058*a.c.s,tol=p.wc?wcTol(a,d,p):.012;let hit=null,gap;if(p.wc)p.vmx=Math.max(p.vmx||0,V.l(gp(a.jv,wi)));
  if(!p.body){const rh=.1*ds*hk(d)/1.085,v=V.s(c,d.hd),l=V.l(v);gap=l-rh-rg;if(gap<tol)hit={o:d.hd,n:V.m(v,1/(l||1)),r:rh}}
  else{const[l,Q]=segD(c,[d.jp[0],d.jp[1]+.08*ds,d.jp[2]],d.bd),rt=(.135+tX(d.c))*ds;gap=l-rt-rg;if(gap<tol)hit={o:Q,n:V.n(V.s(c,Q)),r:rt}}
  p.md=Math.min(p.md==null?9:p.md,gap);
  if(!hit&&d.fall<.1&&u<1.05)for(const[e0,w0]of[[5,6],[8,9]]){const W2=gp(d.jp,w0);if(segD(c,gp(d.jp,e0),W2)[0]<.045*ds+rg||V.l(V.s(c,W2))<.062*ds+rg){p.arm=1;break}}
- if(hit){p.hit=true;p.cw={o:V.s(W,p.body?d.bd:d.hd),t:p.t};p.T+=.05;land(a,d,{at:V.a(hit.o,V.m(hit.n,hit.r)),n:hit.n,gv:gp(a.jv,wi),c});return}
+ // captura fiel: la cámara calcula mal la distancia hacia la pantalla, así que tu brazo puede quedarse corto en el peleador.
+ // Si el golpe va dirigido al rival, está a su distancia de golpe y tu brazo llegó a su punto final, cuenta en el punto del rival más cercano.
+ if(!hit&&p.wc&&!p.arm&&u>=.35&&wcPeak(p)){const S=gp(a.jp,wi-2),o=p.body?segD(c,[d.jp[0],d.jp[1]+.08*ds,d.jp[2]],d.bd)[1]:d.hd,to=V.s(o,S),gd=V.s(c,S),ca=V.d(V.n(to),V.n(gd)),D=PU[p.k];
+  if(Math.hypot(d.x-a.x,d.z-a.z)<=D.r*(a.c.rch||1)&&ca>(p.k=='jab'||p.k=='cross'?.8:.45)){const r=p.body?(.135+tX(d.c))*ds:.1*ds*hk(d)/1.085,n=V.n(V.s(c,o));hit={o,n:V.l(V.s(c,o))>1e-4?n:V.n(V.m(to,-1)),r}}}
+ if(hit){p.hit=true;p.cw={o:V.s(W,p.body?d.bd:d.hd),t:p.t};p.T+=.05;land(a,d,{at:V.a(hit.o,V.m(hit.n,hit.r)),n:hit.n,gv:p.wc?V.m(hit.n,-Math.max(V.l(gp(a.jv,wi)),p.vmx||0)):gp(a.jv,wi),c});return}
  if(u>=1.16&&!(p.wc&&u<2.2&&wcHold(p))){p.hit=true;land(a,d,{miss:1})}}
 // tambaleo: pierde el equilibrio unos instantes, da pasos de recuperación y no puede golpear
 const stagger=(d,dir,pw)=>{if(d.down||d.stun>0)return;const T=.5+pw*.55+(d.cz||0)*.3;d.tb=d.tbT=T;d.tbd=[dir[0],dir[2]];d.tbs=Math.random()<.5?-1:1;d.vx+=dir[0]*(.25+pw*.55);d.vz+=dir[2]*(.25+pw*.55);d.kb=Math.max(d.kb||0,.55+pw*.5);if(pw>.5&&d.p&&d.p.t<d.p.H)d.p=null;d.q=null;if(d.c.ai)d.ai.bl=Math.max(d.ai.bl,.35);if(d===F[1]&&!train)msg('¡Tambalea!')},
@@ -1749,7 +1753,8 @@ function wcResult(d,ts){const t=ts/1000;if(WC.lr){const g=t-WC.lr;if(g>0&&g<.5)W
  const pv0=WC.lp;if(pv0&&t-pv0.t<.3){const P=(i,a)=>[a[i*7],a[i*7+1]],D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let keep=0,swp=0;for(const[l,r]of[[13,14],[15,16]]){keep+=D(P(l,d),P(l,pv0.d))+D(P(r,d),P(r,pv0.d));swp+=D(P(l,d),P(r,pv0.d))+D(P(r,d),P(l,pv0.d))}
   if(swp<keep*.45&&keep>.12){for(const[l,r]of[[13,14],[15,16],[17,18],[19,20],[21,22]])for(let k=0;k<7;k++){const a=d[l*7+k];d[l*7+k]=d[r*7+k];d[r*7+k]=a}for(const[l,r]of[[13,14],[15,16],[17,18],[19,20],[21,22]])for(const A of[v,x,y]){const q=A[l];A[l]=A[r];A[r]=q}WC.swaps=(WC.swaps||0)+1}}
  // un punto con poca confianza no mueve nada: se mantiene el último bueno
- if(pv0)for(const i of[13,14,15,16])if(v[i]<.5)for(let k=4;k<7;k++)d[i*7+k]=pv0.d[i*7+k];
+ if(pv0)for(const i of[13,14,15,16])if(v[i]<(wcFiel()?.28:.5))for(let k=4;k<7;k++)d[i*7+k]=pv0.d[i*7+k];
+ WC.d0=d.slice();if(wcFiel()&&!WC.nodepth)wcDepth(d,v);
  WC.lp={t,d:Float32Array.from(d)};
  const S=[],Q=[];for(let i=0;i<WCN;i++){const p=[d[i*7+4],-d[i*7+5],-d[i*7+6]];S.push([wcF.s[i*3](p[0],t),wcF.s[i*3+1](p[1],t),wcF.s[i*3+2](p[2],t)]);Q.push([wcF.q[i*3](p[0],t),wcF.q[i*3+1](p[1],t),wcF.q[i*3+2](p[2],t)])}
  const ix=[],iy=[];for(let i=0;i<WCN;i++){ix.push(wcF.img[i*2](x[i],t));iy.push(wcF.img[i*2+1](y[i],t))}WC.pv={x:ix,y:iy,v};
@@ -1824,7 +1829,8 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
    else if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'nada',P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2),P.a.map(v=>v.toFixed(2))].join(' '))}}
  // la esquiva lateral que termina en agachada se convierte en agachada
  if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>.24*s){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok&&f.dg>0&&f.dgk!='weave'){f.dg=0;dodge(f,'weave');f.dgk='weave'}}
- if(fire&&ok)wcFire(fire);if(fire){WC.act=(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
+ // captura fiel: los golpes salen solo del movimiento rápido de tu puño (wcStrike); aquí no se dispara nada
+ if(fire&&ok&&!(wcFiel()&&WC.mc&&WC.mc.gk))wcFire(fire);if(fire){WC.act=(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
  // pasos: acercarte/alejarte (largo del tronco en la imagen, no cambia al girar) y moverte a los lados (cadera)
  if((CFG.wcm??1)&&m.img&&c0.img){const mb=WC.mb||(WC.mb={x:c0.img.x,tl:c0.img.tl,t}),kb=Math.min(1,Math.max(0,t-mb.t)/2.2);mb.t=t;mb.x+=(m.img.x-mb.x)*kb;mb.tl+=(m.img.tl-mb.tl)*kb;
   // la referencia sigue despacio tu posición: un paso mueve al peleador un momento y luego se queda quieto (no se va solo contra la reja)
@@ -1833,7 +1839,7 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
 // tu brazo izquierdo mueve el brazo izquierdo del peleador y el derecho el derecho (0 = mano adelantada del peleador, 1 = mano de atrás)
 const wcHand=(f,sd)=>(sd==0)==(f.m>0)?0:1;
 const wcCtl=()=>WC.on&&WC.cal&&!WC.calN&&mode=='fight'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].cx&&performance.now()/1000-WC.seen<.35;
-function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=wcHand(f,e.sd);if(wcFiel()&&f.p&&f.p.wc){f.p=null;f.q=null}
+function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=wcHand(f,e.sd);if(wcFiel()&&f.p&&f.p.wc){if(f.p.wc.sd==e.sd&&f.p.t<.12&&!f.p.hit)return;f.p=null;f.q=null}
  // gancho y uppercut con la mano que usaste (throwP alterna mano si se repite: se le indica cuál)
  if(e.k=='hook'||e.k=='upper')f.lh=want==d.a?null:{a:d.a,t:now};audio();const p0=f.p;throwP(f,e.k,e.body);
  // compensa el retraso: cuando se reconoce el golpe tu brazo ya va estirado, así que el peleador no empieza desde cero
@@ -1867,18 +1873,61 @@ function wcOE2(mc,b,dc,cap=1e9){let x=null,dx=0,t0=0;const a=(c,dt)=>{const r=2*
 function wcMF(ax,A,v){let U=ax.U;const c=[0,0,1],cu=[0,1,0];
  if(A&&v&&[23,24,27,28].every(i=>v[i]>.6)){const u=wcNz(wcV(wcM(A[23],A[24]),wcM(A[27],A[28])));if(wcD(u,ax.U)>Math.cos(.5))U=u}else if(wcD(cu,ax.U)>Math.cos(.44))U=cu;
  let F=wcV(c,U.map(u=>u*wcD(c,U)));if(wcL(F)<.2)F=ax.F;F=wcNz(F);return{U,F,L:wcX(U,F)}}
+// profundidad: la cámara calcula bien arriba/abajo e izquierda/derecha, pero aplasta la distancia hacia la cámara
+// (un directo hacia la pantalla parece un brazo corto). Se conoce el largo de cada hueso del brazo, así que lo que le falta es profundidad.
+function wcDepth(d,v){const B=WC.bl||(WC.bl={sw:0,L:[0,0,0,0]}),P=i=>[d[i*7+4],-d[i*7+5],-d[i*7+6]],sw=wcL(wcV(P(11),P(12)));
+ if(v[11]>.7&&v[12]>.7)B.sw=Math.max(B.sw*.999,sw,.25);const SW=Math.max(B.sw,.25),lo=[.66,.58],hi=[.95,.85];
+ for(const s of[0,1]){const ch=[11+s,13+s,15+s];for(let b=0;b<2;b++){const a=ch[b],c=ch[b+1],k=s*2+b,pa=P(a),pc=P(c),dv=wcV(pc,pa),l=wcL(dv);
+   // largo del hueso: sigue la parte alta de lo medido (sube rápido, baja muy despacio), dentro de proporciones humanas
+   if(v[a]>.7&&v[c]>.7)B.L[k]+=(l-B.L[k])*(l>B.L[k]?(B.L[k]?.08:1):.002);const L=cl(B.L[k],lo[b]*SW,hi[b]*SW);
+   // solo si al hueso le falta mucho largo (el temblor no llega a tanto); la corrección crece de forma continua, sin saltos
+   const r=l/L,wd=ss(.88,.72,r);if(wd<=0)continue;const xy=Math.hypot(dv[0],dv[1]),lt=l+(L-l)*wd,need=Math.sqrt(Math.max(0,lt*lt-xy*xy));
+   // signo: hacia delante salvo que la cámara diga claramente lo contrario (con memoria, para que no salte de un lado a otro)
+   const SG=B.sg||(B.sg=[1,1,1,1]);if(Math.abs(dv[2])>.06)SG[k]=Math.sign(dv[2]);if(need<=Math.abs(dv[2]))continue;
+   const dz=SG[k]*need-dv[2];if(WC.dbgS&&Math.abs(dz)>.015)WC.dbgS.push(['D',k,dz.toFixed(3),need.toFixed(3),dv[2].toFixed(3),xy.toFixed(3),L.toFixed(3)].join(' '));
+   for(const i of b?[c,17+s,19+s,21+s]:[c,15+s,17+s,19+s,21+s])d[i*7+6]-=dz}}}
 // cada resultado del detector: 33 puntos en metros en los ejes de la captura, filtrados, con su velocidad
 function wcCap(d,v,t,I0){const c=WC.cal,A=c&&c.mf;if(!A||!c.mc)return;let M=WC.mc;
- if(!M||t-M.t>.6||t<M.t-.001){M=WC.mc={t,P:[],V:[],Vo:[],raw:[],v:[],n:0,ex:[0,0],exv:[0,0]};wcF.m=[];for(let i=0;i<WCN;i++){M.P.push([0,0,0]);M.V.push([0,0,0]);M.Vo.push([0,0,0]);M.raw.push(null)}for(let i=0;i<WCN*3;i++)wcF.m.push(wcOE2(WC.fmc??.5,WC.fb??3,WC.fdc??6))}
+ if(!M||t-M.t>.6||t<M.t-.001){M=WC.mc={t,P:[],V:[],Vo:[],raw:[],v:[],n:0,ex:[0,0],exv:[0,0],cv:[1,1],gk:[{},{}],rv:[0,0],rp:[null,null]};wcF.m=[];for(let i=0;i<WCN;i++){M.P.push([0,0,0]);M.V.push([0,0,0]);M.Vo.push([0,0,0]);M.raw.push(null)}for(let i=0;i<WCN*3;i++)wcF.m.push(wcOE2(WC.fmc??.5,WC.fb??3,WC.fdc??6))}
  if(M.n&&t<=M.t)return;const dtc=M.n?Math.max(1e-3,t-M.t):1/30;
  for(let i=0;i<WCN;i++){const k=i*7,q=[d[k+4],-d[k+5],-d[k+6]];let p=[wcD(q,A.L),wcD(q,A.U),wcD(q,A.F)];if(v[i]<.3&&M.raw[i])p=M.raw[i];M.raw[i]=p;M.v[i]=v[i];
   for(let j=0;j<3;j++){const fl=wcF.m[i*3+j],x=fl(p[j],t);M.Vo[i][j]=M.n?cl((x-M.P[i][j])/dtc,-14,14)*.7+M.Vo[i][j]*.3:0;M.P[i][j]=x;M.V[i][j]=cl(fl.v(),-14,14)}}
  // extensión de cada brazo (1 = estirado) y su velocidad: sirve para saber si el golpe sigue saliendo
- for(const s of[0,1]){const e=wcL(wcV(M.P[15+s],M.P[11+s]))/(c.mc.al[s]||.57);M.exv[s]+=M.n?((e-M.ex[s])/dtc-M.exv[s])*.6:0;M.ex[s]=e}
+ for(const s of[0,1]){const e=wcL(wcV(M.P[15+s],M.P[11+s]))/(c.mc.al[s]||.57);M.exv[s]+=M.n?((e-M.ex[s])/dtc-M.exv[s])*.6:0;M.ex[s]=e;
+  const vs=Math.min(v[13+s],v[15+s]);M.cv[s]=vs>=.3?Math.min(1,M.cv[s]+dtc*8):Math.max(0,M.cv[s]-dtc*2.5)}
+ // velocidad del puño con los puntos tal como los dio la cámara (sin la profundidad reconstruida): confirma que el golpe es de verdad rápido
+ if(WC.d0)for(const s of[0,1]){const D0=WC.d0,r=[0,1,2].map(j=>D0[(15+s)*7+4+j]-D0[(11+s)*7+4+j]),q=M.rp[s];M.rv[s]=q?M.rv[s]*.4+.6*wcL(wcV(r,q))/dtc/(c.mc.al[s]||.57):0;M.rp[s]=r}
+ M.dt=dtc;M.em=M.em||[{v:0,t:0},{v:0,t:0}];for(const s of[0,1])if(M.ex[s]>=M.em[s].v||t-M.em[s].t>.25)M.em[s]={v:M.ex[s],t};
+ if(M.n>2)wcStrike(M,t);
  // altura de la cadera en la imagen (para agacharse cuando no se ven las piernas)
  const ar=WC.ar||.75,hx=(I0.x[23]+I0.x[24])/2,hy=(I0.y[23]+I0.y[24])/2,sx=(I0.x[11]+I0.x[12])/2,sy=(I0.y[11]+I0.y[12])/2;M.hy=I0.v[23]>.5&&I0.v[24]>.5?hy:null;M.tl=Math.hypot(hx-sx,(hy-sy)*ar);
  const nw=performance.now()/1000;M.ar=nw;M.lat=nw-t;M.latA=M.n?M.latA+(M.lat-M.latA)*.1:M.lat;M.t=t;M.n++;
  if(CFG.wcd)wcQcap(M,t)}
+// golpe por el movimiento real del puño: si tu mano sale rápida hacia delante (o cruza en gancho, o sube en uppercut),
+// el peleador lanza ese golpe con ESE brazo; el impacto y el daño los decide su guante al tocar al rival (no una animación).
+// La velocidad es una estimación visual: no mide la fuerza real del golpe.
+function wcStrike(M,t){const c=WC.cal,C=c.mc,f=F[0];if(!f||!wcFiel()||!wcCtl())return;const sn=wcSens(),U=[0,1,0];
+ for(const s of[0,1]){const g=M.gk[s],al=C.al[s]||.57,vr=wcV(M.V[15+s],M.V[11+s]),sp=wcL(vr)/al,ex=M.ex[s],rel=wcV(M.P[15+s],M.P[11+s]);
+  // rearme: el puño volvió (se encogió) o pasó un rato
+  if(g.t&&(t-g.t>.6||t-g.t>.2&&ex<g.e-.2&&sp<2.5))g.t=0;
+  if(g.t||M.cv[s]<.5)continue;
+  // con pocos fotogramas la velocidad medida se queda corta (picos entre dos fotos): el umbral baja un poco
+  const lf=cl(1-((M.dt||.033)-.033)*6,.72,1),thr=(WC.gv??4.5)*sn*lf;let fw=vr[2]/al,up=vr[1]/al,inn=vr[0]*(s?1:-1)/al;
+  // espera un fotograma más sumando la dirección (el comienzo de un gancho también sale hacia delante)
+  // con pocos fotogramas por segundo (móvil lento) no se espera al siguiente: decide ya
+  if(!g.c){if(sp>thr&&fw>-.3*sp&&M.rv[s]>(WC.gr??2.2)*sn*lf){g.c={t,a:[0,0,0],n:0};if(M.dt<.045)continue}else continue}
+  if(t-g.c.t>.12){g.c=null;continue}
+  {const A=g.c.a;A[0]+=fw;A[1]+=up;A[2]+=inn;g.c.n++;fw=A[0]/g.c.n;up=A[1]/g.c.n;inn=A[2]/g.c.n;g.c=null}
+  const sq=Math.hypot(fw,up,inn);let k=null;
+  // los dos brazos moviéndose igual (inclinarte, bajar los brazos, girar) no es un golpe
+  {const o=1-s,vo=wcV(M.V[15+o],M.V[11+o]),va=vr,lo_=wcL(vo),la=wcL(va);if(lo_>la*.6&&la>0&&wcD(vo.map((x,i)=>i?x:-x),va)/(lo_*la)>.7){if(WC.dbgS)WC.dbgS.push(t.toFixed(2)+' '+s+' 2brazos');continue}}
+  // la dirección que domina decide el golpe: sube = uppercut, cruza hacia dentro = gancho, sale hacia delante = recto
+  if(sq>thr*.85){const sp=sq;if(up>.5*sp&&up>=inn&&up>fw*.8&&rel[1]<.5*al)k='upper';else if(inn>.5*sp&&inn>=fw*.8&&Math.abs(rel[0])>.12*al&&rel[1]>-.3*al)k='hook';else if(fw>.45*sp&&up>-.6*fw&&M.exv[s]>.5&&ex>.55)k=wcHand(f,s)?'cross':'jab'}
+  if(WC.dbgS&&sp>2)WC.dbgS.push([t.toFixed(2),s,k,sp.toFixed(1),M.rv[s].toFixed(1),fw.toFixed(1),up.toFixed(1),inn.toFixed(1),ex.toFixed(2),M.exv[s].toFixed(1),(rel[0]/al).toFixed(2),(rel[1]/al).toFixed(2)].join(' '));
+  if(!k)continue;
+  const body=M.P[15+s][1]<wcM(M.P[11],M.P[12])[1]-.33*C.tor&&k!='upper';
+  g.t=t;g.e=ex;g.k=k;if(f.p&&f.p.wc&&f.p.wc.sd!=s&&f.p.t<f.p.H*.6)continue;
+  WC.gs=performance.now()/1000;wcFire({k,sd:s,body,t,v:sp});WC.act=(NAME[k]||k)+(body?' al cuerpo':'');WC.actT=performance.now()}}
 // articulaciones del peleador a partir de la captura (se llama en cada fotograma del juego, con predicción entre fotogramas del detector)
 function wcMC(f,dt){const M=WC.mc,c=WC.cal;
  const on=wcFiel()&&M&&M.n&&c&&c.mc&&wcCtl()&&!f.down&&!f.win&&!(f.fall>.02)&&!f.gp&&!f.ref&&!f.rag?1:0;
@@ -1896,7 +1945,7 @@ function wcMC(f,dt){const M=WC.mc,c=WC.cal;
  if(hv>0){const ev=wcV(g(7),g(8)),Yh=Yc+cl(wcAng(yaw(ev)-Yc),-1.3,1.3),em=wcM(g(7),g(8)),fw=wcRy(wcV(g(0),em),Yh),ph=Math.atan2(-fw[1],fw[2]),rh=cl(Math.atan2(ev[1],Math.hypot(ev[0],ev[2])),-.6,.6);
   Q.hw=[(-Yh-.07*twA)*mr,hv];Q.hp=[cl(ph-(WC.ph0??.1),-.8,.9)-.6*Q.ln[0],hv];ex.r=(rh+.45*sdA)*hv}
  // brazos: dirección del brazo y del antebrazo, codo, mano (dirección y palma), hombro encogido y adelantado
- const arm=[0,1].map(s=>{const S=g(11+s),E=g(13+s),W=g(15+s),u1=n(wcV(E,S)),u2=n(wcV(W,E)),wv=wcV(W,S),D=n(wv),aw=ss(.3,.65,Math.min(vi[13+s],vi[15+s]));
+ const arm=[0,1].map(s=>{const S=g(11+s),E=g(13+s),W=g(15+s),u1=n(wcV(E,S)),u2=n(wcV(W,E)),wv=wcV(W,S),D=n(wv),aw=Math.max(ss(.3,.65,Math.min(vi[13+s],vi[15+s])),M.cv?M.cv[s]:0);
   const ix=g(19+s),pk=g(17+s),hd=n(wcV(wcM(ix,pk),W)),pn0=wcX(hd,wcV(ix,pk)),pl=wcL(pn0),hk=ss(.35,.7,Math.min(vi[17+s],vi[19+s]))*ss(.008,.025,pl),pn=pl>1e-6?pn0.map(x=>x/pl*(s?-1:1)):[0,0,1];
   const ext=wcL(wv)/(C.al[s]||.57),prot=ss(.65,1.02,ext)*ss(0,.5,D[2])*.7,pe=wcV(u1,D.map(x=>x*wcD(u1,D))),pm=wcL(pe);
   let sh=0;if(C.ear[s]!=null&&vi[7+s]>.5)sh=cl(C.ear[s]-(g(7+s)[1]-S[1]),-.03,.06);
@@ -1910,7 +1959,12 @@ function wcMC(f,dt){const M=WC.mc,c=WC.cal;
  if(lw<1&&M.hy!=null&&C.hy!=null&&M.tl>.02){const yc=.5+(M.hy-.5)*(C.tl/M.tl),cr=cl((yc-C.hy)/C.tl*C.tor,-.05,.45);Q.hy=[f.g.hy-.02-cr*(.52/C.tor),1]}
  return{w,Q,ex,arm,leg,lw,hyL,P,h}}
 // un golpe reconocido sigue "vivo" mientras tu brazo siga saliendo o estirado (el impacto lo decide tu guante, no un tiempo fijo)
-const wcHold=p=>{const M=WC.mc;if(!M||!p.wc)return false;const s=p.wc.sd;return M.ex[s]>.78&&M.exv[s]>-1.2&&performance.now()/1000-M.t<.2};
+// alcance de un golpe con cámara: tu brazo real es más corto que el golpe animado (que inclina el cuerpo y da un paso),
+// así que el guante cuenta un poco antes de tocar, más cuanto más lejos está el rival (hasta el alcance normal de ese golpe)
+const wcTol=(a,d,p)=>{const ds=Math.hypot(d.x-a.x,d.z-a.z),D=PU[p.k];if(ds>D.r*(a.c.rch||1)+.05)return .03;return (WC.tb??.09)+(p.k=='hook'||p.k=='upper'?.1:0)+(WC.tr??.18)*cl((ds-.8)/.45)};
+// tu brazo llegó a su punto final: se estiró y ya no sigue saliendo, o la mano se frena tras un gancho o un uppercut
+const wcPeak=p=>{const M=WC.mc;if(!M||!p.wc)return false;const s=p.wc.sd,al=WC.cal&&WC.cal.mc?WC.cal.mc.al[s]||.57:.57,sp=wcL(wcV(M.V[15+s],M.V[11+s]))/al;const em=M.em&&M.em[s];return p.k=='jab'||p.k=='cross'?M.ex[s]>.82&&M.exv[s]<.8||M.ex[s]>.97||em&&em.v>.86&&M.t-em.t<.2:sp<3.2||M.ex[s]>.9};
+const wcHold=p=>{const M=WC.mc;if(!M||!p.wc)return false;const s=p.wc.sd,al=WC.cal&&WC.cal.mc?WC.cal.mc.al[s]||.57:.57;return performance.now()/1000-M.t<.2&&(M.ex[s]>.78&&M.exv[s]>-1.2||wcL(wcV(M.V[15+s],M.V[11+s]))/al>2.5)};
 // ---------- medidas de la captura (prueba): retraso, estabilidad y diferencia entre tu cuerpo y el del peleador ----------
 const WQ={pc:[],fc:[],e:{},jf:0,jr:0,lag:null,t:0,dr:0};
 function wcQcap(M,t){const c=WC.cal,b=WQ.pc;b.push([t,...[0,1].flatMap(s=>wcV(M.P[15+s],M.P[11+s]).map(x=>x/(c.mc.al[s]||.57)))]);while(b.length&&t-b[0][0]>3)b.shift();

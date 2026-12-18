@@ -37,7 +37,7 @@ function serve() {
 // ---------- todo lo que sigue corre dentro de la página ----------
 function inPage(cfg) {
   const {LAT, DFPS, NOISE, MODO} = cfg, W = JAULA.wc, WC = W.WC;
-  W.CFG.wcf = MODO == 'asistido' ? 0 : 1; Object.assign(WC, cfg.SET);
+  W.CFG.wcf = MODO == 'asistido' ? 0 : 1; Object.assign(WC, cfg.SET); if (cfg.SET.dbgs) WC.dbgS = [];
   // generador de números pseudoaleatorios (repetible)
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return (u - 3) / Math.sqrt(.5); };
@@ -88,13 +88,14 @@ function inPage(cfg) {
   const punch = (s, ext, Tout, Thold, Tback, mod) => t => { const q = G0(), a = q.arms[s], w0 = a.w;
     const u = t < Tout ? ss(0, 1, t / Tout) : t < Tout + Thold ? 1 : 1 - ss(0, 1, (t - Tout - Thold) / Tback);
     a.w = V.mix(w0, ext, u); if (mod) mod(q, u, a); return q; };
+  const hookF = Tg => t => { const q = G0(), a = q.arms[0], u = t < Tg ? ss(0, 1, t / Tg) : 1 - ss(0, 1, (t - Tg - .09) / .25), ang = -1.3 * u;
+      a.w = V.mix([-.07, .17, .22], [-.2 * Math.cos(ang * 1.2) - .05, .1, .25 + .1 * Math.sin(-ang)], u); a.pole = V.n(V.mix([1, -1, -.3], [.2, 1, -.4], u)); q.cy = -.3 - .5 * u; q.py = -.25 - .3 * u; return q; };
   const TESTS = [
     {n: 'Quieto en guardia (temblor)', T: 2.5, f: t => G0()},
     {n: 'Jab explosivo (100 ms)', T: 1.2, f: punch(0, [-.02, .14, .55], .1, .05, .18, (q, u) => { q.cy = -.3 - .12 * u; })},
     {n: 'Jab lento (800 ms)', T: 2.4, f: punch(0, [-.02, .14, .55], .8, .1, .8, (q, u) => { q.cy = -.3 - .12 * u; })},
     {n: 'Directo con giro de cadera', T: 1.4, f: punch(1, [.12, .13, .56], .14, .05, .22, (q, u) => { q.cy = -.3 + .75 * u; q.py = -.25 + .45 * u; q.ln = .12 + .1 * u; })},
-    {n: 'Gancho de izquierda', T: 1.4, f: t => { const q = G0(), a = q.arms[0], u = t < .16 ? ss(0, 1, t / .16) : 1 - ss(0, 1, (t - .25) / .25), ang = -1.3 * u;
-      a.w = V.mix([-.07, .17, .22], [-.2 * Math.cos(ang * 1.2) - .05, .1, .25 + .1 * Math.sin(-ang)], u); a.pole = V.n(V.mix([1, -1, -.3], [.2, 1, -.4], u)); q.cy = -.3 - .5 * u; q.py = -.25 - .3 * u; return q; }},
+    {n: 'Gancho de izquierda', T: 1.4, f: hookF(.16)},
     {n: 'Uppercut de derecha', T: 1.4, f: t => { const q = G0(), a = q.arms[1], u = t < .18 ? ss(0, 1, t / .18) : 1 - ss(0, 1, (t - .26) / .25);
       a.w = V.mix([.08, .15, .16], [.12, .22, .34], u); a.w[1] -= .25 * Math.sin(Math.min(1, t / .1) * Math.PI) * (t < .1 ? 1 : 0); a.pole = [-1, -1, .3]; q.cy = -.3 + .5 * u; q.cr = .05 * Math.sin(u * Math.PI); return q; }},
     {n: 'Brazo extendido quieto', T: 2.5, f: t => { const q = G0(); q.arms[0].w = V.mix([-.07, .17, .22], [-.02, .05, .56], ss(0, .4, t)); return q; }},
@@ -103,14 +104,20 @@ function inPage(cfg) {
     {n: 'Agacharse (rodillas)', T: 2.5, f: t => { const q = G0(); q.cr = .22 * Math.sin(Math.min(1, t / 2) * Math.PI); return q; }},
     {n: 'Girar e inclinar la cabeza', T: 3, f: t => { const q = G0(); q.hy = .7 * Math.sin(Math.min(1, t / 1.5) * Math.PI); q.hp = .1 + .4 * Math.sin(Math.max(0, t - 1.5) / 1.5 * Math.PI); q.hr = .3 * Math.sin(Math.max(0, t - 1.5) / 1.5 * Math.PI); return q; }},
     {n: 'Paso con la pierna adelantada', T: 2.5, f: t => { const q = G0(), u = Math.sin(Math.min(1, t / 1.6) * Math.PI); q.legs[0] = [.14, .18 + .25 * u]; q.cr = .03 * u; return q; }},
+    {n: 'Gancho rápido (120 ms)', T: 1.4, f: t => { const q = G0(), a = q.arms[0], u = t < .12 ? ss(0, 1, t / .12) : 1 - ss(0, 1, (t - .2) / .25);
+      a.w = [-.07 + .05 * u - .3 * u * u, .17 - .02 * u, .22 + .16 * Math.sin(u * Math.PI / 2)]; a.pole = V.n(V.mix([1, -1, -.3], [.3, 1, -.3], u)); q.cy = -.3 - .55 * u; q.py = -.25 - .3 * u; return q; }},
   ];
 
   // ---------- paquete como el del detector: 33 puntos x (x,y,z,visibilidad de imagen + x,y,z de mundo) ----------
+  // --real: imita los defectos del detector de verdad (profundidad aplastada y con más ruido, muñeca borrosa en golpes rápidos)
+  let prevP = null;
   const pack = (P, noise) => { const d = new Float32Array(33 * 7);
-    const hc = V.m(V.a(P[23], P[24]), .5);
-    for (let i = 0; i < 33; i++) { const p = P[i], n = noise ? [gauss() * noise, gauss() * noise, gauss() * noise * 1.6] : [0, 0, 0], q = V.a(p, n), w = V.s(q, hc), k = i * 7;
-      d[k] = .5 + q[0] * .42; d[k + 1] = .45 - q[1] * .42; d[k + 2] = -q[2]; d[k + 3] = .99; d[k + 4] = w[0]; d[k + 5] = -w[1]; d[k + 6] = -w[2]; }
-    return d; };
+    const hc = V.m(V.a(P[23], P[24]), .5), R = cfg.REAL;
+    for (let i = 0; i < 33; i++) { const p = P[i], n = noise ? [gauss() * noise, gauss() * noise, gauss() * noise * (R ? 4 : 1.6)] : [0, 0, 0], q = V.a(p, n), w = V.s(q, hc), k = i * 7;
+      if (R) w[2] *= R;
+      const sp = prevP ? V.l(V.s(p, prevP[i])) * DFPS : 0, vis = R && (i == 15 || i == 16) && sp > 2.5 ? .35 : R && (i == 13 || i == 14) && sp > 3 ? .55 : .99;
+      d[k] = .5 + q[0] * .42; d[k + 1] = .45 - q[1] * .42; d[k + 2] = -q[2]; d[k + 3] = vis; d[k + 4] = w[0]; d[k + 5] = -w[1]; d[k + 6] = -w[2]; }
+    prevP = P; return d; };
   // ---------- reloj virtual ----------
   const clock = window.__vt;
   const F = () => JAULA.F[0];
@@ -190,10 +197,11 @@ function inPage(cfg) {
   }
   // impacto real: el rival quieto delante; el daño solo debe llegar si tu guante lo alcanza y si hubo un golpe de verdad
   const imp = [];
-  if (cfg.ONLY < 0) for (const [nm, fn, T] of [['Jab explosivo', TESTS[1].f, 1.2], ['Directo con giro', TESTS[3].f, 1.4], ['Jab lento (empujar despacio)', TESTS[2].f, 2.4], ['Brazo extendido quieto', TESTS[6].f, 2.5]]) for (const d of [.8, 1.0, 1.3]) {
+  if (cfg.ONLY < 0) for (const [nm, fn, T] of [['Jab explosivo', TESTS[1].f, 1.2], ['Directo con giro', TESTS[3].f, 1.4], ['Gancho', TESTS[4].f, 1.4], ['Gancho rápido', TESTS[12].f, 1.4], ['Uppercut', TESTS[5].f, 1.4], ['Jab lento (empujar despacio)', TESTS[2].f, 2.4], ['Brazo extendido quieto', TESTS[6].f, 2.5]]) for (const d of [.8, 1.0, 1.3]) {
     const r1 = JAULA.F[1]; runSeq(t => G0(), .8, false); const f = F(); pin(d); f.vx = f.vz = 0;
-    runSeq(t => G0(), .5, false); PS.clear(); runSeq(fn, T, false); runSeq(t => G0(), .4, false);
-    imp.push({golpe: nm, distancia: d, eventos: [...PS].map(p => p.k + (p.cw ? ' (conecta)' : p.hit ? ' (falla, a ' + (p.md * 100).toFixed(1) + ' cm)' : ' (sin resolver)')).join(', ') || 'ningún golpe'}); }
+    runSeq(t => G0(), .5, false); PS.clear(); const hp0 = F().dm || 0; runSeq(fn, T, false); runSeq(t => G0(), .4, false); const dmg = (F().dm || 0) - hp0;
+    imp.push({golpe: nm, distancia: d, eventos: [...PS].map(p => p.k + (p.cw ? ' (conecta)' : p.hit ? ' (falla, a ' + (p.md * 100).toFixed(1) + ' cm)' : ' (sin resolver)')).join(', ') || 'ningún golpe', dmg}); }
+  if (cfg.SET.dbgs) res.push({traza: WC.dbgS});
   return {res, imp};
 }
 
@@ -204,7 +212,7 @@ function inPage(cfg) {
   await p.addInitScript(() => { const vt = window.__vt = {t: 1000, real: false}; const o = performance.now.bind(performance); performance.now = () => vt.real ? o() : vt.t; });
   await p.goto(`http://localhost:${port}/index.html`);
   await p.waitForFunction(() => window.JAULA && JAULA.wc);
-  const r = await p.evaluate(inPage, {LAT, DFPS, NOISE, MODO, SET, ONLY, TRAZA: process.argv.includes('--traza2') ? 2 : process.argv.includes('--traza'), SIDE: process.argv.includes('--der'), FOTO: (process.argv.find(s => s.startsWith('--foto=')) || '').slice(7)});
+  const r = await p.evaluate(inPage, {LAT, DFPS, NOISE, MODO, SET, ONLY, TRAZA: process.argv.includes('--traza2') ? 2 : process.argv.includes('--traza'), SIDE: process.argv.includes('--der'), REAL: arg('real', 0), FOTO: (process.argv.find(s => s.startsWith('--foto=')) || '').slice(7)});
   if (r.foto) { await p.waitForTimeout(400); await p.evaluate(() => { const c = window.__vt; for (let i = 0; i < 8; i++) { c.t += 16.7; JAULA.step(1, 1 / 60); } JAULA.draw(); }); await p.screenshot({path: (process.argv.find(s => s.startsWith('--salida=')) || '--salida=' + path.join(__dirname, 'foto.png')).slice(9)}); await b.close(); srv.close(); console.log('foto lista'); return; }
   await b.close(); srv.close();
   if (errs.length) console.error('Errores en la página:', errs.slice(0, 5));
@@ -216,7 +224,7 @@ function inPage(cfg) {
     console.log(`${x.test}\n  error medio ${x.errMedio}°, máx ${x.errMax}° · retraso izq/der ${x.retrasoMs.map(v => v == null ? '—' : v + ' ms').join(' / ')} · temblor ${x.temblorMm ?? '—'} mm/f²${x.temblorDesv != null ? ' (desviación ' + x.temblorDesv + ' mm)' : ''} · v muñeca real ${x.vMuneca.real} m/s, peleador ${x.vMuneca.peleador} m/s${x.eventos.length ? ' · golpe: ' + x.eventos.join(',') : ''}${x.esquiva ? ' · esquiva' : ''}`);
     console.log('  ' + Object.entries(x.huesos).map(([k, v]) => `${k} ${v[0]}°`).join(' · '));
   }
-  if (r.imp && r.imp.length) { console.log('\nImpacto contra el rival (quieto delante):'); for (const x of r.imp) console.log(`  ${x.golpe} a ${x.distancia} m: ${x.eventos}`); }
+  if (r.imp && r.imp.length) { console.log('\nImpacto contra el rival (quieto delante):'); for (const x of r.imp) console.log(`  ${x.golpe} a ${x.distancia} m: ${x.eventos}${x.dmg > 0 ? ' · daño ' + x.dmg.toFixed(1) : ''}`); }
   const m = r.res.reduce((s, x) => s + x.errMedio, 0) / r.res.length;
   console.log(`\nError medio global: ${m.toFixed(1)}°`);
 })();
