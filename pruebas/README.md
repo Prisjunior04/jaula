@@ -13,6 +13,9 @@ juego (con temblor añadido, como el detector real, y con su retraso) y el esque
 - **Retraso**: desplazamiento en el tiempo que mejor alinea la muñeca real con la del peleador.
 - **Estabilidad**: temblor de la muñeca del peleador cuando la real está quieta (aceleración por fotograma y desviación en mm).
 - **Velocidad**: velocidad máxima de la muñeca real y la del peleador (lento frente a explosivo).
+- **Guardia**: en qué porcentaje del tiempo está puesta y cuánto tarda en ponerse al subir las manos (guardia normal,
+  cerrada y baja). No debe ponerse con los brazos bajados ni con el brazo estirado.
+- **Pelea** (`--pelea`): el rival ataca de verdad durante 25 s; daño recibido con la guardia puesta frente a con los brazos bajados.
 - **Impacto**: con el rival quieto delante a 0,8, 1 y 1,3 m, si cada golpe (jab, directo, gancho, gancho rápido,
   uppercut) conecta o falla y cuánto daño hace, y que empujar despacio no genera golpes.
 

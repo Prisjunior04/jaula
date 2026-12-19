@@ -104,6 +104,9 @@ function inPage(cfg) {
     {n: 'Agacharse (rodillas)', T: 2.5, f: t => { const q = G0(); q.cr = .22 * Math.sin(Math.min(1, t / 2) * Math.PI); return q; }},
     {n: 'Girar e inclinar la cabeza', T: 3, f: t => { const q = G0(); q.hy = .7 * Math.sin(Math.min(1, t / 1.5) * Math.PI); q.hp = .1 + .4 * Math.sin(Math.max(0, t - 1.5) / 1.5 * Math.PI); q.hr = .3 * Math.sin(Math.max(0, t - 1.5) / 1.5 * Math.PI); return q; }},
     {n: 'Paso con la pierna adelantada', T: 2.5, f: t => { const q = G0(), u = Math.sin(Math.min(1, t / 1.6) * Math.PI); q.legs[0] = [.14, .18 + .25 * u]; q.cr = .03 * u; return q; }},
+    {n: 'Subir la guardia desde abajo', T: 2.2, guard: .3, f: t => { const q = G0(), u = 1 - ss(.05, .3, t); q.arms[0].w = V.mix([-.07, .17, .22], [.04, -.55, .05], u); q.arms[1].w = V.mix([.08, .15, .16], [-.04, -.55, .05], u); if (u > .5) q.arms[0].pole = q.arms[1].pole = [0, 0, -1]; return q; }},
+    {n: 'Guardia cerrada (manos delante de la cara)', T: 2, guard: 0, f: t => { const q = G0(); q.arms[0].w = [-.16, .2, .2]; q.arms[1].w = [.16, .2, .2]; return q; }},
+    {n: 'Guardia baja (manos a la barbilla)', T: 2, guard: 0, f: t => { const q = G0(); q.arms[0].w = [-.08, .05, .22]; q.arms[1].w = [.09, .04, .18]; return q; }},
     {n: 'Gancho rápido (120 ms)', T: 1.4, f: t => { const q = G0(), a = q.arms[0], u = t < .12 ? ss(0, 1, t / .12) : 1 - ss(0, 1, (t - .2) / .25);
       a.w = [-.07 + .05 * u - .3 * u * u, .17 - .02 * u, .22 + .16 * Math.sin(u * Math.PI / 2)]; a.pole = V.n(V.mix([1, -1, -.3], [.3, 1, -.3], u)); q.cy = -.3 - .55 * u; q.py = -.25 - .3 * u; return q; }},
   ];
@@ -132,11 +135,11 @@ function inPage(cfg) {
   const truthDir = (P, a, b) => V.s(pt(P, b), pt(P, a));
   // el rival se queda quieto y no ataca (el código del juego está en un bloque: se le fija la posición y el temporizador de la IA)
   let PIN = null;
-  const step = dt => { const r1 = JAULA.F[1]; if (r1 && r1.ai) { r1.ai.t = 99; r1.ai.bl = 0; r1.ai.q = []; } clock.t += dt * 1000; JAULA.step(1, dt);
+  const step = dt => { const r1 = JAULA.F[1]; if (r1 && r1.ai && PIN) { r1.ai.t = 99; r1.ai.bl = 0; r1.ai.q = []; } clock.t += dt * 1000; JAULA.step(1, dt);
     if (PIN && r1) { r1.x = PIN[0]; r1.z = PIN[1]; r1.vx = r1.vz = 0; } };
 
   // inicia una pelea de entrenamiento con tu peleador de carrera; el rival no ataca ni se mueve
-  JAULA.stop(); JAULA.start(0, true); JAULA.csMe();
+  JAULA.stop(); JAULA.start(0, !cfg.PELEA); JAULA.csMe();
   for (let i = 0; i < 900 && JAULA.s.mode != 'fight'; i++) step(1 / 60);
   const pin = d => { const f0 = F(); PIN = [f0.x + Math.sin(f0.yaw) * d, f0.z + Math.cos(f0.yaw) * d]; };
   pin(2.4);
@@ -155,7 +158,7 @@ function inPage(cfg) {
       while (clock.t >= nextF) { const tt = (nextF - t0) / 1000; queue.push({ts: nextF, at: nextF + LAT, P: body(fn(Math.max(0, tt)))}); nextF += 1000 / DFPS; }
       while (queue.length && queue[0].at <= clock.t) { const q = queue.shift(); W.wcResult(pack(q.P, NOISE), q.ts); }
       step(1 / 60); if (F().p) PS.add(F().p);
-      if (rec) { const t = (clock.t - t0) / 1000, P = body(fn(t)), f = F(); out.push({t, P, J: Array.from({length: 19}, (_, i) => gp(f, i)), p: f.p ? f.p.k : null, dg: f.dg > 0}); }
+      if (rec) { const t = (clock.t - t0) / 1000, P = body(fn(t)), f = F(); out.push({t, P, J: Array.from({length: 19}, (_, i) => gp(f, i)), p: f.p ? f.p.k : null, dg: f.dg > 0, blk: f.block}); }
     }
     return out;
   };
@@ -167,6 +170,13 @@ function inPage(cfg) {
       gancho: t => TESTS[4].f(Math.min(t, .12)), pierna: t => TESTS[11].f(Math.min(t, .8))};
     W.CFG.wcd = 1; runSeq(poses[cfg.FOTO], 1.4, false); pin(1.3); runSeq(t => poses[cfg.FOTO](t + 1.4), .3, false); return {foto: true}; }
   const res = [];
+  // --pelea: el rival ataca de verdad; daño que te hace con la guardia puesta frente a con los brazos bajados
+  if (cfg.PELEA) { const out = {}; const r1 = JAULA.F[1];
+    const down = t => { const q = G0(); q.arms[0].w = [.04, -.55, .05]; q.arms[1].w = [-.04, -.55, .05]; q.arms[0].pole = q.arms[1].pole = [0, 0, -1]; return q; };
+    for (const [nm, fn] of [['con guardia', t => G0()], ['brazos bajados', down]]) { PIN = null; if (r1.ai) r1.ai.t = 0; runSeq(fn, 1, false); const d0 = r1.dm || 0, h0 = r1.lan || 0; let bt = 0, n = 0;
+      const t0 = clock.t; while (clock.t - t0 < 25000) { const fr = runSeq(fn, .5, true); bt += fr.filter(r => r.blk).length; n += fr.length; }
+      out[nm] = {danoRecibido: +((r1.dm || 0) - d0).toFixed(1), golpesQueEntran: (r1.lan || 0) - h0, guardiaPct: Math.round(100 * bt / n)}; }
+    return {pelea: out}; }
   for (const T of TESTS.filter((_, i) => cfg.ONLY < 0 || i == cfg.ONLY)) {
     runSeq(t => G0(), .6, false);
     const rec = runSeq(T.f, T.T, true);
@@ -193,11 +203,11 @@ function inPage(cfg) {
     const evs = [...new Set(rec.map(r => r.p).filter(Boolean))];
     res.push({test: T.n, errMedio: +(tot / nT).toFixed(1), errMax: +mx.toFixed(1), huesos: Object.fromEntries(Object.entries(e).map(([k, v]) => [k, [+v[0].toFixed(1), +v[1].toFixed(1)]])),
       retrasoMs: [lagL, lagR].map(v => v == null ? null : Math.round(v)), temblorMm: jn ? +(jit / jn * 1000).toFixed(2) : null, temblorDesv: sd == null ? null : +sd.toFixed(2),
-      vMuneca: {real: +Math.max(vmax('r', 15), vmax('r', 16)).toFixed(2), peleador: +Math.max(vmax('f', 6), vmax('f', 9)).toFixed(2)}, eventos: evs, esquiva: rec.some(r => r.dg)});
+      vMuneca: {real: +Math.max(vmax('r', 15), vmax('r', 16)).toFixed(2), peleador: +Math.max(vmax('f', 6), vmax('f', 9)).toFixed(2)}, eventos: evs, esquiva: rec.some(r => r.dg), guardia: T.guard != null ? (() => { const g = rec.filter(r => r.t >= T.guard), fb = rec.find(r => r.t >= T.guard && r.blk); return {pct: Math.round(100 * g.filter(r => r.blk).length / g.length), ms: fb ? Math.round((fb.t - T.guard) * 1000) : null}; })() : rec.filter(r => r.blk).length ? {pct: Math.round(100 * rec.filter(r => r.blk).length / rec.length)} : null});
   }
   // impacto real: el rival quieto delante; el daño solo debe llegar si tu guante lo alcanza y si hubo un golpe de verdad
   const imp = [];
-  if (cfg.ONLY < 0) for (const [nm, fn, T] of [['Jab explosivo', TESTS[1].f, 1.2], ['Directo con giro', TESTS[3].f, 1.4], ['Gancho', TESTS[4].f, 1.4], ['Gancho rápido', TESTS[12].f, 1.4], ['Uppercut', TESTS[5].f, 1.4], ['Jab lento (empujar despacio)', TESTS[2].f, 2.4], ['Brazo extendido quieto', TESTS[6].f, 2.5]]) for (const d of [.8, 1.0, 1.3]) {
+  if (cfg.ONLY < 0) for (const [nm, fn, T] of [['Jab explosivo', TESTS[1].f, 1.2], ['Directo con giro', TESTS[3].f, 1.4], ['Gancho', TESTS[4].f, 1.4], ['Gancho rápido', TESTS[15].f, 1.4], ['Uppercut', TESTS[5].f, 1.4], ['Jab lento (empujar despacio)', TESTS[2].f, 2.4], ['Brazo extendido quieto', TESTS[6].f, 2.5]]) for (const d of [.8, 1.0, 1.3]) {
     const r1 = JAULA.F[1]; runSeq(t => G0(), .8, false); const f = F(); pin(d); f.vx = f.vz = 0;
     runSeq(t => G0(), .5, false); PS.clear(); const hp0 = F().dm || 0; runSeq(fn, T, false); runSeq(t => G0(), .4, false); const dmg = (F().dm || 0) - hp0;
     imp.push({golpe: nm, distancia: d, eventos: [...PS].map(p => p.k + (p.cw ? ' (conecta)' : p.hit ? ' (falla, a ' + (p.md * 100).toFixed(1) + ' cm)' : ' (sin resolver)')).join(', ') || 'ningún golpe', dmg}); }
@@ -212,16 +222,17 @@ function inPage(cfg) {
   await p.addInitScript(() => { const vt = window.__vt = {t: 1000, real: false}; const o = performance.now.bind(performance); performance.now = () => vt.real ? o() : vt.t; });
   await p.goto(`http://localhost:${port}/index.html`);
   await p.waitForFunction(() => window.JAULA && JAULA.wc);
-  const r = await p.evaluate(inPage, {LAT, DFPS, NOISE, MODO, SET, ONLY, TRAZA: process.argv.includes('--traza2') ? 2 : process.argv.includes('--traza'), SIDE: process.argv.includes('--der'), REAL: arg('real', 0), FOTO: (process.argv.find(s => s.startsWith('--foto=')) || '').slice(7)});
+  const r = await p.evaluate(inPage, {LAT, DFPS, NOISE, MODO, SET, ONLY, TRAZA: process.argv.includes('--traza2') ? 2 : process.argv.includes('--traza'), SIDE: process.argv.includes('--der'), REAL: arg('real', 0), PELEA: process.argv.includes('--pelea'), FOTO: (process.argv.find(s => s.startsWith('--foto=')) || '').slice(7)});
   if (r.foto) { await p.waitForTimeout(400); await p.evaluate(() => { const c = window.__vt; for (let i = 0; i < 8; i++) { c.t += 16.7; JAULA.step(1, 1 / 60); } JAULA.draw(); }); await p.screenshot({path: (process.argv.find(s => s.startsWith('--salida=')) || '--salida=' + path.join(__dirname, 'foto.png')).slice(9)}); await b.close(); srv.close(); console.log('foto lista'); return; }
   await b.close(); srv.close();
   if (errs.length) console.error('Errores en la página:', errs.slice(0, 5));
+  if (r.pelea) { console.log('Pelea con el rival atacando (25 s cada una):'); for (const [k, v] of Object.entries(r.pelea)) console.log(`  ${k}: daño recibido ${v.danoRecibido}, golpes que entran ${v.golpesQueEntran}, guardia puesta ${v.guardiaPct}% del tiempo`); return; }
   if (JSONOUT) { console.log(JSON.stringify(r, null, 1)); return; }
   if (r.error) { console.error(r.error); process.exit(1); }
   console.log(`Modo: ${MODO} · detector simulado: ${DFPS} fps, ${LAT} ms de retraso, temblor ${NOISE * 1000} mm\n`);
   for (const x of r.res) {
     if (x.traza) { console.log(x.traza.join('\n')); continue; }
-    console.log(`${x.test}\n  error medio ${x.errMedio}°, máx ${x.errMax}° · retraso izq/der ${x.retrasoMs.map(v => v == null ? '—' : v + ' ms').join(' / ')} · temblor ${x.temblorMm ?? '—'} mm/f²${x.temblorDesv != null ? ' (desviación ' + x.temblorDesv + ' mm)' : ''} · v muñeca real ${x.vMuneca.real} m/s, peleador ${x.vMuneca.peleador} m/s${x.eventos.length ? ' · golpe: ' + x.eventos.join(',') : ''}${x.esquiva ? ' · esquiva' : ''}`);
+    console.log(`${x.test}\n  error medio ${x.errMedio}°, máx ${x.errMax}° · retraso izq/der ${x.retrasoMs.map(v => v == null ? '—' : v + ' ms').join(' / ')} · temblor ${x.temblorMm ?? '—'} mm/f²${x.temblorDesv != null ? ' (desviación ' + x.temblorDesv + ' mm)' : ''} · v muñeca real ${x.vMuneca.real} m/s, peleador ${x.vMuneca.peleador} m/s${x.eventos.length ? ' · golpe: ' + x.eventos.join(',') : ''}${x.esquiva ? ' · esquiva' : ''}${x.guardia ? ' · guardia ' + x.guardia.pct + '% del tiempo' + (x.guardia.ms != null ? ', puesta a los ' + x.guardia.ms + ' ms' : '') : ''}`);
     console.log('  ' + Object.entries(x.huesos).map(([k, v]) => `${k} ${v[0]}°`).join(' · '));
   }
   if (r.imp && r.imp.length) { console.log('\nImpacto contra el rival (quieto delante):'); for (const x of r.imp) console.log(`  ${x.golpe} a ${x.distancia} m: ${x.eventos}${x.dmg > 0 ? ' · daño ' + x.dmg.toFixed(1) : ''}`); }
