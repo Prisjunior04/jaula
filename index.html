@@ -3254,7 +3254,7 @@ const CSS=`#evx{position:fixed;inset:0;z-index:30;pointer-events:none;font:500 1
 #evAct{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:58vw}
 #evAct button{min-height:50px;min-width:120px;padding:6px 16px;border-radius:26px;background:#1b0c0de6;border:2px solid #fff5;font-weight:800;font-size:16px;text-align:center;box-shadow:0 3px 10px #0008}#evAct button.p{background:#d8232a;border-color:#ff8d86}#evAct button.g{background:#ffd45e;color:#14090a;border-color:#fff3c4}
 #evAct small{display:block;font-weight:600;font-size:12px;opacity:.8}
-#evBub{position:absolute;inset:0;overflow:hidden}.evB{position:absolute;transform:translate(-50%,-100%);max-width:min(300px,70vw);min-width:min(170px,44vw);background:#f6efe9;color:#14090a;border-radius:12px;padding:7px 11px;font-weight:600;font-size:14.5px;line-height:1.25;box-shadow:0 4px 14px #0009;animation:evBi .25s ease-out both}.evB::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f6efe9}.evB b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a51a20}.evB.en{background:#ffe0dc}.evB.ri{background:#fff6cf}.evB.pr{background:#dfe9ff}
+#evMk{position:absolute;transform:translate(-50%,-100%);text-align:center;color:#ffd45e;font-weight:800;text-shadow:0 2px 6px #000;pointer-events:none;animation:evBo 1s ease-in-out infinite;z-index:2}#evMk b{display:block;background:#000b;border:1px solid #ffd45e;border-radius:12px;padding:3px 10px;font-size:14px;white-space:nowrap}#evMk i{font-style:normal;font-size:28px;line-height:1}#evMk[hidden]{display:none}#evMk.l,#evMk.r{display:flex;align-items:center;gap:4px;animation:none}#evMk.l i{order:-1}@keyframes evBo{50%{margin-top:-9px}}#evBub{position:absolute;inset:0;overflow:hidden}.evB{position:absolute;transform:translate(-50%,-100%);max-width:min(300px,70vw);min-width:min(170px,44vw);background:#f6efe9;color:#14090a;border-radius:12px;padding:7px 11px;font-weight:600;font-size:14.5px;line-height:1.25;box-shadow:0 4px 14px #0009;animation:evBi .25s ease-out both}.evB::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f6efe9}.evB b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a51a20}.evB.en{background:#ffe0dc}.evB.ri{background:#fff6cf}.evB.pr{background:#dfe9ff}
 .evN{position:absolute;transform:translate(-50%,-100%);font-weight:800;font-size:12px;background:#000a;padding:2px 7px;border-radius:4px;white-space:nowrap;border-left:3px solid #ffd45e}
 @keyframes evBi{from{opacity:0;transform:translate(-50%,-90%) scale(.9)}to{opacity:1}}
 #evSub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));width:min(720px,92vw);text-align:center;font-weight:700;font-size:18px;text-shadow:0 2px 6px #000,0 0 2px #000}#evSub b{color:#ffd45e}
@@ -3345,7 +3345,7 @@ const BUB=[];
 function bubble(ch,txt,cls='',T){T=T||talkT(txt);const e=document.createElement('div');e.className='evB '+cls;e.innerHTML=`<b>${esc(ch.n)}</b>${esc(txt)}`;$('evBub').appendChild(e);const b={ch,e,t:T};BUB.push(b);
  // solo dos globos a la vez: el más viejo se va
  while(BUB.length>2){const o=BUB.shift();o.e.remove()}return b}
-function bubStep(dt){for(let i=BUB.length-1;i>=0;i--){const b=BUB[i];b.t-=dt;const h=b.ch.hd||[b.ch.x,1.7,b.ch.z],p=scr([h[0],h[1]+.3,h[2]]);if(b.t<=0||!p){if(b.t<=0){b.e.remove();BUB.splice(i,1)}else b.e.style.opacity=0;continue}b.e.style.opacity=1;b.e.style.left=cl(p[0],90,innerWidth-90)+'px';b.e.style.top=cl(p[1],60,innerHeight-40)+'px'}}
+function bubStep(dt){for(let i=BUB.length-1;i>=0;i--){const b=BUB[i];b.t-=dt;const h=b.ch.hd||[b.ch.x,1.7,b.ch.z],p=scr([h[0],h[1]+.3,h[2]]);if(b.t<=0||!p){if(b.t<=0){b.e.remove();BUB.splice(i,1)}else b.e.style.opacity=0;continue}b.e.style.opacity=1;const hw=b.e.offsetWidth/2+8;b.e.style.left=cl(p[0],hw,innerWidth-hw)+'px';b.e.style.top=cl(p[1],b.e.offsetHeight+64,innerHeight-40)+'px'}}
 let subT=0;const sub=(who,txt,T)=>{$('evSub').innerHTML=who?`<b>${esc(who)}:</b> ${esc(txt)}`:esc(txt);subT=T||talkT(txt)};
 const banner=(k,t,s,cls='',T=3)=>{$('evBan').innerHTML=`<div class="bx ${cls}"><i>${esc(k)}</i><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;clearTimeout(banner.t);banner.t=setTimeout(()=>$('evBan').innerHTML='',T*1000)};
 // voz (opcional): cada personaje con su tono
@@ -3368,7 +3368,9 @@ let ACTIVE=false,RAF=0,LAST=0,SLOW=0,NOR=false;
 function frame(ts){if(!ACTIVE)return;RAF=requestAnimationFrame(frame);const raw=Math.max(0,ts-LAST),dt=Math.min(.05,raw/1000);LAST=ts;if(raw<200)ftm+=(raw-ftm)*.05;
  if(ftm>26&&QL>.5&&++SLOW>40){QL=Math.max(.5,QL-.1);SLOW=0;ftm=18}else if(ftm<17.5&&QL<1&&++SLOW>300){QL=Math.min(1,QL+.05);SLOW=0}
  NOW+=dt;const S=SCN;try{seqStep(dt);if(S.me&&S.me.ctrl&&!S.me.path)ctrlStep(S.me,dt);for(const c of S.chars){if(!c.ctrl||c.path)npcStep(c,dt);else if(c.beh)c.beh(c,dt)}if(S.step)S.step(dt);for(const c of S.chars)if(!c.hidden)pose(c,dt);
-  for(let i=PTS.length-1;i>=0;i--){PTS[i].l-=dt;if(PTS[i].l<=0)PTS.splice(i,1)}camStep(dt);if(!NOR)render(dt);bubStep(dt);if(subT>0&&(subT-=dt)<=0)$('evSub').textContent='';if(S.ui)S.ui(dt);if(S.near)nearStep()}catch(e){console.error(e);ACTIVE=false;toast('Algo falló en el evento');setTimeout(exitEv,1200)}}
+  for(let i=PTS.length-1;i>=0;i--){PTS[i].l-=dt;if(PTS[i].l<=0)PTS.splice(i,1)}camStep(dt);if(!NOR)render(dt);bubStep(dt);if(subT>0&&(subT-=dt)<=0)$('evSub').textContent='';if(S.ui)S.ui(dt);if(!S.ownMark)autoMark(S);if(S.near)nearStep()}catch(e){console.error(e);ACTIVE=false;toast('Algo falló en el evento');setTimeout(exitEv,1200)}}
+// flecha automática hacia lo siguiente que hay que hacer en cada evento
+function autoMark(S){const me=S.me;if(!me||me.sitK>.3||CAM.shot&&!S.freeShot){mark(null);return}const h=(S.spots||[]).find(q=>(q.c=='p'||q.main)&&(q.mk?q.mk():!q.ok||q.ok()));mark(h?[h.x,(S.hAt?S.hAt(h.x,h.z):me.y)+1.9,h.z]:null,h?h.l:'')}
 // cerca de quién estás: hablar, saludar, foto…
 function nearStep(){const S=SCN,me=S.me;if(!me||me.busy||me.sitK>.3||CAM.shot&&!S.freeShot){if(S.idleActs)actions(S.idleActs());else if(NEARA&&me&&me.busy)actions([]);return}let best=null,bd=1.6;for(const c of S.chars){if(c===me||c.hidden||!c.talkable)continue;const d=Math.hypot(c.x-me.x,c.z-me.z);if(d<bd){bd=d;best=c}}
  const hs=(S.spots||[]).filter(h=>(!h.ok||h.ok())&&Math.hypot(h.x-me.x,h.z-me.z)<(h.r||1.1));const L=[];for(const h of hs)L.push({l:h.l,s:h.s,c:h.c||'p',f:h.f});
@@ -3754,16 +3756,33 @@ function campScene(){const CR=J().CR,e=evState(),card=EVC.card,me0=card.f[0].a,r
  tm1.base={...cpK(ST)};tm1.beh=(c,dt)=>{c.lookY=1;if(!c.ges)gesOn(c,'jab',3);const b=S.bags[1];if(Math.sin(c.t*7)>.95)b.v+=dt*3};tm2.beh=(c,dt)=>{if(!c.ges)gesOn(c,'rope',4)};
  co.prop=null;sp.data.tag='Compañero de sparring';[co,fi,nu,sp,tm1,tm2].forEach(c=>{c.look=c===tm1||c===tm2?null:()=>headOf(me);S.chars.push(c)});
  // zonas
- S.spots=SES.map(s=>({x:s.p[0],z:s.p[1],r:1.15,l:s.n,s:e.day>=e.days?'Campamento terminado':`Día ${e.day+1} de ${e.days}`,ok:()=>e.day<e.days&&!me.busy,f:()=>sesOpen(S,s)}));
+ S.spots=SES.map(s=>({x:s.p[0],z:s.p[1],r:1.15,l:s.n,k:s.k,s:e.day>=e.days?'Campamento terminado':`Día ${e.day+1} de ${e.days}`,ok:()=>e.day<e.days&&!me.busy,f:()=>sesOpen(S,s)}));S.rec=recSes(e);S.ownMark=true;
  S.spots.push({x:-3.4,z:.2,r:1.1,l:'Entrenamiento con cámara',s:CR.ses?`${CR.ses} ${CR.ses==1?'sesión':'sesiones'} · sube tus estadísticas`:'Sin sesiones hasta la próxima pelea',c:'g',ok:()=>!me.busy,f:()=>camTrain(S)});
  S.spots.push({x:6,z:-5,r:1,l:'Báscula de control',s:'Gratis: no gasta día',c:'g',f:()=>{const lim=DIVS[card.div][1];talk(nu,`Pesas ${e.w.toFixed(1)} kg. El límite es ${lim} kg${e.w>lim+.45?`: te faltan ${(e.w-lim).toFixed(1)} kg. Haz plan de nutrición y cardio`:e.w>lim?': casi, un último ajuste':': estás dentro del peso'}.`,'confianza')}});
  S.spots.push({x:0,z:-5.3,r:1.2,l:'Ver calendario y plan',c:'g',f:()=>campPanel(S)});
  S.spots.push({x:0,z:5.6,r:1.1,l:e.day>=e.days?'Ir al pesaje oficial':'Salir del gimnasio',c:e.day>=e.days?'p':'',f:()=>{if(e.day>=e.days){e.st=Math.max(e.st,1);EN.csave();go('weigh')}else weekPanel()}});
  S.talkTo=c=>coachTalk(S,c);S.onSay=v=>{const c=S.chatWith;if(c)coachAnswer(S,c,v)};S.idleActs=()=>[{l:'Plan del campamento',f:()=>campPanel(S)}];
  S.step=dt=>{for(const b of S.bags){b.v+=(-b.a*9-b.v*.9)*dt;b.a+=b.v*dt;b.vb+=(-b.b*9-b.vb*.9)*dt;b.b+=b.vb*dt}};
- S.ui=()=>{$('evObj').textContent=e.day<e.days?`Día ${e.day+1} de ${e.days} · Preparación ${Math.round(e.prep)}% · Cansancio ${Math.round(e.fat)}% · Peso ${e.w.toFixed(1)} kg (objetivo ${e.tgt.toFixed(1)})`:'Campamento completo: ve a la puerta para ir al pesaje.'};
- S.intro=()=>{shot([2.6,2.3,5.7],[-.3,1.1,1.2],{fov:.9});after(.1,()=>banner('Campamento',card.n,`${DIVS[card.div][0]} · Faltan ${e.days-e.day} días para el pesaje`,'',3));after(2.8,()=>{shotOff();talk(co,e.day==0?`Bienvenido al campamento. Tenemos ${e.days} días. Rival: ${rv.n}, ${rv.rec}. Camina a cada zona para entrenar.`:`Seguimos. Día ${e.day+1}. Elige bien qué trabajar hoy.`,'confianza')})};
+ S.ui=()=>{const r=S.rec;for(const sp of S.spots)if(sp.k){const on=r&&e.day<e.days&&sp.k==r.s.k;sp.c=on?'p':'';sp.s=e.day>=e.days?'Campamento terminado':on?`★ Recomendado hoy · día ${e.day+1} de ${e.days}`:`Día ${e.day+1} de ${e.days}`}
+  $('evObj').textContent=e.day<e.days?`Hoy toca: ${r.s.n}. Sigue la flecha amarilla. · Día ${e.day+1} de ${e.days} · Preparación ${Math.round(e.prep)}% · Cansancio ${Math.round(e.fat)}% · Peso ${e.w.toFixed(1)} kg`:'Campamento completo: sigue la flecha hasta la puerta.';
+  if(S.noMark)mark(null);else if(e.day<e.days)mark([r.s.p[0],1.9,r.s.p[1]],r.s.n);else{const dp=S.doorP||[0,5.6];mark([dp[0],2,dp[1]],S.doorL||'Salida')}};
+ S.intro=()=>{shot([2.6,2.3,5.7],[-.3,1.1,1.2],{fov:.9});after(.1,()=>banner('Campamento',card.n,`${DIVS[card.div][0]} · Faltan ${e.days-e.day} días para el pesaje`,'',3));after(2.8,()=>{shotOff();const r=S.rec;talk(co,e.day>=e.days?'El campamento ya terminó. Sigue la flecha hasta la puerta.':(e.day==0?`Bienvenido al campamento. Tenemos ${e.days} días contra ${rv.n}, ${rv.rec}. `:`Día ${e.day+1}. `)+`Hoy toca ${r.s.n}: ${r.y} Camina hasta la flecha amarilla y toca el botón.`,'confianza',null,7)})};
  return S}
+// ---------- guía del campamento: qué toca hoy, por qué y a dónde caminar
+function recSes(e){const card=EVC.card,lim=DIVS[card.div][1],last=e.ses[e.day-1]&&e.ses[e.day-1].k,cnt=k=>e.ses.filter(q=>q&&q.k==k).length,S_=k=>SES.find(q=>q.k==k);
+ if(e.fat>=65)return{s:S_('descanso'),y:`Tu cansancio está en ${Math.round(e.fat)}%. Así rindes menos y te puedes lesionar: hoy toca recuperarse.`};
+ const over=e.w-lim;if(over>.1){const k=last=='nutri'?'cardio':'nutri';return{s:S_(k),y:`Pesas ${e.w.toFixed(1)} kg y el límite es ${lim} kg: te sobran ${over.toFixed(1)} kg. ${k=='nutri'?'El plan de nutrición baja peso sin cansarte.':'El cardio quema peso y te da aire.'}`}}
+ if(e.know<50&&e.day>=1&&last!='video')return{s:S_('video'),y:`Todavía sabes poco de ${card.f[0].b.n} (${Math.round(e.know)}%). Estudia sus videos para conocer sus hábitos.`};
+ const tech=['manoplas','saco','sparring'].filter(k=>k!=last&&!(k=='sparring'&&e.fat>45));const k=tech.sort((a,b)=>cnt(a)-cnt(b))[0]||'manoplas';
+ return{s:S_(k),y:{manoplas:'Hay que afinar las combinaciones con el Profe.',saco:'Toca sacar potencia en el saco.',sparring:'Estás fresco: es el día ideal para sparring, lo que más prepara.'}[k]+` Preparación ${Math.round(e.prep)}%.`}}
+// flecha amarilla que apunta al lugar al que debes ir (también fuera de la pantalla)
+function mark(p,txt){let el=$('evMk');if(!el){el=document.createElement('div');el.id='evMk';el.innerHTML='<b></b><i>▼</i>';UI.root.appendChild(el)}
+ if(!p||!SCN||!SCN.me){el.hidden=true;return}const me=SCN.me,d=Math.hypot(p[0]-me.x,p[2]-me.z);if(d<1.25||me.busy||!$('evPan').hidden){el.hidden=true;return}
+ let q=scr(p);const W_=innerWidth,H_=innerHeight,m=46;let side='';
+ if(!q){const v=[p[0]-EYE[0],p[2]-EYE[2]],f=[TGT[0]-EYE[0],TGT[2]-EYE[2]],cr=f[0]*v[1]-f[1]*v[0];q=[cr>0?W_-m:m,H_*.55];side=cr>0?'▶':'◀'}
+ else if(q[0]<m||q[0]>W_-m||q[1]<90||q[1]>H_-m){side=q[0]<m?'◀':q[0]>W_-m?'▶':q[1]<90?'▲':'▼';q=[cl(q[0],m,W_-m),cl(q[1],90,H_-m)]}
+ if(side=='◀'||side=='▶'){q[0]=side=='◀'?10:W_-10;q[1]=cl(q[1],H_*.42,H_-170)}else if(side)q[1]=cl(q[1],150,H_-150);
+ el.hidden=false;el.style.left=q[0]+'px';el.style.top=q[1]+'px';el.style.transform=side=='◀'?'translate(0,-50%)':side=='▶'?'translate(-100%,-50%)':'translate(-50%,-100%)';el.className=side=='◀'?'l':side=='▶'?'r':'';el.firstChild.textContent=`${txt} · ${Math.round(d)} m`;el.lastChild.textContent=side||'▼'}
 function campPanel(S){const e=evState(),card=EVC.card,rv=card.f[0].b,lim=DIVS[card.div][1],ttl=card.ti;
  const p=panel(`<h2>Plan del campamento</h2><p>${esc(card.n)} · ${esc(card.ven)} · ${DIVS[card.div][0]} (límite ${lim} kg${ttl?', pelea por el título: sin tolerancia':', tolerancia 0,45 kg'})</p>
  <div class="evCal">${Array.from({length:e.days+1},(_,i)=>`<div class="${i<e.day?'d':i==e.day?'t':i==e.days?'e':''}">${i==e.days?'⚖':'D'+(i+1)}<small>${i==e.days?'Pesaje':e.ses[i]?sesN(e.ses[i].k).split(' ')[0]:i==e.day?'Hoy':''}</small></div>`).join('')}</div>
@@ -3797,7 +3816,7 @@ function sesOpen(S,s){const e=evState(),me=S.me,co=S.chars.find(c=>c.data.coach)
   me.beh=null;me.onHit=null;me.ges=null;me.sitG=0;me.y=0;me.lockY=0;me.spd=0;me.out=outTee('red','blk','white');co.prop=null;co.ges=null;sp.ges=null;sp.out=outShorts;nu.ges=null;fi.ges=null;co.look=()=>headOf(me);
   after(1,()=>{me.seat=null;me.busy=false;shotOff();talk(who,Q>1.05?'¡Excelente sesión! Así se prepara un campeón.':Q>.8?'Buen trabajo. Mañana más.':'Hoy no fue tu mejor día. Descansa bien.',Q>.8?'respeto':'molestia');
    banner(s.n,`${Math.round(Q*100)}%`,`Preparación ${Math.round(e.prep)}% · Cansancio ${Math.round(e.fat)}% · Peso ${e.w.toFixed(1)} kg (${(e.w-w0>=0?'+':'')+(e.w-w0).toFixed(2)})`,Q>.8?'ok':'',3.4);
-   if(e.day>=e.days)after(3.5,()=>{talk(co,`Se acabó el campamento. Mañana es el pesaje: ${e.w<=lim+(EVC.card.ti?0:.45)?'estás dentro del peso':'cuidado, estás por encima del límite'}. Ve a la puerta.`,'confianza')})})})}
+   S.rec=recSes(e);if(e.day<e.days)after(3.6,()=>{const r=S.rec;talk(co,`Siguiente: ${r.s.n}. ${r.y} Te marqué el lugar con la flecha.`,'confianza',null,6)});if(e.day>=e.days)after(3.5,()=>{talk(co,`Se acabó el campamento. Mañana es el pesaje: ${e.w<=lim+(EVC.card.ti?0:.45)?'estás dentro del peso':'cuidado, estás por encima del límite'}. Sigue la flecha hasta la puerta.`,'confianza')})})})}
 // juego de ritmo: toca cuando la marca pase por la zona verde
 function mgRun(n,onTap,done){let el=$('evMgW');if(!el){el=document.createElement('div');el.id='evMgW';el.style.cssText='position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,92vw);pointer-events:auto;text-align:center;font-weight:800;text-shadow:0 1px 4px #000';UI.root.appendChild(el)}
  const qs=[];let k=0,t=0,sp=1.1,z0=.35+Math.random()*.3,wd=.16;el.innerHTML=`<div id="evMgT">Toca cuando la marca esté en la zona verde · 1 de ${n}</div><div class="evMg"><u></u><u></u><i></i></div><button class="b p" id="evMgB" style="min-height:64px;margin-top:4px">¡Ahora!</button>`;el.hidden=false;
@@ -3871,7 +3890,7 @@ function weighScene(){const CR=J().CR,e=evState(),card=EVC.card,F=card.f[0],S=ne
   after(3.4,()=>{shot([2.6,STG+1.7,1.8],headOf(host),{fov:.55});talk(host,pick(['¡Buenas tardes a todos! Bienvenidos al pesaje oficial de $ev.','¡Arriba esas manos! Empieza el pesaje oficial de $ev.'],host,{ev:card.n}),'confianza','pr')});
   after(7.2,()=>{talk(host,`Y ahora, la pelea estelar de la noche${F.ti?', ¡por el título!':'!'} Recibamos a… ¡${me.n.toUpperCase()}!`,'confianza','pr');S.ex=.8;EN.noise(2,700,.4,'bandpass',.8)});
   after(10.5,()=>{shotOff();CAM.az=-1.2;me.busy=false;S.obj='Sube por la escalera y camina hasta la báscula.';toast('Usa la palanca para caminar')})};
- S.spots=[{x:0,z:-.9,r:.75,l:'Subir a la báscula',c:'g',ok:()=>S.ph==0&&me.y>.8,f:()=>weighMe(S)},
+ S.spots=[{x:0,z:-.9,r:.75,l:'Subir a la báscula',c:'g',main:1,mk:()=>S.ph==0,ok:()=>S.ph==0&&me.y>.8,f:()=>weighMe(S)},
   {x:0,z:-.9,r:.85,l:'Bajar de la báscula',ok:()=>S.ph==2,f:()=>{S.ph=3;stepOff(S,me,()=>rivalWeigh(S))}},
   {x:0,z:-.9,r:.85,l:'Posar con los puños',c:'g',ok:()=>S.ph==2,f:()=>poseScale(S,'fists')},{x:0,z:-.9,r:.85,l:'Sacar músculo',c:'g',ok:()=>S.ph==2,f:()=>poseScale(S,'flex')},{x:0,z:-.9,r:.85,l:'Saludar al público',c:'g',ok:()=>S.ph==2,f:()=>poseScale(S,'wave')},
   {x:0,z:-.3,r:1.5,l:'Careo con '+F.b.n.split(' ')[0],c:'p',ok:()=>S.ph==5,f:()=>faceoff(S,()=>afterFO(S))}];
@@ -4107,7 +4126,7 @@ function galaScene(){const CR=J().CR,S=newScene('gala','Gala de premios JAULA');
   {x:-.6,z:11.6,r:1,l:'Dar entrevista',c:'g',ok:()=>S.ph=='carpet'&&!S.inter,f:()=>galaInterview(S)},
   {x:0,z:8.6,r:1.3,l:'Entrar al salón',c:'p',ok:()=>S.ph=='carpet',f:()=>{S.ph='hall';S.obj='Busca tu mesa (la del centro con tu nombre) y siéntate.';S.ex=.6;EN.noise(1.5,700,.3,'bandpass',.8)}},
   {x:mySeat.x+Math.sin(mySeat.yaw)*.6,z:mySeat.z+Math.cos(mySeat.yaw)*.6,r:.75,l:'Sentarte en tu mesa',c:'p',ok:()=>me.sitG<.5&&!me.busy&&(S.ph=='hall'||S.ph=='cer'||S.ph=='back'),f:()=>galaSit(S)},
-  {x:.9,z:-6.2,r:1,l:'Recibir el trofeo',c:'g',ok:()=>S.ph=='win',f:()=>galaTrophy(S)}];
+  {x:.9,z:-6.2,r:1,l:'Recibir el trofeo',c:'g',main:1,ok:()=>S.ph=='win',f:()=>galaTrophy(S)}];
  setTex(S,signTex(256,64,(c,w,h)=>{c.fillStyle='#ffd45e';c.fillRect(0,0,w,h);c.fillStyle='#14090a';c.font=`900 36px ${FNT}`;c.textAlign='center';c.fillText((CR.L.n||'TÚ').toUpperCase(),w/2,44)}),TB(.5,.13,S.tables[1][0],1.02,S.tables[1][1]+.0,0),1.2);
  S.talkTo=c=>quickTalk(S,c,'la gala');S.onSay=v=>{if(S.speech)return galaSpeech(S,v);if(S.inter)return galaIvAns(S,v);S.chatWith&&quickAnswer(S,S.chatWith,v,'la gala')};
  S.idleActs=()=>me.sitG>.5&&!me.busy?[{l:'Levantarte',f:()=>{me.sitG=0;after(1.2,()=>{me.seat=null;me.ctrl=true})}}]:[];
@@ -4156,7 +4175,7 @@ const EVC={card:null};
 function newScene(k,title){return{k,title,chars:[],geo:[],tex:[],cam:{e:[0,2,6],g:[0,1.2,0],fov:.85},spots:[]}}
 function freeScene(S){if(!S)return;for(const g of S.geo)gl.deleteVertexArray(g.a);for(const t of S.tex){gl.deleteVertexArray(t.v.a);if(!t.keep)gl.deleteTexture(t.tx.t)}if(S.crowd)gl.deleteVertexArray(S.crowd.a);if(S.beams)gl.deleteVertexArray(S.beams.a)}
 const BUILD={camp:campScene,weigh:weighScene,press:pressScene,gala:galaScene};
-function go(k){const old=SCN;SEQ=[];PTS.length=0;BUB.splice(0).forEach(b=>b.e.remove());$('evSub').textContent='';$('evBan').innerHTML='';panel(null);$('evChat').hidden=true;$('evLog').innerHTML='';UI.root.classList.remove('chat');ACTK='';actions([]);const mg=$('evMgW');if(mg)mg.hidden=true;
+function go(k){const old=SCN;SEQ=[];PTS.length=0;BUB.splice(0).forEach(b=>b.e.remove());$('evSub').textContent='';$('evBan').innerHTML='';panel(null);$('evChat').hidden=true;$('evLog').innerHTML='';UI.root.classList.remove('chat');ACTK='';actions([]);const mg=$('evMgW');if(mg)mg.hidden=true;const mk=$('evMk');if(mk)mk.hidden=true;
  let S;try{S=BUILD[k]()}catch(e){console.error(e);toast('No se pudo abrir el escenario');return}freeScene(old);SCN=S;CAM.shot=null;CAM.az=PI;CAM.el=.3;CAM.auto=true;
  for(const c of S.chars)pose(c,1/60);if(S.me){S.me.px=S.me.x;S.me.pz=S.me.z;const h=headOf(S.me);EYE=[S.me.x,2.4,S.me.z+4];TGT=h}
  $('evTit').textContent=S.title;$('evStg').textContent=EVC.card&&k!='gala'?EVC.card.n:'Evento especial';$('evJoy').classList.toggle('off',!S.free);if(S.intro)S.intro()}
