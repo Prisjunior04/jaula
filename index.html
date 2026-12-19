@@ -2075,4 +2075,806 @@ requestAnimationFrame(loop)}
 @media(max-height:560px){#wcV.hud{top:calc(96px + env(safe-area-inset-top));width:84px;height:84px}#wcBox{max-height:52vh}}
 @media(min-width:900px) and (min-height:561px){#wcV.hud{width:150px;height:112px}}
 </style>
+<!-- LEGADO:INICIO (módulo de carrera profesional, independiente del combate) -->
+<style>
+/* ===== Legado: carrera profesional (módulo independiente, no toca el combate) ===== */
+#lgO{position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% -10%,#4a1c10e6,#0d0506f5 55%),#0d0506;color:var(--ink);padding:0 max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none}
+#lgO[hidden],#lgPh[hidden],#lgJ[hidden],#lgC[hidden],#lgT[hidden]{display:none!important}
+.lgIn{max-width:1000px;margin:0 auto;animation:lgUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lgFade{from{opacity:0}to{opacity:1}}
+.lgTop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 0 10px;background:linear-gradient(#0d0506 70%,#0d050600)}
+.lgTop button{flex:none;height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:#ffffff1c;font-weight:700;font-size:15px}
+.lgTop h2{font:900 clamp(30px,7.5vw,48px)/.95 "Big Shoulders Display",Impact,sans-serif;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgTop small{display:block;font:700 12px/1.2 "Barlow Semi Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffd45e}
+.lgSec{font:900 26px/1 "Big Shoulders Display",Impact,sans-serif;margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+.lgSec small{font:700 13px "Barlow Semi Condensed",sans-serif;color:var(--dim);letter-spacing:.04em}
+.lgP{color:#e6d8d1;margin:6px 0 12px;line-height:1.4}
+.lgDim{color:var(--dim)}.lgGold{color:#ffd45e}
+.lgBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;background:#ffffff1f;font-weight:700;font-size:16px;margin:4px 6px 4px 0}
+.lgBtn.p{background:linear-gradient(180deg,#e8323a,#b5161d);box-shadow:0 4px 18px #d8232a55}
+.lgBtn.g{background:linear-gradient(180deg,#ffe08a,#e0a91f);color:#1a0c05;box-shadow:0 4px 18px #ffb52e44}
+.lgBtn:disabled{opacity:.45}.lgBtn:active,.lgTile:active,.lgCard:active{transform:scale(.97)}
+.lgRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* perfil */
+.lgProf{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;padding:16px;border-radius:16px;background:linear-gradient(115deg,#2a120cf0,#140809f0);border:1px solid #ffd45e33;overflow:hidden}
+.lgProf::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff12 48%,transparent 62%);background-size:260% 100%;animation:lgSheen 6s linear infinite;pointer-events:none}
+@keyframes lgSheen{from{background-position:140% 0}to{background-position:-120% 0}}
+.lgAv{width:88px;height:88px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#5a2a1c,#1a0a08);border:3px solid #ffd45e;box-shadow:0 0 0 4px #ffd45e22}
+.lgAv img,.lgAv svg{width:100%;height:100%;object-fit:cover;display:block}
+.lgProf b{font:900 clamp(28px,7vw,42px)/1 "Big Shoulders Display",Impact,sans-serif;display:flex;align-items:center;gap:10px;min-width:0}
+.lgProf b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgProf p{margin:4px 0 0;color:#e6d8d1;font-weight:700}
+.lgFlag{display:inline-block;vertical-align:middle;border-radius:3px;box-shadow:0 1px 4px #0009,inset 0 0 0 1px #0003;overflow:hidden;flex:none;line-height:0}
+.lgFlag svg{display:block;width:100%;height:100%}
+.lgChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;grid-column:1/3}
+.lgChip{font-size:13px;font-weight:800;letter-spacing:.04em;background:#ffffff17;border-radius:99px;padding:4px 10px}
+.lgChip.g{background:#ffd45e;color:#1a0c05}
+/* mosaico del hub */
+.lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.lgTile{position:relative;text-align:left;min-height:124px;padding:12px;border-radius:14px;background:linear-gradient(160deg,#2d1510,#170a0b);border:1px solid #ffffff14;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;animation:lgUp .5s cubic-bezier(.2,.8,.2,1) both}
+.lgTile b{font:900 21px/1 "Big Shoulders Display",Impact,sans-serif;position:relative;z-index:1}
+.lgTile small{display:block;margin-top:3px;font-size:13px;color:#e0cfc8;position:relative;z-index:1;line-height:1.2}
+.lgTile .lgArt{position:absolute;right:-6px;top:-4px;width:96px;height:72px;opacity:.95;pointer-events:none}
+.lgTile .lgArt svg{width:100%;height:100%}
+.lgTile i{position:absolute;left:12px;top:10px;font:900 12px "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.12em;color:#ffd45e;text-transform:uppercase}
+.lgTile em{position:absolute;right:8px;bottom:8px;min-width:22px;height:22px;border-radius:11px;background:#e8323a;font:800 12px/22px "Barlow Semi Condensed",sans-serif;font-style:normal;text-align:center;padding:0 6px;z-index:2}
+.lgTile.au{background:linear-gradient(160deg,#5a3a0c,#1d1206);border-color:#ffd45e55}
+.lgGrp{font:800 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffd45e;margin:22px 0 8px}
+/* vestidor */
+.lgRoom{position:relative;border-radius:18px;overflow:hidden;padding:18px 14px 20px;background:radial-gradient(ellipse at 50% -20%,#ffe9a133,transparent 55%),repeating-linear-gradient(90deg,#2b1a10 0 2px,#3a2416 2px 86px,#24150d 86px 90px),#2b1a10;box-shadow:inset 0 0 80px #000c}
+.lgRoom::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0,#fff3c422,transparent 40%),radial-gradient(ellipse at 80% 0,#fff3c422,transparent 40%);pointer-events:none}
+.lgPlq{position:relative;margin:0 auto 14px;max-width:560px;text-align:center;padding:14px 16px;border-radius:10px;background:linear-gradient(180deg,#f8e2a0,#c9962e 55%,#8a5e14);color:#2a1806;box-shadow:0 8px 24px #000a,inset 0 2px 0 #fff8}
+.lgPlq b{display:block;font:900 clamp(28px,7vw,44px)/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em}
+.lgPlq span{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.lgShelf{position:relative;margin:16px 0 0;padding:12px 10px 18px;border-radius:8px;background:linear-gradient(#0000 82%,#00000055 82%),#00000040;box-shadow:inset 0 -14px 0 #5a3a22,inset 0 -16px 0 #7a5233}
+.lgShelf h4{margin:0 0 8px;font:900 18px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;color:#ffe9a1}
+.lgSRow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.lgSRow>*{flex:none;scroll-snap-align:start}
+.lgItem{width:150px;text-align:center;font-size:13px;font-weight:700;color:#f1e3d8}
+.lgItem svg{width:100%;height:auto;filter:drop-shadow(0 6px 8px #000a)}
+.lgItem small{display:block;color:#cdb9ae;font-weight:500}
+.lgFrame{width:132px;padding:7px 7px 22px;background:#f3ead8;border-radius:3px;box-shadow:0 8px 18px #000b;color:#2a1806;font-size:12px;font-weight:800;text-align:center;transform:rotate(-1.5deg)}
+.lgFrame:nth-child(even){transform:rotate(1.8deg)}
+.lgFrame img,.lgFrame .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#1a0a08}
+.lgFrame .ph svg{width:100%;height:100%}
+.lgBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:16px}
+.lgStat{padding:12px;border-radius:12px;background:#0000004d;border:1px solid #ffffff14;text-align:center}
+.lgStat b{display:block;font:900 34px/1 "Big Shoulders Display",Impact,sans-serif;color:#fff}
+.lgStat span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd45e}
+.lgStat small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.lgEmpty{padding:18px;border-radius:12px;border:1px dashed #ffffff33;color:var(--dim);text-align:center}
+/* listas */
+.lgL{display:grid;gap:8px}
+.lgLi{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff0d;text-align:left;width:100%}
+.lgLi>i{font:900 22px "Big Shoulders Display",Impact,sans-serif;font-style:normal;min-width:30px;text-align:center}
+.lgLi b{font:900 20px/1.05 "Big Shoulders Display",Impact,sans-serif}
+.lgLi small{display:block;color:var(--dim);font-size:13.5px}
+.lgLi em{font-style:normal;font-weight:800;font-size:13px;color:#ffd45e;text-align:right}
+.lgLi.w>i{color:#8ff0a4}.lgLi.l>i{color:#ff7a72}.lgLi.lk{opacity:.5}
+/* cinturones */
+.lgBelts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lgBelt{position:relative;padding:14px;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#ffffff12,transparent 70%),#160a0a;border:1px solid #ffffff14;overflow:hidden;text-align:left}
+.lgBelt svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 12px #000c)}
+.lgBelt.lk svg{filter:grayscale(1) brightness(.28) drop-shadow(0 4px 6px #000)}
+.lgBelt b{display:block;font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;margin-top:8px}
+.lgBelt small{display:block;color:var(--dim);font-size:13px}
+.lgBelt.on::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff3 50%,transparent 65%);background-size:250% 100%;animation:lgSheen 3.5s linear infinite;pointer-events:none}
+/* carteles */
+.lgPost{position:relative;width:100%;max-width:420px;aspect-ratio:3/4.15;margin:0 auto;border-radius:10px;overflow:hidden;color:#fff;box-shadow:0 18px 50px #000d;container-type:inline-size;font-family:"Big Shoulders Display",Impact,sans-serif}
+.lgPost .bg{position:absolute;inset:0}
+.lgPost .fA,.lgPost .fB{position:absolute;bottom:22%;width:58%;height:66%}
+.lgPost .fA{left:-4%}.lgPost .fB{right:-4%;transform:scaleX(-1)}
+.lgPost .fA>*,.lgPost .fB>*{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.lgPost .fA img,.lgPost .fB img{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.lgPost .top{position:absolute;left:0;right:0;top:3%;text-align:center;z-index:2}
+.lgPost .top i{display:block;font:800 3.4cqw "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.3em;text-transform:uppercase;opacity:.9}
+.lgPost .top b{display:block;font-weight:900;font-size:13cqw;line-height:.9;letter-spacing:.02em;text-shadow:0 4px 20px #000}
+.lgPost .top s{display:inline-block;text-decoration:none;font:800 3.2cqw "Barlow Semi Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:.6cqw 2.4cqw;margin-top:1cqw;border-radius:99px}
+.lgPost .vs{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) skewX(-8deg);font-weight:900;font-size:17cqw;line-height:1;z-index:3;text-shadow:0 0 30px #000,0 6px 0 #0008}
+.lgPost .pn{position:absolute;bottom:9.5%;width:50%;z-index:3;padding:0 3%}
+.lgPost .pn.pa{left:0;text-align:left}.lgPost .pn.pb{right:0;text-align:right}
+.lgPost .pn b{display:block;font-weight:900;font-size:7.6cqw;line-height:.92;text-transform:uppercase;text-shadow:0 3px 12px #000;overflow-wrap:anywhere}
+.lgPost .pn span{display:flex;align-items:center;gap:1.5cqw;font:800 3.4cqw "Barlow Semi Condensed",sans-serif;margin-top:1cqw;text-shadow:0 1px 4px #000}
+.lgPost .pn.pb span{justify-content:flex-end}
+.lgPost .pn .lgFlag{width:6.5cqw;height:4.4cqw}
+.lgPost .ft{position:absolute;left:0;right:0;bottom:0;height:9%;display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:0 3cqw;background:#000c;font:800 2.9cqw "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;z-index:3}
+.lgPost .ft .sp{display:flex;gap:1.5cqw;align-items:center}.lgPost .ft .sp svg{height:5.4cqw;width:auto}
+.lgPost .res{position:absolute;right:4%;top:30%;z-index:4;transform:rotate(-12deg);border:.8cqw solid currentColor;padding:1cqw 3cqw;font-weight:900;font-size:6cqw;border-radius:1.5cqw;color:#8ff0a4;background:#000a;text-transform:uppercase}
+.lgPost .res.l{color:#ff7a72}
+.lgPost .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:300% 100%;animation:lgSheen 5s linear infinite;z-index:5;pointer-events:none}
+.lgPGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lgPGrid button{padding:0;background:none;text-align:left}.lgPGrid small{display:block;margin-top:6px;color:var(--dim);font-size:12.5px}
+/* ficha de rival / modal */
+#lgC{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#050203d9;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:lgFade .3s both;overflow-y:auto}
+#lgC .lgMod{width:100%;max-width:720px;max-height:100%;overflow-y:auto;border-radius:18px;background:#120707;border:1px solid #ffffff1c;box-shadow:0 30px 80px #000;animation:lgUp .45s cubic-bezier(.2,.8,.2,1) both}
+.lgModB{padding:16px}
+.lgFi{display:grid;grid-template-columns:minmax(140px,38%) 1fr;min-height:300px}
+.lgFi .pic{position:relative;overflow:hidden}
+.lgFi .pic svg,.lgFi .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lgFi .pic::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#120707)}
+.lgFi .dat{padding:18px 16px}
+.lgFi .dat>i{font:800 12px "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#ffd45e}
+.lgFi .dat h3{font:900 clamp(32px,8vw,50px)/.92 "Big Shoulders Display",Impact,sans-serif;margin:4px 0 2px}
+.lgKv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-weight:700}
+.lgKv span{color:var(--dim);font-weight:600;font-size:14px}
+.lgKv b{display:flex;align-items:center;gap:8px;min-width:0}
+@media(max-width:560px){.lgFi{grid-template-columns:1fr}.lgFi .pic{height:230px}.lgFi .pic::after{background:linear-gradient(transparent 55%,#120707)}}
+/* pantalla gigante */
+#lgJ{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:4;width:min(560px,92vw);pointer-events:none;animation:lgJIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgJIn{from{opacity:0;transform:translate(-50%,-30px) scale(.94)}to{opacity:1;transform:translate(-50%,0)}}
+.lgScr{position:relative;border-radius:10px;padding:6px;background:linear-gradient(#2b2b2f,#0b0b0d);box-shadow:0 0 0 2px #000,0 0 40px #ffd45e44,0 20px 40px #000c}
+.lgScrI{position:relative;display:grid;grid-template-columns:30% 1fr;min-height:150px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 30% 40%,#3a1208,#060203 70%)}
+.lgScrI::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000003a 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#00000026 2px 3px);z-index:3;pointer-events:none}
+.lgScrI::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff1e 45%,transparent 55%);background-size:300% 100%;animation:lgSheen 2.6s linear infinite;z-index:3;pointer-events:none}
+.lgScrI .pic{position:relative}.lgScrI .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lgScrI .tx{padding:10px 12px;z-index:2}
+.lgScrI .tx i{display:block;font:800 11px "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:#ffd45e}
+.lgScrI .tx b{display:block;font:900 clamp(26px,7vw,42px)/.95 "Big Shoulders Display",Impact,sans-serif;text-shadow:0 0 18px #ff9a1a88;animation:lgFl 1.8s ease-in-out infinite alternate}
+@keyframes lgFl{from{text-shadow:0 0 10px #ff9a1a55}to{text-shadow:0 0 22px #ffcf4acc}}
+.lgScrI .tx p{margin:4px 0 0;font-weight:800;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.lgScrI .tx p span{color:#e6d8d1}
+.lgTick{grid-column:1/3;display:flex;gap:26px;white-space:nowrap;padding:4px 0;background:#000;border-top:1px solid #ffd45e55;font:800 12px "Barlow Semi Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffe9a1;overflow:hidden;z-index:2}
+.lgTick div{display:flex;flex:none;gap:26px;padding-right:26px;animation:lgTk 14s linear infinite;align-items:center}.lgTick div>*{flex:none}
+.lgTick svg{height:14px;width:auto}
+@keyframes lgTk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lgLights{position:absolute;left:0;right:0;top:-6px;height:6px;display:flex;justify-content:space-around}
+.lgLights i{width:6px;height:6px;border-radius:50%;background:#ffd45e;box-shadow:0 0 10px #ffd45e;animation:lgBl .9s infinite alternate}
+.lgLights i:nth-child(odd){animation-delay:.45s}
+@keyframes lgBl{from{opacity:.25}to{opacity:1}}
+@media (orientation:landscape) and (max-height:600px){#lgJ{width:min(440px,52vw);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;animation:lgFade .5s both}.lgScrI{min-height:112px}}
+/* ceremonias, cine y documentales */
+.lgCine{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#030102;overflow:hidden;animation:lgFade .4s both}
+.lgCine .beam{position:absolute;top:-20%;width:40vmax;height:140%;background:linear-gradient(#fff3c455,transparent 80%);transform-origin:50% 0;filter:blur(18px);mix-blend-mode:screen;pointer-events:none}
+.lgCine .beam.ba{left:5%;animation:lgSw 4s ease-in-out infinite alternate}.lgCine .beam.bb{right:5%;animation:lgSw 4.6s ease-in-out infinite alternate-reverse}
+@keyframes lgSw{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.lgCine .crowd{position:absolute;left:0;right:0;bottom:0;height:24%;background:radial-gradient(circle at 10% 100%,#000 20%,transparent 21%) 0 0/34px 30px repeat-x,radial-gradient(circle at 60% 100%,#0a0405 22%,transparent 23%) 10px 6px/40px 34px repeat-x,linear-gradient(transparent,#000);opacity:.95;animation:lgCr .5s steps(2) infinite;pointer-events:none}
+@keyframes lgCr{50%{transform:translateY(3px)}}
+.lgCine .fl{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff6,transparent 50%);opacity:0;animation:lgFlash 2.4s ease-out .2s both}
+@keyframes lgFlash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+.lgCine canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lgCine .k{position:relative;z-index:2;font:800 13px "Barlow Semi Condensed",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ffd45e;animation:lgUp .8s .2s both}
+.lgCine h1{position:relative;z-index:2;font:900 clamp(48px,14vw,120px)/.88 "Big Shoulders Display",Impact,sans-serif;margin:8px 0;background:linear-gradient(180deg,#fff7d6,#ffd45e 50%,#b8741a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px #ff9a1a88);animation:lgZoom 1s cubic-bezier(.2,.8,.2,1) .35s both}
+@keyframes lgZoom{from{opacity:0;transform:scale(1.5);letter-spacing:.2em}to{opacity:1;transform:none}}
+.lgCine p{position:relative;z-index:2;max-width:640px;margin:6px auto;font-weight:700;font-size:clamp(16px,4vw,21px);color:#f1e6e2;animation:lgUp .8s .7s both}
+.lgCine .bt{position:relative;z-index:2;margin-top:18px;animation:lgUp .8s 1s both}
+.lgCine .belt{position:relative;z-index:2;width:min(440px,80vw);animation:lgDrop 1.4s cubic-bezier(.2,1.3,.4,1) .9s both}
+.lgCine .belt svg{width:100%;height:auto;filter:drop-shadow(0 0 30px #ffcf4a99) drop-shadow(0 10px 20px #000)}
+@keyframes lgDrop{from{opacity:0;transform:translateY(-60vh) rotate(-8deg) scale(.6)}to{opacity:1;transform:none}}
+.lgPola{position:relative;z-index:2;width:min(240px,52vw);padding:8px 8px 30px;background:#f6efe4;border-radius:3px;transform:rotate(-3deg);box-shadow:0 18px 40px #000;color:#2a1806;font-weight:800;font-size:13px;animation:lgUp .8s 1.6s both;margin-top:14px}
+.lgPola img,.lgPola .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#1a0a08}
+.lgPola .ph svg{width:100%;height:100%}
+.lgCoroW{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.lgSkip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:5;height:40px;padding:0 14px;border-radius:20px;background:#ffffff26;font-weight:700}
+.lgBar{position:absolute;left:0;right:0;top:0;height:3px;background:#ffffff22;z-index:5}.lgBar i{display:block;height:100%;background:#ffd45e;transform-origin:0 0}
+.lgDoc{position:fixed;inset:0;z-index:72;background:#000;overflow:hidden;animation:lgFade .4s both}
+.lgDoc .bgi{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:lgKB 7s ease-out both;filter:saturate(.85) contrast(1.05)}
+@keyframes lgKB{from{transform:scale(1.12) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
+.lgDoc .sh{position:absolute;inset:0;background:linear-gradient(transparent 30%,#000d 75%),radial-gradient(ellipse at 50% 40%,transparent 40%,#000a)}
+.lgDoc .cap{position:absolute;left:0;right:0;bottom:0;padding:0 max(20px,env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:900px;margin:0 auto}
+.lgDoc .cap i{font:800 13px "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.3em;text-transform:uppercase;color:#ffd45e;display:block;animation:lgUp .7s .2s both}
+.lgDoc .cap h3{font:900 clamp(38px,10vw,78px)/.9 "Big Shoulders Display",Impact,sans-serif;margin:6px 0;animation:lgUp .7s .4s both}
+.lgDoc .cap p{font-weight:700;font-size:clamp(16px,4vw,21px);color:#efe3dc;margin:0;animation:lgUp .7s .7s both;max-width:640px}
+.lgDoc .art{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(330px,62vw)}.lgDoc .art>svg{animation:lgUp 1s .1s both}
+.lgDoc .art svg{width:100%;height:auto;filter:drop-shadow(0 10px 30px #000)}
+/* estatua */
+.lgStatue{position:relative;max-width:420px;margin:0 auto;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 10%,#fff3c433,transparent 50%),radial-gradient(ellipse at 50% 120%,#3a2a20,#0c0606 70%)}
+.lgStatue svg{display:block;width:100%;height:auto}
+.lgCurtain{position:absolute;inset:0;display:flex;z-index:3;pointer-events:none}
+.lgCurtain i{flex:1;background:repeating-linear-gradient(90deg,#6d0b12 0 14px,#8e1219 14px 26px,#5a0910 26px 32px);box-shadow:inset 0 -30px 40px #0008}
+.lgCurtain.go i:first-child{animation:lgCL 2.2s cubic-bezier(.6,0,.3,1) .6s both}.lgCurtain.go i:last-child{animation:lgCR 2.2s cubic-bezier(.6,0,.3,1) .6s both}
+@keyframes lgCL{to{transform:translateX(-102%)}}@keyframes lgCR{to{transform:translateX(102%)}}
+.lgProg{height:10px;border-radius:5px;background:#ffffff1c;overflow:hidden;margin:4px 0 10px}.lgProg i{display:block;height:100%;background:linear-gradient(90deg,#b8741a,#ffd45e);border-radius:5px}
+/* autógrafos */
+.lgFans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lgFan{position:relative;padding:10px;border-radius:14px;background:linear-gradient(160deg,#241216,#120809);border:1px solid #ffffff14;text-align:center;animation:lgUp .5s both}
+.lgFan svg.av{width:84px;height:84px;display:block;margin:0 auto 6px}
+.lgFan p{margin:0 0 8px;font-size:14px;color:#e6d8d1;min-height:38px}
+.lgFan.ok{border-color:#8ff0a466}.lgFan.ok::after{content:'✓ Firmado';position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;color:#14090a;background:#8ff0a4;border-radius:99px;padding:2px 8px}
+.lgSig{display:block;width:100%;height:60px}
+.lgSig text{font:italic 400 34px "Snell Roundhand","Brush Script MT","Segoe Script",cursive;fill:none;stroke:#1d2a6b;stroke-width:1.1;stroke-dasharray:900;stroke-dashoffset:900;animation:lgSign 1.8s ease-out forwards}
+@keyframes lgSign{to{stroke-dashoffset:0;fill:#1d2a6b}}
+.lgFlashW{position:fixed;inset:0;z-index:90;background:#fff;pointer-events:none;animation:lgFw .45s ease-out both}
+@keyframes lgFw{from{opacity:.95}to{opacity:0}}
+/* sesión de fotos */
+#lgPh{position:fixed;inset:0;z-index:55;pointer-events:none}
+#lgPhF{position:absolute;inset:0;pointer-events:none}
+.lgVF{position:absolute;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 46px));transform:translateX(-50%);height:min(56vh,calc(100vh - 300px),calc(100vw * 1.25 - 24px));aspect-ratio:4/5;border:1px solid #ffffff66;box-shadow:0 0 0 100vmax #00000040;pointer-events:none}
+.lgVF::before,.lgVF::after{content:'';position:absolute;inset:33.3% 0;border-top:1px solid #ffffff33;border-bottom:1px solid #ffffff33}
+.lgVF::after{inset:0 33.3%;border:0;border-left:1px solid #ffffff33;border-right:1px solid #ffffff33}
+.lgPhTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:auto}
+.lgPhTop b{font:900 26px "Big Shoulders Display",Impact,sans-serif;text-shadow:0 2px 8px #000}
+.lgPhTop button{height:42px;padding:0 14px;border-radius:21px;background:#000a;font-weight:700}
+.lgPhC{position:absolute;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,#000d 30%);pointer-events:auto}
+.lgPhC .plb{font:800 11px "Barlow Semi Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffd45e;margin:6px 0 4px}
+.lgSeg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.lgSeg button{flex:none;height:38px;padding:0 12px;border-radius:19px;background:#ffffff1f;font-weight:700;font-size:14px}
+.lgSeg button[aria-pressed=true]{background:#f6efe9;color:#14090a}
+.lgShut{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.lgShut .sh{width:70px;height:70px;border-radius:50%;background:#fff;border:5px solid #000;box-shadow:0 0 0 3px #fff;font-size:0}
+.lgShut .sh:active{transform:scale(.92)}
+.lgShut .gal{width:52px;height:52px;border-radius:10px;overflow:hidden;background:#ffffff26;font-size:12px;font-weight:800}
+.lgShut .gal img{width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape) and (max-height:600px){.lgVF{height:calc(100vh - 40px);top:20px;left:32%}.lgPhC{left:auto;width:min(420px,52vw);top:0;bottom:0;background:linear-gradient(90deg,transparent,#000d 18%);padding-top:max(60px,env(safe-area-inset-top));overflow-y:auto}.lgPhTop{right:auto}}
+.lgGal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.lgGal button{padding:0;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:4/5}
+.lgGal img{width:100%;height:100%;object-fit:cover;display:block}
+.lgBig{display:block;width:100%;max-width:480px;margin:0 auto;border-radius:10px;box-shadow:0 18px 40px #000}
+/* noticias y portadas */
+.lgNews{display:grid;gap:10px}
+.lgNew{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px;border-radius:12px;background:#f4efe6;color:#17110d;text-align:left;animation:lgUp .5s both}
+.lgNew .pic{width:96px;height:96px;border-radius:8px;overflow:hidden;background:#20100c}
+.lgNew .pic>*{width:100%;height:100%;object-fit:cover;display:block}
+.lgNew>div>i{display:inline-block;position:static;width:auto;height:auto;line-height:1.5;font:800 11px "Barlow Semi Condensed",sans-serif;font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:#c81f27;border-radius:3px;padding:2px 6px}
+.lgNew>div>i.lgTb{background:#1f4fc0}.lgNew>div>i.lgTg{background:#b8861a}.lgNew>div>i.lgTk{background:#16130f}
+.lgNew h4{font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;margin:6px 0 4px;color:#0e0a08}
+.lgNew p{margin:0;font-size:14px;color:#3b302a;line-height:1.3}
+.lgNew small{display:block;margin-top:4px;color:#7a6a60;font-size:12px;font-weight:700}
+.lgNew.ntop{grid-template-columns:1fr;background:linear-gradient(135deg,#fff,#efe6d6)}.lgNew.ntop .pic{width:100%;height:180px}.lgNew.ntop h4{font-size:32px}
+.lgCov{position:relative;width:100%;max-width:440px;aspect-ratio:3/4.2;margin:0 auto;background:#f3eee3;color:#111;border-radius:4px;overflow:hidden;box-shadow:0 20px 50px #000c;container-type:inline-size;font-family:Georgia,"Times New Roman",serif}
+.lgCov .mh{display:flex;justify-content:space-between;align-items:flex-end;padding:3cqw 4cqw 1.5cqw;border-bottom:.8cqw double #111}
+.lgCov .mh b{font:900 10cqw/.9 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em}
+.lgCov .mh small{font:700 2.6cqw "Barlow Semi Condensed",sans-serif;text-align:right;text-transform:uppercase;letter-spacing:.08em}
+.lgCov .hd{padding:2cqw 4cqw;font:900 10.5cqw/.9 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase}
+.lgCov .sb{padding:0 4cqw;font-size:3.4cqw;font-style:italic;line-height:1.25}
+.lgCov .im{position:absolute;left:4cqw;right:4cqw;bottom:13cqw;top:52cqw;overflow:hidden;background:#222}
+.lgCov .im>*{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.lgCov .rc{position:absolute;right:6cqw;bottom:16cqw;background:#c81f27;color:#fff;font:900 7cqw/1 "Big Shoulders Display",Impact,sans-serif;padding:1.5cqw 3cqw;transform:rotate(-4deg);box-shadow:0 1cqw 3cqw #0008}
+.lgCov .bt{position:absolute;left:0;right:0;bottom:0;height:12cqw;padding:2cqw 4cqw;display:flex;gap:3cqw;align-items:center;font:700 2.8cqw/1.2 "Barlow Semi Condensed",sans-serif;border-top:.5cqw solid #111;text-transform:uppercase}
+.lgCov.c2{background:#111;color:#fff}.lgCov.c2 .mh{border-color:#ffd45e}.lgCov.c2 .mh b{color:#ffd45e}.lgCov.c2 .bt{border-color:#ffd45e}
+.lgCov.c3{background:radial-gradient(ellipse at 50% 0,#fff3c4,#e0a91f 60%,#8a5e14);color:#1a0c05}.lgCov.c3 .hd{color:#5a0a0f;text-shadow:0 .4cqw 0 #fff8}.lgCov.c3 .im{border:1cqw solid #1a0c05}
+.lgCov .ed{position:absolute;left:4cqw;top:52cqw;z-index:2;background:#ffd45e;color:#1a0c05;font:900 3.2cqw "Big Shoulders Display",Impact,sans-serif;padding:1cqw 2cqw;letter-spacing:.1em;text-transform:uppercase}
+/* cartas */
+.lgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lgCard{position:relative;aspect-ratio:5/7;border-radius:12px;padding:3.5%;background:var(--rb,#8a8a8a);box-shadow:0 10px 24px #000b;overflow:hidden;text-align:left;container-type:inline-size;color:#fff}
+.lgCard .ci{position:absolute;inset:3.5%;border-radius:9px;overflow:hidden;background:#140909}
+.lgCard .pic{position:absolute;left:0;right:0;top:0;height:64%;background:radial-gradient(circle at 50% 35%,var(--rc,#555),#0c0606 75%)}
+.lgCard .pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.lgCard .pn{position:absolute;left:0;right:0;top:58%;padding:2cqw 5cqw;background:linear-gradient(transparent,#000c 30%)}
+.lgCard .pn b{display:block;font:900 11cqw/.95 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.lgCard .pn span{display:flex;align-items:center;gap:2cqw;font:800 6.4cqw "Barlow Semi Condensed",sans-serif;margin-top:1cqw}
+.lgCard .pn .lgFlag{width:9cqw;height:6cqw}
+.lgCard .ft{position:absolute;left:0;right:0;bottom:0;padding:2.5cqw 5cqw;font:800 5.6cqw/1.2 "Barlow Semi Condensed",sans-serif;color:#e6d8d1;background:#000a}
+.lgCard .rt{position:absolute;right:4cqw;top:4cqw;z-index:2;font:900 5.4cqw "Barlow Semi Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:1cqw 3cqw;border-radius:99px;background:#000b;color:var(--rc2,#fff)}
+.lgCard .ed{position:absolute;left:4cqw;top:4cqw;z-index:2;font:900 5.6cqw "Big Shoulders Display",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 4px #000}
+.lgCard.holo::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#ff6af533 35%,#6af0ff33 45%,#fff36a33 55%,transparent 70%);background-size:250% 250%;animation:lgHolo 4s ease-in-out infinite alternate;mix-blend-mode:screen;pointer-events:none}
+@keyframes lgHolo{from{background-position:0 0}to{background-position:100% 100%}}
+.lgCard.lk{filter:grayscale(1) brightness(.35)}
+.lgCard.cbig{max-width:340px;margin:0 auto;width:100%}
+/* récords */
+.lgVit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lgVit .lgStat{background:linear-gradient(160deg,#2a1610,#120809);border-color:#ffd45e2a;padding:16px 10px}
+.lgVit .lgStat b{font-size:42px;background:linear-gradient(#fff,#ffd45e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lgChart{width:100%;height:auto;display:block;background:#ffffff08;border-radius:12px}
+/* patrocinios */
+.lgSp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lgSpC{position:relative;padding:14px;border-radius:14px;background:linear-gradient(160deg,#1f1214,#100808);border:1px solid #ffffff14;overflow:hidden}
+.lgSpC svg.lo{height:46px;width:auto;display:block;margin-bottom:8px}
+.lgSpC b{font:900 22px "Big Shoulders Display",Impact,sans-serif}.lgSpC small{display:block;color:var(--dim);font-size:13px}
+.lgSpC .lv{position:absolute;right:10px;top:10px;font:800 11px "Barlow Semi Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.lgSpC.on{border-color:#8ff0a488;box-shadow:inset 0 0 30px #8ff0a41a}.lgSpC.lk{opacity:.55}
+/* camiseta */
+.lgJer{position:relative;max-width:460px;margin:0 auto;padding:24px 16px 18px;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#fff3c433,transparent 60%),linear-gradient(#1a1012,#070304);text-align:center;overflow:hidden}
+.lgJer svg{width:min(300px,70vw);height:auto;filter:drop-shadow(0 14px 30px #000)}
+.lgRaise{animation:lgRs 3.2s cubic-bezier(.3,.7,.2,1) .6s both}
+@keyframes lgRs{from{transform:translateY(45vh) scale(.7);opacity:0}20%{opacity:1}to{transform:none;opacity:1}}
+.lgRafter{display:flex;gap:12px;overflow-x:auto;padding:8px 2px}
+.lgRafter>div{flex:none;width:130px;text-align:center;font-size:12.5px;font-weight:700}
+.lgRafter svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px #000)}
+#lgT{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:95;display:grid;gap:6px;pointer-events:none;width:min(420px,92vw)}
+#lgT div{padding:10px 14px;border-radius:12px;background:linear-gradient(100deg,#3a250a,#1a0f06);border:1px solid #ffd45e88;box-shadow:0 10px 30px #000c;font-weight:700;animation:lgToast 4.2s cubic-bezier(.2,.8,.2,1) both}
+#lgT div b{color:#ffd45e;display:block;font:900 18px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em}
+@keyframes lgToast{0%{opacity:0;transform:translateY(-16px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.lgVsB{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.lgVsB button{flex:1 1 30%;min-height:40px;border-radius:8px;background:#ffd45e26;border:1px solid #ffd45e66;font-weight:800;font-size:14px;color:#ffe9a1}
+.lgHubB{background:linear-gradient(90deg,#4a300a,#2a1806)!important;border:1px solid #ffd45e88!important;color:#ffe9a1}
+#lgHF{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.06em;color:#ffe9a1;margin-bottom:2px}
+#lgHF .lgFlag{width:28px;height:19px}
+.lgNot{font-size:12px;color:var(--dim);margin-top:10px}
+
+.lgNew.ntop .pic{height:auto;background:none}.lgNew.ntop .pic>*{height:auto}.lgNew.ntop .pic .lgPost{max-width:320px}
+</style>
+<script>
+/* ===== Legado: carrera profesional =====
+   Módulo independiente. No toca el combate: solo lee la carrera (window.JAULA.CR) cuando una pelea ya terminó
+   y guarda sus datos dentro de la misma partida (CR.lg), así viaja con el respaldo y la copia en la nube. */
+(()=>{'use strict';
+const J=()=>window.JAULA||{},$=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hsh=t=>{let h=7;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))>>>0;return h};
+let UID=0;const uid=p=>(p||'g')+(++UID);
+// ----- datos del juego (copias de solo lectura, para no tocar el código original)
+const NAT=['México','Colombia','Venezuela','Argentina','España','Perú','Chile','Cuba','Puerto Rico','Rep. Dominicana','Ecuador','Estados Unidos','Brasil','Uruguay','Panamá','Guatemala'];
+const APO=['El Martillo','La Sombra','El Toro','Dinamita','El Zurdo','Relámpago','El Muro','La Pantera','El Verdugo','Tormenta','El Halcón','Cañonero'];
+const SK=['#f0c3a2','#d9a07a','#b97a52','#8a5636','#5a3522'],SC=[['#c81f27','#f4eee8'],['#1f4fc0','#f4eee8'],['#16130f','#d8232a'],['#e9e2da','#16130f'],['#0f7a52','#f2d24b'],['#f2c12e','#16130f'],['#5b2a86','#f2c9ff'],['#0d7680','#f6efe9'],['#3a3d42','#d7dbe0'],['#e2561b','#1a1213'],['#7a1230','#e9c46a']];
+const HCO=[[.018,.013,.011],[.07,.03,.012],[.45,.26,.07],[.24,.045,.012],[.3,.29,.28],[.02,.09,.4]],GLC=[[.5,.015,.02],[.02,.09,.42],[.014,.014,.016],[.7,.68,.62],[.02,.25,.07],[.72,.42,.05]];
+const VEN=['Gimnasio La Esquina','Coliseo Regional','Arena Nacional','Arena Internacional','Estadio Mundial'];
+const TI=['Amateur','Regional','Nacional','Mundial','Pelea por el título'],TOF=[0,0,0,1,1,1,2,2,2,3,3,4],RULE=[[2,60],[3,60],[3,75],[3,90],[5,75]];
+const EVS=[{n:'Pelea estelar en el Coliseo',v:1},{n:'Velada nacional televisada',v:2},{n:'Superpelea internacional',v:3},{n:'Duelo de leyendas',v:4}];
+const TOR=[{n:'Copa La Esquina',v:0,pr:'Copa de bronce',m:'#c07a3a'},{n:'Torneo Nacional',v:2,pr:'Copa de plata',m:'#d8dde4'},{n:'Grand Prix Internacional',v:3,pr:'Copa de oro',m:'#ffcf4a'},{n:'Campeonato Mundial',v:4,pr:'Trofeo mundial',m:'#ffe08a'}];
+const SPN=[{n:'Bebidas Rayo',r:8,d:'$300 por pelea'},{n:'Guantes Fénix',r:18,d:'$700 por pelea y $700 extra por nocaut'},{n:'Gimnasios Titán',r:30,d:'$1.500 por pelea y $1.200 extra si ganas'},{n:'Relojes Cronos',r:45,d:'$4.500 por pelea'},{n:'Autos Vértigo',r:62,d:'$9.000 por pelea y $7.000 extra si ganas'},{n:'Banco Atlas',r:80,d:'$20.000 por pelea y $30.000 si ganas un título'}];
+const ACH=[['w1','Primera victoria','Gana tu primera pelea'],['ko1','Dormilón','Gana por nocaut'],['r1','Relámpago','Noquea en el primer asalto'],['dec','A los puntos','Gana por decisión'],['clean','Intocable','Gana recibiendo menos de 15 de daño'],['back','Remontada','Gana después de caer a la lona'],['acc','Francotirador','Gana con 60% de precisión'],['s3','En racha','Gana 3 peleas seguidas'],['s6','Imparable','Gana 6 peleas seguidas'],['ko5','Pegador','Suma 5 nocauts'],['champ','Campeón','Gana el cinturón'],['d3','Dueño de la jaula','Defiende el título 3 veces'],['rev','Revancha','Recupera el cinturón'],['max','Al máximo','Lleva una cualidad a 100']];
+const DIV=['Peso pluma','Peso ligero','Peso medio','Peso pesado'],STY={clas:'Boxeador completo',pres:'Pegador de presión',metr:'Veloz de volumen',larg:'Zurdo de distancia',suel:'Contragolpeador',roca:'Roca, un solo golpe',jagu:'Fajador explosivo'};
+const REPN=[[0,'Desconocido'],[15,'Promesa'],[35,'Conocido'],[60,'Estrella'],[90,'Leyenda']],repN=r=>REPN.filter(x=>r>=x[0]).pop()[1];
+const recOf=c=>c.r||((8+hsh(c.n)%20)+'-'+(hsh(c.n+'l')%5)),natI=c=>c&&c.nat!=null?c.nat|0:hsh(c&&c.n)%NAT.length,apoOf=c=>c.apo!=null?c.apo:/^(el|la) /i.test(c.n||'')?'':APO[hsh(c.n+'a')%APO.length];
+const fmtD=t=>t?new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'Antes del registro';
+const yrOf=wk=>Math.floor(Math.max(0,(wk|0)-1)/52)+1;
+const lin=a=>'#'+(a||[.03,.02,.015]).map(v=>Math.round(255*Math.min(1,Math.max(0,v))**(1/2.2)).toString(16).padStart(2,'0')).join('');
+const plural=(n,a,b)=>n+' '+(n==1?a:b);
+// ----- almacenamiento de fotos (solo en el dispositivo: las imágenes pesan demasiado para la nube)
+const PK='jaulaFotos1',JK='jaulaCamisetas1';
+const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+let PH=lget(PK,null)||{s:[],v:{},o:{}};PH.s=PH.s||[];PH.v=PH.v||{};PH.o=PH.o||{};
+let PHM=null;// copia en memoria si el visor no deja guardar
+const phSave=()=>{for(let i=0;i<6;i++){try{localStorage.setItem(PK,JSON.stringify(PH));return true}catch(e){const vk=Object.keys(PH.v);if(PH.s.length>6)PH.s.shift();else if(vk.length>4)delete PH.v[vk[0]];else{const ok=Object.keys(PH.o);if(ok.length>3)delete PH.o[ok[0]];else return false}}}return false};
+let JER=lget(JK,[])||[];const jerSave=()=>{try{localStorage.setItem(JK,JSON.stringify(JER))}catch(e){}};
+
+// ===================== gráficos SVG =====================
+const star=(cx,cy,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;d+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(2)+' '+(cy+Math.sin(a)*q).toFixed(2)}return`<path d="${d}Z" fill="${f}"/>`};
+function flagSVG(n){const W=30,H=20,h=r=>r.map(([y,hh,c])=>`<rect x="0" y="${y}" width="${W}" height="${hh}" fill="${c}"/>`).join(''),v=r=>r.map(([x,w,c])=>`<rect x="${x}" y="0" width="${w}" height="${H}" fill="${c}"/>`).join('');let b='';
+ switch(n|0){case 0:b=v([[0,10,'#006847'],[10,10,'#fff'],[20,10,'#ce1126']])+'<circle cx="15" cy="10" r="2.6" fill="#8c5a2b"/>';break;
+ case 1:b=h([[0,10,'#fcd116'],[10,5,'#003893'],[15,5,'#ce1126']]);break;
+ case 2:b=h([[0,6.67,'#ffcc00'],[6.67,6.67,'#00247d'],[13.33,6.67,'#cf142b']])+[...Array(8)].map((_,i)=>{const a=Math.PI*(.15+i*.1);return`<circle cx="${(15-Math.cos(a)*5).toFixed(2)}" cy="${(11.5-Math.sin(a)*4).toFixed(2)}" r=".55" fill="#fff"/>`}).join('');break;
+ case 3:b=h([[0,6.67,'#74acdf'],[6.67,6.67,'#fff'],[13.33,6.67,'#74acdf']])+'<circle cx="15" cy="10" r="2.2" fill="#f6b40e"/>';break;
+ case 4:b=h([[0,5,'#aa151b'],[5,10,'#f1bf00'],[15,5,'#aa151b']])+'<rect x="7" y="7.5" width="3" height="5" rx=".8" fill="#aa151b" opacity=".75"/>';break;
+ case 5:b=v([[0,10,'#d91023'],[10,10,'#fff'],[20,10,'#d91023']]);break;
+ case 6:b=h([[0,10,'#fff'],[10,10,'#d52b1e']])+'<rect width="10" height="10" fill="#0039a6"/>'+star(5,5,3,'#fff');break;
+ case 7:b=h([[0,4,'#002a8f'],[4,4,'#fff'],[8,4,'#002a8f'],[12,4,'#fff'],[16,4,'#002a8f']])+'<path d="M0 0L13 10L0 20Z" fill="#cf142b"/>'+star(4.6,10,2.6,'#fff');break;
+ case 8:b=h([[0,4,'#ed0000'],[4,4,'#fff'],[8,4,'#ed0000'],[12,4,'#fff'],[16,4,'#ed0000']])+'<path d="M0 0L13 10L0 20Z" fill="#0050f0"/>'+star(4.6,10,2.6,'#fff');break;
+ case 9:b='<rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002d62"/><rect x="17" width="13" height="8" fill="#ce1126"/><rect y="12" width="13" height="8" fill="#ce1126"/><rect x="17" y="12" width="13" height="8" fill="#002d62"/><circle cx="15" cy="10" r="1.6" fill="#0a7f2e"/>';break;
+ case 10:b=h([[0,10,'#ffdd00'],[10,5,'#034ea2'],[15,5,'#ed1c24']])+'<ellipse cx="15" cy="9.5" rx="2" ry="2.6" fill="#7a5a2a"/>';break;
+ case 11:b=[...Array(13)].map((_,i)=>`<rect y="${(i*20/13).toFixed(2)}" width="30" height="${(20/13+.05).toFixed(2)}" fill="${i%2?'#fff':'#b22234'}"/>`).join('')+'<rect width="12" height="10.8" fill="#3c3b6e"/>'+[...Array(12)].map((_,i)=>`<circle cx="${1.6+(i%4)*2.9}" cy="${1.8+(i/4|0)*3.4}" r=".55" fill="#fff"/>`).join('');break;
+ case 12:b='<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5L27 10L15 17.5L3 10Z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/><path d="M11 9.3Q15 8 19 10.6" stroke="#fff" stroke-width=".7" fill="none"/>';break;
+ case 13:b=[...Array(9)].map((_,i)=>`<rect y="${(i*20/9).toFixed(2)}" width="30" height="${(20/9+.05).toFixed(2)}" fill="${i%2?'#0038a8':'#fff'}"/>`).join('')+'<rect width="11" height="11.1" fill="#fff"/><circle cx="5.5" cy="5.5" r="2.6" fill="#fcd116"/>';break;
+ case 14:b='<rect width="30" height="20" fill="#fff"/><rect x="15" width="15" height="10" fill="#d21034"/><rect y="10" width="15" height="10" fill="#005293"/>'+star(7.5,5,2.6,'#005293')+star(22.5,15,2.6,'#d21034');break;
+ default:b=v([[0,10,'#4997d0'],[10,10,'#fff'],[20,10,'#4997d0']])+'<circle cx="15" cy="10" r="2.2" fill="#6c9a3a"/>'}
+ return`<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${b}<rect width="30" height="20" fill="url(#lgFS)" opacity=".18"/></svg>`}
+const flag=(n,w=30,h=20)=>`<span class="lgFlag" style="width:${w}px;height:${h}px" role="img" aria-label="Bandera de ${esc(NAT[n|0])}">${flagSVG(n)}</span>`;
+// retrato ilustrado a partir del aspecto real del peleador (piel, pelo, barba, pantaloneta y guantes)
+function portrait(c,o={}){c=c||{};const id=uid('p'),sk=SK[c.sk|0]||SK[2],s=SC[c.sh|0]||SC[0],hc=lin(c.hc||HCO[0]),gl=lin(c.gl||GLC[0]),hr=c.hr|0,bd=c.bd|0,bg=o.bg!==false;
+ const hair=[`<path d="M66 82Q68 50 100 48Q132 50 134 82Q126 62 100 60Q74 62 66 82Z" fill="${hc}" opacity=".45"/>`,
+  `<path d="M64 86Q62 46 100 44Q138 46 136 86Q130 64 120 60Q100 54 80 60Q70 64 64 86Z" fill="${hc}"/>`,
+  `<path d="M60 92Q52 36 100 32Q150 36 140 92Q136 62 122 56Q100 46 78 56Q64 62 60 92Z" fill="${hc}"/>`,
+  `<path d="M90 30Q100 22 110 30L108 70L92 70Z" fill="${hc}"/><path d="M66 82Q68 54 100 50Q132 54 134 82Q120 64 100 62Q80 64 66 82Z" fill="${hc}" opacity=".35"/>`,
+  `<g fill="${hc}">${[...Array(11)].map((_,i)=>`<circle cx="${68+i*6.4}" cy="${56-Math.sin(i/10*Math.PI)*14}" r="9"/>`).join('')}</g>`,
+  `<path d="M64 86Q62 46 100 44Q138 46 136 86Q130 64 120 60Q100 54 80 60Q70 64 64 86Z" fill="${hc}"/><g stroke="${hc}" stroke-width="5" stroke-linecap="round">${[78,88,100,112,122].map(x=>`<path d="M${x} 52L${x+(x-100)*.25} 30"/>`).join('')}</g>`,
+  `<path d="M64 84Q60 40 104 40Q140 44 136 84Q128 58 104 54Q80 54 64 84Z" fill="${hc}"/><path d="M76 52Q100 44 128 54" stroke="#fff3" stroke-width="2" fill="none"/>`,
+  `<path d="M66 84L66 48L134 48L134 84Q128 62 100 60Q72 62 66 84Z" fill="${hc}"/>`,
+  `<path d="M66 82Q68 46 100 44Q132 46 134 82L130 70Q100 56 70 70Z" fill="${hc}"/>`][hr]||'';
+ const beard=['',`<path d="M68 100Q70 142 100 146Q130 142 132 100Q126 128 100 130Q74 128 68 100Z" fill="${hc}"/>`,`<path d="M68 100Q70 142 100 146Q130 142 132 100Q126 128 100 130Q74 128 68 100Z" fill="${hc}" opacity=".35"/>`,
+  `<path d="M93 127Q100 125 107 127L105 137Q100 142 95 137Z" fill="${hc}"/><path d="M86 116Q100 110 114 116L112 119Q100 115 88 119Z" fill="${hc}"/>`,`<path d="M66 98Q68 160 100 166Q132 160 134 98Q126 132 100 134Q74 132 66 98Z" fill="${hc}"/>`,`<path d="M85 116Q100 109 115 116L113 120Q100 115 87 120Z" fill="${hc}"/>`][bd]||'';
+ return`<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}s" cx="42%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="${id}b" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${s[0]}"/><stop offset="1" stop-color="#090404"/></radialGradient><radialGradient id="${id}g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="${gl}" stop-opacity="0"/></radialGradient></defs>
+ ${bg?`<rect width="200" height="240" fill="url(#${id}b)"/><path d="M0 200L200 150L200 240L0 240Z" fill="${s[1]}" opacity=".12"/>`:''}
+ <path d="M14 240C16 186 50 166 100 162C150 166 184 186 186 240Z" fill="${sk}"/><path d="M14 240C16 186 50 166 100 162C150 166 184 186 186 240Z" fill="url(#${id}s)"/>
+ <path d="M70 204Q100 216 130 204M100 170V236" stroke="#0003" stroke-width="2" fill="none"/>
+ <path d="M84 128H116L120 170Q100 180 80 170Z" fill="${sk}"/><path d="M84 128H116L120 170Q100 180 80 170Z" fill="#0002"/>
+ <ellipse cx="64" cy="100" rx="6" ry="10" fill="${sk}"/><ellipse cx="136" cy="100" rx="6" ry="10" fill="${sk}"/>
+ <ellipse cx="100" cy="94" rx="35" ry="44" fill="${sk}"/><ellipse cx="100" cy="94" rx="35" ry="44" fill="url(#${id}s)"/>
+ ${hair}<path d="M80 86Q88 82 95 86M105 86Q112 82 120 86" stroke="#1a0d08" stroke-width="3" stroke-linecap="round" fill="none"/>
+ <ellipse cx="87" cy="95" rx="4" ry="3" fill="#1a0d08"/><ellipse cx="113" cy="95" rx="4" ry="3" fill="#1a0d08"/>
+ <path d="M100 98L96 112Q100 115 104 112" stroke="#0004" stroke-width="2" fill="none"/><path d="M91 122Q100 126 109 122" stroke="#4a1a14" stroke-width="2.6" stroke-linecap="round" fill="none"/>${beard}
+ ${o.gl!==false?`<g><ellipse cx="44" cy="214" rx="30" ry="34" fill="${gl}"/><ellipse cx="44" cy="214" rx="30" ry="34" fill="url(#${id}g)"/><rect x="24" y="236" width="40" height="10" fill="#fff" opacity=".85"/><ellipse cx="156" cy="214" rx="30" ry="34" fill="${gl}"/><ellipse cx="156" cy="214" rx="30" ry="34" fill="url(#${id}g)"/><rect x="136" y="236" width="40" height="10" fill="#fff" opacity=".85"/></g>`:''}</svg>`}
+// cinturones: cada campeonato con su propio diseño
+const BELT={mundial:{n:'Campeón mundial',st:'#121212',m:['#fff6cf','#ffd45e','#9a6410'],g:'#d8232a',sh:'oct',tx:'MUNDIAL',d:'Gana la pelea por el título mundial.'},
+ interino:{n:'Campeón interino',st:'#0c2350',m:['#ffffff','#c9d3df','#5d6a7a'],g:'#2f6fe0',sh:'shield',tx:'INTERINO',d:'Vence al contendiente N.º 1 en la eliminatoria por el título.'},
+ nacional:{n:'Campeón nacional',st:'#6d0f15',m:['#fff1c4','#e7c25a','#8a6418'],g:'#f6efe9',sh:'dia',tx:'NACIONAL',d:'Vence al mejor de la categoría Nacional.'},
+ regional:{n:'Campeón regional',st:'#0e3b26',m:['#ffd9b0','#c58646','#6a3a12'],g:'#ffd45e',sh:'circ',tx:'REGIONAL',d:'Vence al mejor de la categoría Regional.'},
+ invicto:{n:'Campeón invicto',st:'#050505',m:['#fff','#ffd45e','#7a4c08'],g:'#ff2a3a',sh:'star',tx:'INVICTO',d:'Gana el título mundial sin haber perdido nunca.'},
+ diamante:{n:'Cinturón de diamante',st:'#e9edf2',m:['#ffffff','#bfe8ff','#5a7a96'],g:'#4fd6ff',sh:'gem',tx:'DIAMANTE',d:'Defiende el título mundial 5 veces en un mismo reinado.'},
+ leyenda:{n:'Cinturón de leyenda',st:'#3a1250',m:['#fff0d6','#f2b45a','#8a4a10'],g:'#ffd45e',sh:'laurel',tx:'LEYENDA',d:'Gana el Duelo de leyendas.'}};
+const BORD=['mundial','interino','nacional','regional','invicto','diamante','leyenda'];
+function beltSVG(k){const b=BELT[k]||BELT.mundial,id=uid('b'),M=`url(#${id}m)`,cx=160,cy=60;let plate;
+ if(b.sh=='oct'){const p=[...Array(8)].map((_,i)=>{const a=Math.PI/8+i*Math.PI/4;return(cx+Math.cos(a)*54).toFixed(1)+','+(cy+Math.sin(a)*50).toFixed(1)}).join(' ');plate=`<polygon points="${p}" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/><polygon points="${p}" fill="none" stroke="#fff8" stroke-width="1" transform="translate(${cx} ${cy}) scale(.84) translate(${-cx} ${-cy})"/>`}
+ else if(b.sh=='shield')plate=`<path d="M112 16H208V58Q208 92 160 108Q112 92 112 58Z" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/>`;
+ else if(b.sh=='dia')plate=`<path d="M160 6L216 60L160 114L104 60Z" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/>`;
+ else if(b.sh=='circ')plate=`<circle cx="160" cy="60" r="50" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/><circle cx="160" cy="60" r="42" fill="none" stroke="#fff6"/>`;
+ else if(b.sh=='star'){let d='';for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?40:56;d+=(i?'L':'M')+(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r*.92).toFixed(1)}plate=`<path d="${d}Z" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/>`}
+ else if(b.sh=='gem')plate=`<path d="M118 30L140 10H180L202 30L160 112Z" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/><path d="M118 30H202M140 10L150 30L160 112L170 30L180 10" stroke="#fff9" fill="none"/>`;
+ else plate=`<ellipse cx="160" cy="60" rx="52" ry="50" fill="${M}" stroke="${b.m[2]}" stroke-width="3"/>${[...Array(9)].map((_,i)=>{const a=Math.PI*(.62+i*.095);return`<ellipse cx="${(cx+Math.cos(a)*44).toFixed(1)}" cy="${(cy+Math.sin(a)*42).toFixed(1)}" rx="7" ry="3.4" fill="#5a8a2a" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${(cx+Math.cos(a)*44).toFixed(1)} ${(cy+Math.sin(a)*42).toFixed(1)})"/><ellipse cx="${(cx-Math.cos(a)*44).toFixed(1)}" cy="${(cy+Math.sin(a)*42).toFixed(1)}" rx="7" ry="3.4" fill="#5a8a2a" transform="rotate(${(-a*180/Math.PI-90).toFixed(0)} ${(cx-Math.cos(a)*44).toFixed(1)} ${(cy+Math.sin(a)*42).toFixed(1)})"/>`}).join('')}`;
+ const side=x=>`<rect x="${x}" y="34" width="30" height="52" rx="6" fill="${M}" stroke="${b.m[2]}" stroke-width="2"/><circle cx="${x+15}" cy="60" r="6" fill="${b.g}" stroke="#fff8"/>`;
+ return`<svg viewBox="0 0 320 120" aria-hidden="true"><defs><linearGradient id="${id}m" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${b.m[0]}"/><stop offset=".45" stop-color="${b.m[1]}"/><stop offset="1" stop-color="${b.m[2]}"/></linearGradient><radialGradient id="${id}j" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${b.g}"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+ <rect x="4" y="38" width="312" height="44" rx="20" fill="${b.st}"/><rect x="10" y="43" width="300" height="34" rx="16" fill="none" stroke="${b.m[1]}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8"/>
+ ${side(32)}${side(70)}${side(220)}${side(258)}${plate}<circle cx="160" cy="44" r="10" fill="url(#${id}j)"/>
+ <text x="160" y="76" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="15" fill="${b.m[2]}" letter-spacing="1.5">${b.tx}</text><text x="160" y="90" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="9" fill="${b.m[2]}" letter-spacing="3">JAULA</text></svg>`}
+function cupSVG(t){const m=(TOR[t]||TOR[0]).m,id=uid('c');return`<svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#0006"/><stop offset=".3" stop-color="${m}"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="${m}"/><stop offset="1" stop-color="#0007"/></linearGradient></defs>
+ <path d="M28 14H92Q94 66 60 80Q26 66 28 14Z" fill="url(#${id})"/><path d="M28 22Q8 22 12 40Q16 56 34 58M92 22Q112 22 108 40Q104 56 86 58" stroke="${m}" stroke-width="6" fill="none"/><rect x="54" y="78" width="12" height="26" fill="url(#${id})"/><path d="M36 104H84L90 124H30Z" fill="url(#${id})"/><rect x="24" y="124" width="72" height="18" rx="3" fill="#2a1a10"/><rect x="34" y="128" width="52" height="10" rx="2" fill="${m}" opacity=".7"/>${t==3?`<circle cx="60" cy="40" r="15" fill="#2f6fe0" stroke="#fff" stroke-width="2"/><path d="M45 40H75M60 25V55M50 30Q60 40 50 50M70 30Q60 40 70 50" stroke="#fff" stroke-width="1.2" fill="none"/>`:star(60,42,12,'#fff8')}</svg>`}
+function awardSVG(k){const id=uid('a'),c=k=='foty'?'#ffd45e':k=='fight'?'#ff8a3a':k=='perf'?'#d8dde4':k=='rec'?'#8ff0a4':k=='inv'?'#ff4a5a':'#7ab8ff';return`<svg viewBox="0 0 100 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#5a3a08"/><stop offset=".45" stop-color="#ffe9a1"/><stop offset=".6" stop-color="#e0a91f"/><stop offset="1" stop-color="#5a3a08"/></linearGradient></defs>
+ <circle cx="50" cy="22" r="10" fill="url(#${id})"/><path d="M38 34H62L66 70L58 74L56 104H44L42 74L34 70Z" fill="url(#${id})"/><path d="M38 38L22 16M62 38L76 12" stroke="url(#${id})" stroke-width="9" stroke-linecap="round"/><circle cx="21" cy="14" r="7" fill="url(#${id})"/><circle cx="77" cy="10" r="7" fill="url(#${id})"/>
+ <rect x="28" y="104" width="44" height="12" fill="#1a1010"/><rect x="20" y="116" width="60" height="26" rx="3" fill="#120a0a"/><rect x="26" y="122" width="48" height="14" rx="2" fill="${c}" opacity=".85"/></svg>`}
+// estatua de bronce del peleador, con su nombre y récord grabados
+function statueSVG(o){const id=uid('s'),B=`url(#${id}b)`;const nm=esc(o.n||'').toUpperCase(),belt=o.belt;
+ return`<svg viewBox="0 0 400 560" aria-label="Estatua de ${esc(o.n)}"><defs><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#3a2410"/><stop offset=".3" stop-color="#b9813f"/><stop offset=".45" stop-color="#f3c98a"/><stop offset=".6" stop-color="#a06a2c"/><stop offset="1" stop-color="#2a1808"/></linearGradient><linearGradient id="${id}p" x1="0" x2="1"><stop offset="0" stop-color="#1c1b1d"/><stop offset=".5" stop-color="#4a474c"/><stop offset="1" stop-color="#151416"/></linearGradient><radialGradient id="${id}l" cx="50%" cy="0" r="80%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient><linearGradient id="${id}t" x1="0" x2="1"><stop offset="0" stop-color="#6a4818"/><stop offset=".5" stop-color="#f8e2a0"/><stop offset="1" stop-color="#6a4818"/></linearGradient></defs>
+ <path d="M200 0L60 560H340Z" fill="url(#${id}l)"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M176 300L160 360L150 424" stroke="${B}" stroke-width="30" fill="none"/><path d="M224 300L246 360L258 424" stroke="${B}" stroke-width="30" fill="none"/>
+  <path d="M140 420H170L172 436H132ZM240 420H270L276 436H236Z" fill="${B}"/>
+  <path d="M160 268H240L246 312Q200 326 154 312Z" fill="${B}"/><path d="M160 278H240" stroke="#2a1808" stroke-width="4"/>
+  <path d="M156 150Q200 136 244 150L238 270H162Z" fill="${B}"/><path d="M200 160V262M172 196Q200 206 228 196M176 230Q200 236 224 230" stroke="#2a180888" stroke-width="3" fill="none"/>
+  <path d="M158 156L118 108L104 54" stroke="${B}" stroke-width="26" fill="none"/><circle cx="102" cy="44" r="20" fill="${B}"/>
+  <path d="M242 156L280 196L250 176" stroke="${B}" stroke-width="26" fill="none"/>${belt?`<path d="M232 160L300 92" stroke="${B}" stroke-width="24" fill="none"/><circle cx="306" cy="84" r="18" fill="${B}"/><g transform="translate(250 30) rotate(-18)"><rect x="0" y="22" width="110" height="20" rx="9" fill="#2a1808"/><ellipse cx="55" cy="32" rx="24" ry="22" fill="url(#${id}t)" stroke="#2a1808" stroke-width="2"/></g>`:`<circle cx="262" cy="182" r="18" fill="${B}"/>`}
+  <rect x="186" y="124" width="28" height="30" fill="${B}"/><ellipse cx="200" cy="102" rx="28" ry="34" fill="${B}"/><path d="M174 96Q176 64 200 64Q224 64 226 96Q216 78 200 78Q184 78 174 96Z" fill="#2a1808" opacity=".55"/>
+ </g>
+ <path d="M188 92Q200 88 212 92" stroke="#2a1808" stroke-width="2.4" fill="none"/>
+ <rect x="90" y="436" width="220" height="22" fill="url(#${id}p)"/><rect x="104" y="458" width="192" height="80" fill="url(#${id}p)"/><rect x="80" y="538" width="240" height="22" fill="url(#${id}p)"/>
+ <rect x="118" y="466" width="164" height="64" rx="3" fill="url(#${id}t)"/><text x="200" y="492" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="${nm.length>14?15:19}" fill="#2a1806">${nm}</text><text x="200" y="510" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="12" fill="#3a2410">${esc(o.rec)}</text><text x="200" y="524" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="9" fill="#3a2410" letter-spacing="2">${esc(o.sub||'LEYENDA DE LA JAULA')}</text></svg>`}
+function jerseySVG(o){const s=SC[o.sh|0]||SC[0],id=uid('j');return`<svg viewBox="0 0 300 320" aria-label="Camiseta de ${esc(o.n)} número ${o.num}"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+ <path d="M96 20Q150 44 204 20L268 54L246 120L222 108V300H78V108L54 120L32 54Z" fill="${s[0]}"/><path d="M96 20Q150 44 204 20L268 54L246 120L222 108V300H78V108L54 120L32 54Z" fill="url(#${id})"/>
+ <path d="M96 20Q150 60 204 20" stroke="${s[1]}" stroke-width="8" fill="none"/><path d="M78 108V300M222 108V300" stroke="${s[1]}" stroke-width="6"/>
+ <text x="150" y="104" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="${(o.n||'').length>10?22:28}" fill="${s[1]}" letter-spacing="2">${esc((o.n||'').toUpperCase())}</text>
+ <text x="150" y="236" text-anchor="middle" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="124" fill="${s[1]}" stroke="#0005" stroke-width="2">${o.num|0}</text>
+ <text x="150" y="282" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="800" font-size="14" fill="${s[1]}" letter-spacing="3">${esc(o.rec||'')}</text></svg>`}
+// logos de patrocinadores (marcas inventadas del juego)
+function logoSVG(i){const L=[['#ffd400','#1a1a1a','M12 2L4 14H11L9 24L19 9H12Z','RAYO'],['#ff6a1a','#2a0a04','M12 2Q20 10 16 16Q20 14 19 20Q16 25 12 25Q6 25 5 19Q4 13 10 10Q9 14 12 15Q14 9 12 2Z','FÉNIX'],['#5d7a96','#0c1620','M4 6H20V10H14V24H10V10H4Z','TITÁN'],['#e0a91f','#1a1206','M12 3A10 10 0 1 0 12.01 3ZM12 7V13L16 15','CRONOS'],['#d8232a','#fff','M2 18L10 6L13 10L9 18ZM11 18L19 6L22 10L18 18Z','VÉRTIGO'],['#1f3f7a','#e9e2da','M12 3A10 10 0 1 0 12.01 3ZM2 13H22M12 3Q5 13 12 23Q19 13 12 3','ATLAS']][i]||['#888','#000','M4 4H20V20H4Z','MARCA'];
+ return`<svg class="lo" viewBox="0 0 112 28" aria-label="${esc(SPN[i]?SPN[i].n:'')}"><rect x="1" y="1" width="26" height="26" rx="6" fill="${L[0]}"/><path d="${L[2]}" fill="${i==3||i==5?'none':L[1]}" stroke="${i==3||i==5?L[1]:'none'}" stroke-width="2" transform="translate(2 1)"/><text x="32" y="20" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="900" font-size="17" fill="#fff" letter-spacing="1">${L[3]}</text></svg>`}
+const SPLV=r=>r>=70?['Platino','#e9edf2','#14161a']:r>=40?['Oro','#ffd45e','#1a0c05']:r>=15?['Plata','#c9d3df','#14161a']:['Bronce','#c58646','#1a0c05'];
+// avatar simple de aficionado
+function fanSVG(s){const R=n=>(s=(s*16807)%2147483647)%n,sk=SK[R(5)],sh=['#c81f27','#1f4fc0','#ffd45e','#0f7a52','#5b2a86','#e9e2da','#16130f'][R(7)],hc=['#1a0d08','#4a2a12','#c8922a','#7a1a0a','#9a9a9a'][R(5)],id=uid('f');
+ return`<svg class="av" viewBox="0 0 80 80" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="40" cy="40" r="38"/></clipPath></defs><circle cx="40" cy="40" r="38" fill="#2a1418"/><g clip-path="url(#${id})"><path d="M8 84Q10 56 40 54Q70 56 72 84Z" fill="${sh}"/><rect x="34" y="44" width="12" height="12" fill="${sk}"/><circle cx="40" cy="34" r="15" fill="${sk}"/><path d="M24 34Q24 16 40 16Q56 16 56 34Q52 22 40 22Q28 22 24 34Z" fill="${hc}"/><circle cx="34" cy="35" r="1.8" fill="#1a0d08"/><circle cx="46" cy="35" r="1.8" fill="#1a0d08"/><path d="M34 42Q40 46 46 42" stroke="#4a1a14" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></svg>`}
+
+// ===================== datos de la carrera =====================
+const CRf=()=>{try{return J().CR||null}catch(e){return null}};
+const parseLog=d=>{const m=/^(.*), asalto (\d+)(?: · (.*))?$/.exec(d||'')||[];const ev=m[3]||null;return{how:m[1]||d||'',rd:+m[2]||0,ev,k:!ev?'f':TOR.some(t=>t.n==ev)?'t':'e'}};
+const rankOf=c=>c.belt?0:c.ever?1:12-c.i;
+const rankTx=n=>n===0?'Campeón':n==null?'—':'N.º '+n;
+const tierOf=c=>c.ever?4:TOF[c.i]|0;
+const meLook=c=>{const L=c.L||{};return{n:L.n,sk:L.sk,sh:L.sh,hr:L.hr,bd:L.bd,hc:HCO[L.hc|0],gl:GLC[L.gl|0]}};
+const divOf=c=>DIV[(c.L&&c.L.cu)|0]||DIV[1];
+// guarda la partida con los datos nuevos (la misma clave que usa el juego; el juego la vuelve a subir a la nube en su próximo guardado)
+function persist(){const c=CRf();if(!c)return;try{localStorage.setItem('jaulaCarrera1',JSON.stringify(c))}catch(e){}}
+function ensure(c){if(!c)return null;let L=c.lg;
+ if(!L||!L.v){L=c.lg={v:1,cnt:0,f:[],b:[],tr:[],cov:[],cards:[],aw:{},awH:[],ag:{p:[],s:0,fans:0,fi:0,fo:0,seen:0},sph:[],coro:[],nw:[],st:0,stS:0,seen:{},t0:Date.now()};
+  // importa el historial que ya existía (sin inventar datos que el juego no guardó)
+  const lg=c.log||[],base=Math.max(0,c.w+c.l-lg.length);lg.forEach((g,i)=>{const m=parseLog(g[2]);L.f.push({n:base+i+1,old:1,win:g[0]?1:0,rv:{n:g[1]},how:m.how,rd:m.rd,ti:g[3]?1:0,k:m.k,ev:m.ev})});
+  L.cnt=c.w+c.l;
+  const rb=k=>L.b.push({k,t:0,old:1});if(c.i>=6||c.ever)rb('regional');if(c.i>=9||c.ever)rb('nacional');if(c.i>=11||c.ever)rb('interino');
+  if(c.ever){L.b.push({k:'mundial',t:0,old:1,def:c.def|0,on:c.belt?1:0});if((c.def|0)>=5)rb('diamante')}
+  (c.tw||[]).forEach((x,t)=>{for(let j=0;j<(x|0);j++)L.tr.push({k:t,t:0,old:1})});
+  // bandera de Colombia: si la nacionalidad sigue en la opción por defecto, pasa a Colombia (se puede cambiar en Aspecto › Show)
+  if(c.L&&(c.L.nat|0)===0)c.L.nat=1;L.co=1;
+  spSync(c,1);unlocks(c,null,1);L.nw=[];persist()}
+ for(const[k,v]of Object.entries({f:[],b:[],tr:[],cov:[],cards:[],awH:[],sph:[],coro:[],nw:[]}))if(!Array.isArray(L[k]))L[k]=v;if(!L.aw)L.aw={};if(!L.ag)L.ag={p:[],s:0,fans:0,fi:0,fo:0,seen:0};if(!L.seen)L.seen={};
+ return L}
+// historial de patrocinios: compara los contratos actuales con los registrados
+function spSync(c,quiet){const L=c.lg;if(!L)return;const cur=(c.sp||[]).map(s=>s.i);let ch=false;
+ for(const i of cur)if(!L.sph.some(h=>h.i==i&&h.e==null)){L.sph.push({i,a:c.wk|0,t:Date.now(),e:null,ret:quiet?1:0});ch=true}
+ for(const h of L.sph)if(h.e==null&&!cur.includes(h.i)){h.e=c.wk|0;h.te=Date.now();ch=true}return ch}
+// ----- condiciones de portadas y cartas (todas salen de datos reales)
+const winsF=L=>L.f.filter(r=>r.win),hasB=(L,k)=>L.b.some(b=>b.k==k);
+const COV=[
+ {k:'w1',imp:1,ok:(c,L)=>c.w>=1,h:'¡Primera victoria!',s:'Nace una nueva promesa de la jaula.'},
+ {k:'ko1',imp:1,ok:(c,L)=>c.ko>=1,h:'¡Primer nocaut!',s:'Dejó claro que tiene dinamita en los puños.'},
+ {k:'r1',imp:2,ok:(c,L)=>(c.r1|0)>=1,h:'Relámpago',s:'Nocaut en el primer asalto: nadie lo vio venir.'},
+ {k:'inv5',imp:2,ok:(c,L)=>c.l==0&&c.w>=5,h:'5-0 e invicto',s:'Cinco peleas, cinco victorias. Nadie lo ha podido frenar.'},
+ {k:'stk5',imp:2,ok:(c,L)=>(c.bs|0)>=5,h:'Racha imparable',s:'Cinco victorias seguidas.'},
+ {k:'w10',imp:2,ok:(c,L)=>c.w>=10,h:'Diez victorias',s:'Ya es uno de los nombres fuertes de la división.'},
+ {k:'regional',imp:2,ok:(c,L)=>hasB(L,'regional'),h:'Rey de la región',s:'Venció al mejor de la categoría Regional.'},
+ {k:'nacional',imp:2,ok:(c,L)=>hasB(L,'nacional'),h:'Campeón nacional',s:'El país ya tiene un nuevo ídolo.'},
+ {k:'interino',imp:3,ok:(c,L)=>hasB(L,'interino'),h:'¡Campeón interino!',s:'Ganó la eliminatoria y va por el cinturón.'},
+ {k:'mundial',imp:3,ok:(c,L)=>hasB(L,'mundial'),h:'¡Campeón del mundo!',s:'El cinturón mundial ya tiene nuevo dueño.'},
+ {k:'inv10',imp:3,ok:(c,L)=>c.l==0&&c.w>=10,h:'10-0: el invicto',s:'Diez peleas sin conocer la derrota.'},
+ {k:'def3',imp:3,ok:(c,L)=>(c.def|0)>=3,h:'Dueño de la jaula',s:'Tres defensas del título mundial.'},
+ {k:'rev',imp:3,ok:(c,L)=>L.b.filter(b=>b.k=='mundial').length>=2,h:'¡Volvió el rey!',s:'Recuperó el cinturón mundial.'},
+ {k:'diamante',imp:3,ok:(c,L)=>hasB(L,'diamante'),h:'Reinado de diamante',s:'Cinco defensas en un mismo reinado.'},
+ {k:'leyenda',imp:3,ok:(c,L)=>hasB(L,'leyenda'),h:'Venció a una leyenda',s:'Ganó el Duelo de leyendas.'},
+ {k:'w25',imp:3,ok:(c,L)=>c.w>=25,h:'25 victorias',s:'Una carrera para los libros de historia.'},
+ {k:'statue',imp:3,ok:(c,L)=>!!L.st,h:'Ya tiene estatua',s:'Su figura de bronce queda para siempre en la arena.'},
+ {k:'foty',imp:3,ok:(c,L)=>Object.values(L.aw).some(a=>a.some(x=>x.k=='foty'&&x.won)),h:'Peleador del año',s:'La jaula lo elige como el mejor del año.'}];
+const RAR={c:['Común','linear-gradient(135deg,#8d8d93,#4a4a50)','#9a9aa2','#e6e6ea'],r:['Rara','linear-gradient(135deg,#4fa3ff,#1c3f8a)','#2f6fe0','#bfe0ff'],e:['Épica','linear-gradient(135deg,#c06aff,#4a1a7a)','#8a3ad0','#efd6ff'],l:['Legendaria','linear-gradient(135deg,#fff3c4,#e0a91f 40%,#8a5e14 70%,#ffe08a)','#e0a91f','#ffe9a1']};
+const MYC=[
+ {k:'base',r:'c',ed:'Debut',ok:(c,L)=>c.w+c.l>=1},{k:'w1',r:'r',ed:'Primera victoria',ok:(c,L)=>c.w>=1},{k:'ko5',r:'r',ed:'Pegador',ok:(c,L)=>c.ko>=5},{k:'stk5',r:'r',ed:'En racha',ok:(c,L)=>(c.bs|0)>=5},
+ {k:'regional',r:'r',ed:'Campeón regional',ok:(c,L)=>hasB(L,'regional')},{k:'nacional',r:'e',ed:'Campeón nacional',ok:(c,L)=>hasB(L,'nacional')},{k:'interino',r:'e',ed:'Campeón interino',ok:(c,L)=>hasB(L,'interino')},
+ {k:'mundial',r:'e',ed:'Campeón mundial',ok:(c,L)=>hasB(L,'mundial'),holo:1},{k:'invicto',r:'l',ed:'Campeón invicto',ok:(c,L)=>hasB(L,'invicto'),holo:1},{k:'diamante',r:'l',ed:'Diamante',ok:(c,L)=>hasB(L,'diamante'),holo:1},
+ {k:'leyenda',r:'l',ed:'Mata leyendas',ok:(c,L)=>hasB(L,'leyenda'),holo:1},{k:'statue',r:'l',ed:'Leyenda de bronce',ok:(c,L)=>!!L.st,holo:1},{k:'foty',r:'l',ed:'Peleador del año',ok:(c,L)=>Object.values(L.aw).some(a=>a.some(x=>x.k=='foty'&&x.won)),holo:1}];
+const titlesOf=L=>{const s=new Set(L.b.map(b=>b.k));return BORD.filter(k=>s.has(k)).map(k=>BELT[k].n)};
+const statueOk=(c,L)=>c.ever&&(c.def|0)>=3||c.w>=20||Object.values(L.aw).some(a=>a.some(x=>x.k=='foty'&&x.won));
+let NEWQ=[];
+function unlocks(c,rec,quiet){const L=c.lg,now=quiet?0:Date.now(),rc=`${c.w}-${c.l}`,ttl=titlesOf(L);
+ if(!L.st&&statueOk(c,L)){L.st=now||1;if(!quiet)NEWQ.push(['Estatua de leyenda','Tu estatua de bronce está lista para la presentación.'])}
+ for(const v of COV)if(!L.cov.some(x=>x.k==v.k)&&v.ok(c,L)){L.cov.push({k:v.k,t:now,rec:rc,n:rec?rec.n:null,rv:rec&&rec.rv?rec.rv.n:null});if(!quiet){L.nw.push('cov');NEWQ.push(['Nueva portada',v.h])}}
+ for(const v of MYC)if(!L.cards.some(x=>x.k==v.k)&&v.ok(c,L)){L.cards.push({k:v.k,t:now,rec:rc,tt:ttl.slice(0,3),div:divOf(c)});if(!quiet){L.nw.push('card');NEWQ.push(['Carta nueva',`${RAR[v.r][0]}: ${v.ed}`])}}
+ if(rec&&rec.win&&rec.rv&&rec.rv.n&&!L.cards.some(x=>x.k=='rv:'+rec.rv.n)){const r=rec.ti||rec.ev=='Duelo de leyendas'?(rec.ev?'l':'e'):tierOf(c)>=3||rec.k=='e'?'r':'c';L.cards.push({k:'rv:'+rec.rv.n,t:now,rv:rec.rv,r,n:rec.n,div:divOf(c)});if(!quiet){L.nw.push('card');NEWQ.push(['Carta de rival',`${rec.rv.n} (${RAR[r][0].toLowerCase()})`])}}}
+// ----- instantánea antes de pelear y registro al terminar
+let SNAP=null;
+function snapNow(){const c=CRf();if(!c)return;ensure(c);let F1=null;try{F1=J().F[1].c}catch(e){}SNAP={tot:c.w+c.l,i:c.i,ever:c.ever|0,belt:c.belt|0,def:c.def|0,d:c.d|0,w:c.w,l:c.l,tw:(c.tw||[]).map(x=>x|0),rep:c.rep|0,rk:rankOf(c),ven:c.ever?4:TOF[c.i]|0,rvk:c.ever?(c.belt?1:0):(c.i==11?0:11-c.i),pend:PEND,F1};spSync(c)}
+let PEND=null;// cartel/evento que se presentó en el cara a cara
+function onCard(){const c=CRf();if(!c)return;const L=ensure(c),tot=c.w+c.l;if(tot<=L.cnt)return;
+ if(tot-L.cnt>1||!SNAP||SNAP.tot!=tot-1){L.cnt=tot;persist();return}
+ const s=SNAP;SNAP=null;const g=(c.log||[])[c.log.length-1]||[0,'?','',0],m=parseLog(g[2]),win=g[0]?1:0;let A={},B={};try{A=J().F[0];B=J().F[1]}catch(e){}
+ const bc=B&&B.c||s.F1||{},ko=!/^Decisi/.test(m.how),rv={n:bc.n||g[1],r:recOf(bc),nat:natI(bc),apo:apoOf(bc),sk:bc.sk|0,sh:bc.sh|0,hr:bc.hr|0,bd:bc.bd|0,hc:bc.hc,gl:bc.gl,g:bc.g};
+ const st={thr:A.thr|0,lan:A.lan|0,dm:Math.round(A.dm||0),dmR:Math.round(B.dm||0),kd:B.kd|0,kdR:A.kd|0};
+ const q=Math.min(4,st.kd+st.kdR+(st.dmR>30&&st.dm>30?1:0)+(m.rd>=3?1:0));
+ const ven=m.k=='e'?(EVS.find(e=>e.n==m.ev)||{v:2}).v:m.k=='t'?(TOR.find(t=>t.n==m.ev)||{v:2}).v:s.ven;
+ const rec={n:tot,t:Date.now(),wk:c.wk|0,yr:yrOf(c.wk),win,ko:ko?1:0,how:m.how,rd:m.rd,ti:g[3]?1:0,k:m.k,ev:m.ev,rv,st,q,rk:s.rk,rvk:m.k=='f'?s.rvk:null,ven,rec:`${c.w}-${c.l}`,sk:c.sk|0,belt:c.belt|0,bw:[],tier:m.k=='f'?(s.ever?4:TOF[s.i]|0):null,sp:(c.sp||[]).map(x=>x.i)};
+ // títulos ganados legítimamente
+ const add=k=>{rec.bw.push(k);const b={k,t:rec.t,wk:rec.wk,rv:rv.n,n:tot};L.b.push(b);return b};
+ if(win&&m.k=='f'&&!s.ever){if(s.i==5&&c.i==6)add('regional');if(s.i==8&&c.i==9)add('nacional');if(s.i==10&&c.i==11)add('interino')}
+ if(!s.belt&&c.belt){const b=add('mundial');b.def=0;b.on=1;if(c.l==0)add('invicto')}
+ if(s.belt&&c.belt&&win&&m.k=='f'){const r=[...L.b].reverse().find(b=>b.k=='mundial'&&b.on);if(r){r.def=(r.def|0)+1;rec.def=r.def;if(r.def==5&&!hasB(L,'diamante'))add('diamante')}}
+ if(s.belt&&!c.belt){const r=[...L.b].reverse().find(b=>b.k=='mundial'&&b.on);if(r){r.on=0;r.end=rec.t;r.lostTo=rv.n}rec.lost=1}
+ if(win&&m.k=='e'&&m.ev=='Duelo de leyendas'&&!hasB(L,'leyenda'))add('leyenda');
+ (c.tw||[]).forEach((x,t)=>{for(let j=s.tw[t]|0;j<(x|0);j++){L.tr.push({k:t,t:rec.t,wk:rec.wk,n:tot});rec.cup=t}});
+ if(s.pend&&s.pend.tot==tot-1)rec.pv=s.pend.v;
+ L.f.push(rec);if(L.f.length>400)L.f.splice(0,L.f.length-400);L.cnt=tot;spSync(c);
+ // aficionados después de las grandes victorias
+ const big=win&&(ko||rec.ti||m.k=='e'||rec.bw.length||rec.cup!=null||(c.sk|0)>=3&&c.sk%3==0);
+ if(big){const n=Math.min(6,3+(rec.ti?1:0)+(rec.bw.length?1:0)+(m.k=='e'?1:0)+(ko?1:0));L.ag.p.push({id:tot,t:rec.t,n,why:rec.bw.length?BELT[rec.bw[0]].n:rec.ti?'Defensa del título':m.k=='e'?m.ev:rec.cup!=null?TOR[rec.cup].n:ko?'Nocaut a '+rv.n:'Racha de '+c.sk});if(L.ag.p.length>5)L.ag.p.shift();NEWQ.push(['Firma de autógrafos','Tus aficionados te esperan después de esta victoria.'])}
+ for(const b of rec.bw)NEWQ.push(['Cinturón nuevo',BELT[b].n]);
+ unlocks(c,rec);persist();
+ // foto de la victoria (el ganador celebrando) y ceremonia de coronación, siempre con la pelea ya terminada
+ if(win)setTimeout(()=>{if($('card').hidden)return;let md='';try{md=J().s.mode}catch(e){}if(md!='end')return;const u=snap(480,600,fxVig);if(u){PH.v[tot]=u;const k=Object.keys(PH.v).map(Number).sort((a,b)=>a-b);while(k.length>12)delete PH.v[k.shift()];phSave()}},900);
+ setTimeout(()=>{if(rec.bw.length){L.coro.push({n:tot,t:rec.t,k:rec.bw.slice(),rv:rv.n,rec:rec.rec,how:rec.how,rd:rec.rd});persist();coronation(L.coro[L.coro.length-1],true,flushToasts)}else flushToasts()},win?1500:600)}
+function flushToasts(){if(!NEWQ.length)return;const q=NEWQ.splice(0,4);let el=$('lgT');if(!el){el=document.createElement('div');el.id='lgT';document.body.appendChild(el)}el.hidden=false;q.forEach((t,i)=>setTimeout(()=>{const d=document.createElement('div');d.innerHTML=`<b>${esc(t[0])}</b>${esc(t[1])}`;el.appendChild(d);setTimeout(()=>d.remove(),4300)},i*700));refreshBadges()}
+// ----- capturas de la escena 3D (solo lee la imagen ya dibujada)
+function snap(w,h,fx,R){try{J().draw2&&J().draw2()}catch(e){}try{const cv=$('c');if(!cv||!cv.width)return null;const o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d'),ar=w/h;let cw=cv.width,ch=cw/ar;if(ch>cv.height){ch=cv.height;cw=ch*ar}let sx=(cv.width-cw)/2,sy=(cv.height-ch)/2;if(R){const k=cv.width/cv.clientWidth;sx=Math.max(0,R.left*k);sy=Math.max(0,R.top*k);cw=Math.min(cv.width-sx,R.width*k);ch=Math.min(cv.height-sy,R.height*k)}x.drawImage(cv,sx,sy,cw,ch,0,0,w,h);if(fx)fx(x,w,h);return o.toDataURL('image/jpeg',.82)}catch(e){return null}}
+const fxVig=(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.42,h*.2,w/2,h/2,h*.78);g.addColorStop(0,'#0000');g.addColorStop(1,'#000a');x.fillStyle=g;x.fillRect(0,0,w,h)};
+const myPhoto=()=>{const s=PH.s[PH.s.length-1];if(s)return s.u;const o=Object.keys(PH.o).map(Number).sort((a,b)=>b-a)[0];if(o!=null)return PH.o[o];const v=Object.keys(PH.v).map(Number).sort((a,b)=>b-a)[0];return v!=null?PH.v[v]:null};
+const mePic=(c,ph=true,o)=>{const u=ph&&myPhoto();return u?`<img src="${u}" alt="">`:portrait(meLook(c),o)};
+
+// ===================== carteles, fichas y eventos =====================
+function ctxNow(){const c=CRf();if(!c)return null;const vh=($('vH')||{}).textContent||'',ev=!/^Contra /.test(vh);let r=null;try{r=ev?c.evR:J().cRiv()}catch(e){}if(!r)return null;const e=ev?EVS.find(x=>x.n==vh):null,T=tierOf(c);
+ return{tot:c.w+c.l,num:c.w+c.l+1,k:ev?'e':'f',ev:ev?vh:null,ti:!ev&&(c.ever||c.i==11)?1:0,ven:ev?(e?e.v:2):(c.ever?4:TOF[c.i]|0),rounds:ev?(e&&e.v>=3?5:3):RULE[T][0],rv:{n:r.n,r:recOf(r),nat:natI(r),apo:apoOf(r),sk:r.sk|0,sh:r.sh|0,hr:r.hr|0,bd:r.bd|0,hc:r.hc,gl:r.gl,g:r.g},rvk:ev?null:(c.ever?(c.belt?1:0):(c.i==11?0:11-c.i)),rk:rankOf(c),wk:c.nf|0,t:Date.now(),tier:T,q:r.q,sp:(c.sp||[]).map(x=>x.i),myRec:`${c.w}-${c.l}`,up:1}}
+const evLabel=p=>`JAULA ${p.num!=null?p.num:p.n}`,evSub=p=>p.ti?'Noche de campeonato':p.k=='e'?p.ev:p.k=='t'?p.ev:TI[p.tier|0]||'Cartelera';
+function pdFromRec(r,c){const[w,l]=(r.rec||'0-0').split('-').map(Number);return{num:r.n,k:r.k,ev:r.ev,ti:r.ti,ven:r.ven!=null?r.ven:2,rounds:null,rv:r.rv,rvk:r.rvk,rk:r.rk,wk:r.wk,t:r.t,tier:r.tier,sp:r.sp||[],myRec:r.win?`${w-1}-${l}`:`${w}-${l-1}`,res:r,old:r.old}}
+function posterHTML(p,c){const me=c.L||{},v=p.ti?1:hsh((p.rv&&p.rv.n)+p.num)%4,P=[['linear-gradient(160deg,#5a0a0e,#120203 62%)','#ff4a52','#d8232a'],['radial-gradient(ellipse at 50% 30%,#6a4a10,#0a0602 70%)','#ffd45e','#e0a91f'],['linear-gradient(160deg,#0a2a5a,#020308 65%)','#6ab8ff','#2f6fe0'],['linear-gradient(115deg,#0b0b0d 48%,#7a1230 48.2%,#2a0410)','#ffe9a1','#e9c46a']][v];
+ const rv=p.rv||{n:'Rival'},meN=me.n||'Tú',res=p.res,d=p.t?new Date(p.t).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):'',sp=(p.sp||[]).slice(0,2);
+ return`<div class="lgPost" role="img" aria-label="Cartel ${esc(evLabel(p))}: ${esc(meN)} contra ${esc(rv.n)}"><div class="bg" style="background:${P[0]}"></div>
+ <div class="bg" style="background:repeating-conic-gradient(from 0deg at 50% 46%,${P[1]}14 0 6deg,transparent 6deg 18deg);opacity:.9"></div>
+ <div class="bg" style="font:900 62cqw/1 'Big Shoulders Display',Impact,sans-serif;color:${P[1]};opacity:.07;display:flex;align-items:center;justify-content:center">${p.num}</div>
+ <div class="fA">${mePic(c,true,{bg:false})}</div><div class="fB">${portrait(rv,{bg:false})}</div>
+ <div class="top"><i>${esc(VEN[p.ven]||'')}</i><b style="color:${P[1]}">${esc(evLabel(p))}</b><s style="background:${P[2]};color:${v==1||v==3?'#1a0c05':'#fff'}">${esc(evSub(p))}</s></div>
+ <div class="vs" style="color:${P[1]}">VS</div>
+ <div class="pn pa"><b style="font-size:${meN.length>12?5.6:7.6}cqw">${esc(meN)}</b><span>${flag(me.nat|0)} ${esc(p.myRec||'')}</span></div><div class="pn pb"><b style="font-size:${rv.n.length>12?5.6:7.6}cqw">${esc(rv.n)}</b><span>${esc(rv.r||'')} ${flag(rv.nat|0)}</span></div>
+ ${res&&!p.up?`<div class="res ${res.win?'':'l'}">${res.win?'Ganó':'Perdió'} · ${res.ko?'KO':'Dec.'}</div>`:''}
+ <div class="ft"><span>${esc(d)}${p.wk?' · Sem. '+p.wk:''} · ${esc(divOf(c))}${p.rounds?' · '+p.rounds+' asaltos':''}</span><span class="sp">${sp.map(logoSVG).join('')}</span></div><div class="shine"></div></div>`}
+function rivTitles(rv,rvk){const w=+(String(rv.r||'0').split('-')[0])||0;if(rvk===0)return['Campeón mundial'];if(/Ibarra|Vega|Ruiz|Moreno|Salgado/.test(rv.n)&&w>=38)return['Leyenda de la jaula','Excampeón mundial'];return w>=24?['Excampeón nacional']:w>=15?['Campeón regional']:[]}
+function fichaHTML(p,c){const rv=p.rv,L=c.lg,H=L.f.filter(r=>r.rv&&r.rv.n==rv.n),hw=H.filter(r=>r.win).length,age=21+hsh(rv.n+'edad')%14,tt=rivTitles(rv,p.rvk);
+ return`<div class="lgFi"><div class="pic">${portrait(rv)}</div><div class="dat"><i>${p.up?'Tu próximo rival':'Ficha del rival'} · ${esc(evLabel(p))}</i><h3>${esc(rv.n)}</h3>${rv.apo?`<div class="lgGold" style="font-weight:800">«${esc(rv.apo)}»</div>`:''}
+ <div class="lgKv"><span>Nacionalidad</span><b>${flag(rv.nat|0,26,17)} ${esc(NAT[rv.nat|0])}</b><span>Edad</span><b>${age} años</b><span>Récord</span><b>${esc(rv.r)}</b><span>Ranking</span><b>${p.rvk==null?'Fuera del ranking (evento especial)':rankTx(p.rvk)}</b><span>Títulos</span><b>${tt.length?tt.map(esc).join(', '):'Sin títulos'}</b><span>Estilo</span><b>${esc(STY[rv.g]||'Completo')}</b><span>Categoría</span><b>${esc(divOf(c))}</b></div>
+ ${p.q?`<p class="lgP" style="font-style:italic">«${esc(p.q)}»</p>`:''}
+ <div class="lgSec" style="font-size:20px;margin:14px 0 6px">Historial contra ti <small>${H.length?`${hw}-${H.length-hw}`:'Primer enfrentamiento'}</small></div>
+ ${H.length?`<div class="lgL">${H.slice(-4).reverse().map(r=>`<div class="lgLi ${r.win?'w':'l'}"><i>${r.win?'G':'P'}</i><div><b>${esc(r.how)}${r.rd?', asalto '+r.rd:''}</b><small>${esc(r.ev||'JAULA '+r.n)} · ${fmtD(r.t)}</small></div><em>${r.ti?'Título':''}</em></div>`).join('')}</div>`:'<p class="lgDim" style="margin:0">Nunca se han enfrentado.</p>'}
+ <p class="lgNot">Ficha informativa: no cambia nada del rival en la pelea.</p></div></div>`}
+function modal(html,{cls='',close='Cerrar',extra=''}={}){let el=$('lgC');if(!el){el=document.createElement('div');el.id='lgC';document.body.appendChild(el)}el.hidden=false;el.innerHTML=`<div class="lgMod ${cls}" role="dialog" aria-modal="true">${html}<div class="lgModB lgRow" style="justify-content:flex-end">${extra}<button class="lgBtn p" data-x>${close}</button></div></div>`;el.querySelector('[data-x]').onclick=()=>{el.hidden=true;el.innerHTML=''};el.onclick=e=>{if(e.target===el){el.hidden=true;el.innerHTML=''}};return el}
+// presentación cinematográfica de un evento
+function cine(slides,done){const el=document.createElement('div');el.className='lgCine';document.body.appendChild(el);let i=-1,tm=0;const end=()=>{clearTimeout(tm);el.remove();done&&done()};
+ const nx=()=>{clearTimeout(tm);i++;if(i>=slides.length)return end();const s=slides[i];el.innerHTML=`<div class="beam ba"></div><div class="beam bb"></div><div class="crowd"></div><div class="fl"></div><div class="lgBar"><i style="transform:scaleX(${(i+1)/slides.length})"></i></div><button class="lgSkip">Saltar</button>${s.h}`;el.querySelector('.lgSkip').onclick=e=>{e.stopPropagation();end()};if(s.cf)confetti(el,s.cf);tm=setTimeout(nx,s.d||2600)};
+ el.onclick=nx;nx()}
+function evCine(p,c){const me=c.L||{},rv=p.rv,sp=(p.sp||[]);cine([
+ {h:`<div class="k">${esc(VEN[p.ven]||'')}</div><h1>${esc(evLabel(p))}</h1><p>${esc(evSub(p))}${p.t?' · '+fmtD(p.t):''}</p>`,d:2600},
+ {h:`<div class="k">Pelea estelar · ${esc(divOf(c))}</div><div class="lgCoroW" style="position:relative;z-index:2;margin-top:8px"><div style="width:min(180px,36vw);aspect-ratio:4/5;border-radius:12px;overflow:hidden;animation:lgUp .7s .2s both">${mePic(c)}</div><h1 style="font-size:clamp(40px,10vw,80px)">VS</h1><div style="width:min(180px,36vw);aspect-ratio:4/5;border-radius:12px;overflow:hidden;transform:scaleX(-1);animation:lgUp .7s .4s both">${portrait(rv)}</div></div><p>${flag(me.nat|0)} ${esc(me.n)} (${esc(p.myRec)}) contra ${esc(rv.n)} (${esc(rv.r)}) ${flag(rv.nat|0)}</p>`,d:3400},
+ ...(p.res?[{h:`<div class="k">Resultado</div><h1>${p.res.win?'Victoria':'Derrota'}</h1><p>${esc(p.res.how)}${p.res.rd?' en el asalto '+p.res.rd:''}. Récord después: ${esc(p.res.rec)}.</p>`,d:3000,cf:p.res.win?1:0}]:[{h:`<div class="k">${p.rounds} asaltos</div><h1>${p.ti?'Por el cinturón':'Esta noche'}</h1><p>${p.ti?'El título mundial está en juego.':'Que gane el mejor.'}</p>`,d:2400}]),
+ ...(sp.length?[{h:`<div class="k">Presentado por</div><div class="lgRow" style="position:relative;z-index:2;justify-content:center;gap:22px;margin-top:14px">${sp.map(i=>`<div style="transform:scale(1.8);margin:14px">${logoSVG(i)}</div>`).join('')}</div>`,d:2200}]:[])])}
+function confetti(host,amt=1){const cv=document.createElement('canvas');cv.className='cf';host.appendChild(cv);const x=cv.getContext('2d'),dp=Math.min(2,devicePixelRatio||1);let W=cv.width=host.clientWidth*dp,H=cv.height=host.clientHeight*dp;const C=['#ffd45e','#fff','#d8232a','#ffe9a1','#2f6fe0'],P=[...Array(Math.round(140*amt))].map(()=>({x:Math.random()*W,y:-Math.random()*H*.6,v:(2+Math.random()*3)*dp,w:(4+Math.random()*6)*dp,h:(6+Math.random()*8)*dp,a:Math.random()*6,s:(Math.random()-.5)*.2,c:C[Math.random()*C.length|0]}));const t0=performance.now();
+ const f=t=>{if(!cv.isConnected)return;x.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.x+=Math.sin(p.a)*1.2*dp;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.a)));x.restore();if(p.y>H&&t-t0<4000){p.y=-20;p.x=Math.random()*W}}if(t-t0<7000)requestAnimationFrame(f);else cv.remove()};requestAnimationFrame(f)}
+// ceremonia de coronación (después de la pelea)
+function coronation(co,live,done){const c=CRf();if(!c)return;const k=co.k.find(x=>x=='mundial')||co.k[0]||'mundial',b=BELT[k],me=c.L||{};if(live){const u=PH.v[co.n];if(u){PH.o[co.n]=u;phSave()}}const ph=PH.o[co.n]||PH.v[co.n];
+ const el=document.createElement('div');el.className='lgCine';el.setAttribute('role','dialog');document.body.appendChild(el);
+ el.innerHTML=`<div class="beam ba"></div><div class="beam bb"></div><div class="crowd"></div><div class="fl"></div><div class="k">${live?'Y el nuevo':'Coronación'} · ${fmtD(co.t)}</div><h1>${esc(b.n)}</h1><div class="belt">${beltSVG(k)}</div><div class="lgCoroW"><div class="lgPola">${ph?`<img src="${ph}" alt="Fotografía oficial del campeón">`:`<div class="ph">${portrait(meLook(c))}</div>`}<div style="margin-top:6px">Foto oficial · ${esc(me.n)}</div></div><p style="max-width:380px;text-align:left">${flag(me.nat|0)} <b>${esc(me.n)}</b>${me.apo?' «'+esc(me.apo)+'»':''} venció a ${esc(co.rv)} (${esc(co.how)}${co.rd?', asalto '+co.rd:''}). Récord: ${esc(co.rec)}.${co.k.length>1?'<br>También: '+co.k.filter(x=>x!=k).map(x=>BELT[x].n).join(', ')+'.':''}<br><span class="lgGold">Registrado en tu historial de títulos.</span></p></div><div class="bt"><button class="lgBtn g">Continuar</button></div>`;
+ confetti(el,1.2);el.querySelector('.lgBtn').onclick=()=>{el.remove();done&&done()}}
+
+// ===================== navegación del módulo =====================
+let STACK=[];
+function ov(){let el=$('lgO');if(!el){el=document.createElement('div');el.id='lgO';document.body.appendChild(el)}return el}
+function show(fn,push=true){const c=CRf();if(c)ensure(c);if(push)STACK.push(fn);const el=ov();el.hidden=false;el.scrollTop=0;fn(el,c)}
+function back(){STACK.pop();const f=STACK[STACK.length-1];if(f)show(f,false);else closeAll()}
+function closeAll(){STACK=[];const el=$('lgO');if(el){el.hidden=true;el.innerHTML=''}refreshBadges();try{const c=CRf();if(c&&!$('cHub').hidden)J().hub()}catch(e){}}
+const page=(el,t,k,body,after)=>{el.innerHTML=`<div class="lgIn"><div class="lgTop"><button data-bk aria-label="Volver">‹ Volver</button><h2>${k?`<small>${esc(k)}</small>`:''}${esc(t)}</h2></div>${body}</div>`;el.querySelector('[data-bk]').onclick=back;after&&after(el)};
+const tile=(id,t,s,art,o={})=>`<button class="lgTile ${o.au?'au':''}" data-v="${id}" style="animation-delay:${(o.i||0)*.03}s">${o.k?`<i>${esc(o.k)}</i>`:''}<span class="lgArt">${art||''}</span><b>${esc(t)}</b><small>${s}</small>${o.badge?`<em>${o.badge}</em>`:''}</button>`;
+const profHTML=c=>{const L=c.lg,me=c.L,tt=titlesOf(L);return`<div class="lgProf"><div class="lgAv">${mePic(c)}</div><div><b>${flag(me.nat|0,34,23)}<span>${esc(me.n)}</span></b><p>${esc(NAT[me.nat|0])} · Récord ${c.w}-${c.l} (${c.ko} KO) · ${rankTx(rankOf(c))}</p></div><div class="lgChips">${me.apo?`<span class="lgChip">«${esc(me.apo)}»</span>`:''}<span class="lgChip">${esc(divOf(c))}</span><span class="lgChip">Reputación ${c.rep|0} · ${repN(c.rep|0)}</span>${tt.map(t=>`<span class="lgChip g">${esc(t)}</span>`).join('')}</div></div>`};
+function vHub(el,c){if(!c)return vNoCareer(el);const L=c.lg,pend=L.ag.p.length,yrs=awYears(c).filter(y=>!L.awH.includes(y)).length,nc=L.nw.filter(x=>x=='card').length,nv=L.nw.filter(x=>x=='cov').length;let i=0;const T=(...a)=>tile(...a.slice(0,4),{...(a[4]||{}),i:i++});
+ page(el,'Mi legado','Carrera profesional',profHTML(c)+
+ `<div class="lgGrp">Colecciones</div><div class="lgGrid">${T('vest','Vestidor de campeón',`${L.b.length} cinturones · ${L.tr.length} trofeos`,beltSVG(L.b[0]?L.b[L.b.length-1].k:'mundial'),{au:1})}${T('belts','Cinturones',`${new Set(L.b.map(b=>b.k)).size} de ${BORD.length} diseños`,beltSVG('interino'))}${T('cards','Cartas coleccionables',`${L.cards.length} cartas`,'',{badge:nc||''})}${T('statue','Estatua de leyenda',L.st?'Desbloqueada':'Bloqueada',statueSVG({n:'',rec:''}),{au:!!L.st})}${T('vit','Vitrina de récords',`${c.w}-${c.l} · racha ${c.bs|0}`,'')}${T('jersey','Retiro de camiseta',JER.length?`${JER.length} retiradas`:'Cuando tú decidas','')}</div>`+
+ `<div class="lgGrp">Historia</div><div class="lgGrid">${T('doc','Documental de tu carrera',`${L.f.length} peleas registradas`,'')}${T('events','Eventos históricos','Carteleras numeradas','')}${T('posters','Carteles','Uno por combate','')}${T('stats','Estadísticas','Datos reales de tu trayectoria','')}${T('coro','Coronaciones',`${L.coro.length} ceremonias`,'')}</div>`+
+ `<div class="lgGrp">Fama</div><div class="lgGrid">${T('news','Noticias deportivas','Titulares de tu carrera','')}${T('covers','Portadas de periódico',`${L.cov.length} portadas`,'',{badge:nv||''})}${T('auto','Firma de autógrafos',pend?`${pend} pendiente${pend>1?'s':''}`:`${(L.ag.fans|0).toLocaleString('es-CO')} aficionados`,'',{badge:pend||''})}${T('awards','Ceremonia de premios',yrs?`${yrs} por celebrar`:'Premios por temporada','',{badge:yrs||''})}${T('sp','Contratos de patrocinio',`${(c.sp||[]).length} activos`,'')}</div>`+
+ `<div class="lgGrp">Presentación</div><div class="lgGrid">${T('rivals','Presentación de rivales','Ficha del próximo rival','')}${T('photo','Sesión fotográfica',`${PH.s.length} fotos`,'')}${T('jumbo','Pantalla gigante','Así te ven en la arena','')}</div>`+
+ `<p class="lgNot">Todo se guarda en tu partida. Las fotografías se guardan solo en este dispositivo.</p>`,
+ el=>{const ic={cards:cardMini(c),vit:'',doc:'',events:'',posters:'',stats:'',coro:beltSVG('mundial'),news:'',covers:'',auto:'',awards:awardSVG('foty'),sp:logoSVG(4),rivals:'',photo:'',jumbo:'',jersey:jerseySVG({n:c.L.n,num:c.w%100,sh:c.L.sh})};for(const b of el.querySelectorAll('[data-v]')){const a=b.querySelector('.lgArt');if(a&&!a.innerHTML&&ic[b.dataset.v])a.innerHTML=ic[b.dataset.v];b.onclick=()=>{V[b.dataset.v]&&show(V[b.dataset.v])}}})}
+function vNoCareer(el){page(el,'Mi legado','Carrera profesional',`<div class="lgEmpty">Crea tu peleador en el modo carrera para empezar tu legado: vestidor, cinturones, noticias, cartas y mucho más.</div><div class="lgRow" style="margin-top:12px"><button class="lgBtn p" id="lgGoC">Ir al modo carrera</button></div>`+jerExhibit(),el=>{$('lgGoC').onclick=()=>{closeAll();try{J().hub()}catch(e){}}})}
+const cardMini=c=>`<svg viewBox="0 0 50 70"><rect x="2" y="2" width="46" height="66" rx="5" fill="#8a3ad0"/><rect x="5" y="5" width="40" height="60" rx="3" fill="#140909"/><circle cx="25" cy="26" r="11" fill="${SK[(c.L.sk|0)]||SK[2]}"/><rect x="9" y="46" width="32" height="5" fill="#ffd45e"/></svg>`;
+// 1. vestidor
+function vVest(el,c){const L=c.lg,me=c.L,cups=L.tr,aw=[];Object.entries(L.aw).forEach(([y,a])=>a.forEach(x=>x.won&&aw.push([y,x])));const wins=L.f.filter(r=>r.win&&!r.old&&(r.ti||r.k=='e'||r.bw&&r.bw.length||r.ko||r.cup!=null)).slice(-10).reverse();
+ page(el,'Vestidor de campeón',me.n,`<div class="lgRoom"><div class="lgPlq"><span>${esc(NAT[me.nat|0])} · ${esc(divOf(c))}</span><b>${esc(me.n)}</b><span>${c.w}-${c.l} · ${c.ko} KO · ${rankTx(rankOf(c))}</span></div>
+ <div class="lgShelf"><h4>Cinturones</h4><div class="lgSRow">${L.b.length?L.b.map(b=>`<div class="lgItem">${beltSVG(b.k)}${esc(BELT[b.k].n)}<small>${fmtD(b.t)}${b.k=='mundial'?' · '+plural(b.def|0,'defensa','defensas'):''}</small></div>`).join(''):'<div class="lgEmpty" style="width:100%">Tu primer cinturón irá aquí.</div>'}</div></div>
+ <div class="lgShelf"><h4>Trofeos y premios</h4><div class="lgSRow">${cups.map(t=>`<div class="lgItem" style="width:96px">${cupSVG(t.k)}${esc(TOR[t.k].pr)}<small>${fmtD(t.t)}</small></div>`).join('')}${aw.map(([y,x])=>`<div class="lgItem" style="width:96px">${awardSVG(x.k)}${esc(AWN[x.k])}<small>Año ${y}</small></div>`).join('')}${L.st?`<div class="lgItem" style="width:96px">${statueSVG({n:me.n,rec:c.w+'-'+c.l,belt:c.ever})}Estatua<small>${fmtD(L.st>1?L.st:0)}</small></div>`:''}${!cups.length&&!aw.length&&!L.st?'<div class="lgEmpty" style="width:100%">Gana torneos y premios anuales para llenar este estante.</div>':''}</div></div>
+ <div class="lgShelf"><h4>Fotografías de victorias importantes</h4><div class="lgSRow">${wins.length?wins.map(r=>`<div class="lgFrame">${PH.v[r.n]?`<img src="${PH.v[r.n]}" alt="">`:`<div class="ph">${portrait(meLook(c))}</div>`}${esc(r.ti?'Título':r.ev||'JAULA '+r.n)}<br><span style="font-weight:600">vs ${esc(r.rv.n)}</span></div>`).join(''):'<div class="lgEmpty" style="width:100%">Tus grandes victorias se enmarcan aquí automáticamente.</div>'}</div></div>
+ <div class="lgShelf"><h4>Premios obtenidos</h4><div class="lgRow">${(c.ach||[]).map(k=>{const a=ACH.find(x=>x[0]==k);return a?`<span class="lgChip g">★ ${esc(a[1])}</span>`:''}).join('')||'<span class="lgDim">Aún sin logros.</span>'}</div></div>
+ <div class="lgBoard">${[['Victorias',c.w],['Derrotas',c.l],['Nocauts',c.ko],['Defensas',c.def|0],['Mejor racha',c.bs|0],['Reputación',c.rep|0]].map(s=>`<div class="lgStat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div></div>`)}
+// 2. estatua
+function vStatue(el,c){const L=c.lg,me=c.L,ok=!!L.st,o={n:me.n,rec:`${c.w}-${c.l} · ${c.ko} KO`,belt:c.ever,sub:titlesOf(L)[0]?titlesOf(L)[0].toUpperCase():'LEYENDA DE LA JAULA'},reveal=ok&&!L.stS;
+ const pr=[['Campeón con 3 defensas',c.ever?Math.min(1,(c.def|0)/3):0,`${c.ever?c.def|0:0}/3 defensas`],['20 victorias',Math.min(1,c.w/20),`${c.w}/20`],['Peleador del año',Object.values(L.aw).some(a=>a.some(x=>x.k=='foty'&&x.won))?1:0,'Gana el premio anual']];
+ page(el,'Estatua de leyenda',ok?'Desbloqueada':'Bloqueada',`<div class="lgStatue">${ok?statueSVG(o):`<div style="filter:brightness(.18) grayscale(1)">${statueSVG({n:'???',rec:''})}</div>`}${reveal?'<div class="lgCurtain"><i></i><i></i></div>':''}</div>
+ ${ok?`<p class="lgP" style="text-align:center">Bronce fundido en honor a <b>${esc(me.n)}</b>. ${L.st>1?'Develada el '+fmtD(L.st)+'.':''}</p>`:`<p class="lgP">Se desbloquea al cumplir cualquiera de estos logros:</p>${pr.map(p=>`<div style="font-weight:700">${p[0]} <span class="lgDim">· ${p[2]}</span></div><div class="lgProg"><i style="width:${p[1]*100}%"></i></div>`).join('')}`}`,el=>{if(reveal){const cu=el.querySelector('.lgCurtain');requestAnimationFrame(()=>cu.classList.add('go'));confetti(el.querySelector('.lgStatue'),.8);L.stS=1;persist()}})}
+// 3. cinturones
+function vBelts(el,c){const L=c.lg,reigns=L.b.filter(b=>b.k=='mundial');
+ page(el,'Colección de cinturones',`${new Set(L.b.map(b=>b.k)).size} de ${BORD.length}`,`<div class="lgBelts">${BORD.map(k=>{const got=L.b.filter(b=>b.k==k),b=BELT[k];return`<div class="lgBelt ${got.length?'on':'lk'}">${beltSVG(k)}<b>${esc(b.n)}</b><small>${got.length?`Ganado ${got.length>1?got.length+' veces · primero el ':'el '}${fmtD(got[0].t)}${got[0].rv?' ante '+esc(got[0].rv):''}`:esc(b.d)}</small>${k=='mundial'&&got.length?`<small>${plural(got.reduce((a,b)=>a+(b.def|0),0),'defensa','defensas')} en total</small>`:''}</div>`}).join('')}</div>
+ <div class="lgSec">Historial de títulos</div>${L.b.length?`<div class="lgL">${[...L.b].reverse().map(b=>`<div class="lgLi"><i class="lgGold">★</i><div><b>${esc(BELT[b.k].n)}</b><small>${fmtD(b.t)}${b.wk?' · semana '+b.wk:''}${b.rv?' · ante '+esc(b.rv):''}${b.k=='mundial'?` · ${plural(b.def|0,'defensa','defensas')}${b.on?' · reinado actual':b.lostTo?' · lo perdió ante '+esc(b.lostTo):''}`:''}</small></div><em>${b.old?'Previo':''}</em></div>`).join('')}</div>`:'<div class="lgEmpty">Aún no tienes títulos. Cada cinturón aparece aquí cuando lo ganas en la jaula.</div>'}
+ ${reigns.length?`<div class="lgSec">Reinados mundiales</div><div class="lgBoard">${reigns.map((r,i)=>`<div class="lgStat"><b>${r.def|0}</b><span>Reinado ${i+1}</span><small>${r.on?'Vigente':'Terminado'}</small></div>`).join('')}</div>`:''}`)}
+// 4. autógrafos
+const FANQ=['¿Me firmas el guante?','¡Una foto, por favor!','Fírmame el cartel de la pelea.','Mi hijo quiere ser como tú.','Vine desde lejos para verte.','¿Me firmas la camiseta?','¡Ese nocaut fue increíble!','Te sigo desde tu primera pelea.'];
+const POP=[[50,'Ídolo del barrio'],[250,'Favorito del público'],[1000,'Estrella de la afición'],[5000,'Fenómeno de masas'],[20000,'Ídolo nacional']];
+function vAuto(el,c){const L=c.lg,A=L.ag,p=A.p[0];
+ page(el,'Firma de autógrafos',`${(A.fans|0).toLocaleString('es-CO')} aficionados`,
+ (p?`<div class="lgProf" style="grid-template-columns:1fr"><div><b style="font-size:28px">Después de: ${esc(p.why)}</b><p>${fmtD(p.t)} · ${p.n} aficionados en fila. Toca para firmar o tomarte una foto.</p></div></div><div class="lgFans" style="margin-top:12px">${[...Array(p.n)].map((_,i)=>`<div class="lgFan" data-i="${i}" style="animation-delay:${i*.08}s">${fanSVG(p.id*31+i+7)}<p>${esc(FANQ[(p.id+i*3)%FANQ.length])}</p><div class="lgRow" style="justify-content:center"><button class="lgBtn" data-a="s" style="min-height:40px">Firmar</button><button class="lgBtn" data-a="f" style="min-height:40px">Foto</button></div></div>`).join('')}</div><div class="lgRow" style="margin-top:12px"><button class="lgBtn g" id="lgAgOk" disabled>Terminar la firma</button></div>`:`<div class="lgEmpty">No hay aficionados esperando. Aparecen después de las grandes victorias: nocauts, títulos, eventos especiales y rachas.</div>`)+
+ `<div class="lgSec">Reconocimientos por popularidad</div><div class="lgL">${POP.map(([n,t])=>`<div class="lgLi ${A.fans>=n?'':'lk'}"><i class="lgGold">${A.fans>=n?'★':'☆'}</i><div><b>${t}</b><small>${n.toLocaleString('es-CO')} aficionados</small></div><em>${A.fans>=n?'Conseguido':''}</em></div>`).join('')}</div>
+ <div class="lgBoard">${[['Firmas',A.fi|0],['Fotos',A.fo|0],['Eventos',A.s|0]].map(s=>`<div class="lgStat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>`,el=>{if(!p)return;const done=new Set();
+  for(const f of el.querySelectorAll('.lgFan'))for(const b of f.querySelectorAll('[data-a]'))b.onclick=()=>{const i=+f.dataset.i;if(b.dataset.a=='s'){b.outerHTML=`<svg class="lgSig" viewBox="0 0 220 60"><text x="10" y="44">${esc(c.L.n)}</text></svg>`;A.fi=(A.fi|0)+1}else{const w=document.createElement('div');w.className='lgFlashW';document.body.appendChild(w);setTimeout(()=>w.remove(),500);b.remove();A.fo=(A.fo|0)+1}done.add(i);f.classList.add('ok');$('lgAgOk').disabled=done.size<p.n};
+  $('lgAgOk').onclick=()=>{const gain=Math.round(p.n*(8+(c.rep|0)*1.6));A.fans=(A.fans|0)+gain;A.s=(A.s|0)+1;A.p.shift();persist();modal(`<div class="lgModB" style="text-align:center"><div class="lgSec" style="justify-content:center">¡Gran firma!</div><p class="lgP">+${gain.toLocaleString('es-CO')} aficionados nuevos. Ahora te siguen ${A.fans.toLocaleString('es-CO')}.</p></div>`,{close:'Seguir'});show(vAuto,false)}})}
+
+// 5. documental
+function docCh(c){const L=c.lg,me=c.L,F=L.f,ch=[],mp=myPhoto();
+ ch.push({k:'Documental',h:`La historia de ${me.n}`,p:`${NAT[me.nat|0]} · ${divOf(c)}. Récord profesional ${c.w}-${c.l}, ${c.ko} por nocaut.`,img:mp,art:mp?null:portrait(meLook(c),{bg:false})});
+ const first=F.find(r=>r.n==1);if(first)ch.push({k:'El comienzo'+(first.t?' · '+fmtD(first.t):''),h:'Primer combate',p:`Contra ${first.rv.n}: ${first.win?'victoria':'derrota'} por ${first.how.toLowerCase()}${first.rd?' en el asalto '+first.rd:''}.`,img:PH.v[1]});
+ else if(F.length)ch.push({k:'El comienzo',h:'El registro empieza',p:`Tu historial guardado empieza en la pelea N.º ${F[0].n}, contra ${F[0].rv.n}.`});
+ const fw=F.find(r=>r.win);if(fw&&fw!==first)ch.push({k:fmtD(fw.t),h:'Primera victoria',p:`Le ganó a ${fw.rv.n} por ${fw.how.toLowerCase()}.`,img:PH.v[fw.n]});
+ const fk=F.find(r=>r.win&&r.ko&&r!==fw&&r!==first);if(fk)ch.push({k:fmtD(fk.t),h:'Primer nocaut',p:`${fk.rv.n} no pudo seguir: ${fk.how.toLowerCase()} en el asalto ${fk.rd}.`,img:PH.v[fk.n]});
+ for(const b of L.b){const r=F.find(x=>x.n==b.n);ch.push({k:fmtD(b.t)+(b.wk?' · semana '+b.wk:''),h:BELT[b.k].n,p:b.rv?`Lo ganó ante ${b.rv}${r?' por '+r.how.toLowerCase():''}.${b.k=='mundial'&&b.def?` Lo defendió ${plural(b.def,'vez','veces')}.`:''}`:'Ganado antes de que empezara este registro.',art:beltSVG(b.k),img:r&&PH.o[r.n]})}
+ for(const r of F.filter(r=>r.lost))ch.push({k:fmtD(r.t),h:'Momento histórico: perdió el cinturón',p:`${r.rv.n} le quitó el título por ${r.how.toLowerCase()}. Toda leyenda tiene una caída.`});
+ for(const r of F.filter(r=>r.win&&(r.k=='e'||r.def)).slice(-4))ch.push({k:fmtD(r.t),h:r.def?`Defensa N.º ${r.def}`:r.ev,p:`Venció a ${r.rv.n} (${r.rv.r}) por ${r.how.toLowerCase()}.`,img:PH.v[r.n]});
+ for(const t of L.tr)ch.push({k:fmtD(t.t),h:TOR[t.k].pr,p:`Campeón del ${TOR[t.k].n}.`,art:cupSVG(t.k)});
+ Object.entries(L.aw).forEach(([y,a])=>a.filter(x=>x.won).forEach(x=>ch.push({k:'Año '+y,h:AWN[x.k],p:x.det,art:awardSVG(x.k)})));
+ if(L.st)ch.push({k:'Inmortal',h:'Estatua de leyenda',p:'Su figura de bronce queda en la arena para siempre.',art:statueSVG({n:me.n,rec:c.w+'-'+c.l,belt:c.ever})});
+ ch.push({k:'Hoy',h:`${c.w}-${c.l}`,p:`${rankTx(rankOf(c))}. ${plural(c.ko,'nocaut','nocauts')}, mejor racha de ${c.bs|0}. La historia sigue.`,img:mp,art:mp?null:portrait(meLook(c),{bg:false})});return ch}
+function docPlay(c){const ch=docCh(c),el=document.createElement('div');el.className='lgDoc';document.body.appendChild(el);let i=-1,tm=0;const end=()=>{clearTimeout(tm);el.remove()};
+ const nx=()=>{clearTimeout(tm);i++;if(i>=ch.length)return end();const s=ch[i],hue=(i*47)%360;el.innerHTML=`<div class="bgi" style="${s.img?`background-image:url(${s.img})`:`background:radial-gradient(ellipse at 50% 35%,hsl(${hue} 50% 22%),#050203 70%)`}"></div><div class="sh"></div>${s.art&&!s.img?`<div class="art">${s.art}</div>`:''}<div class="lgBar"><i style="transform:scaleX(${(i+1)/ch.length})"></i></div><button class="lgSkip">Cerrar</button><div class="cap"><i>${esc(s.k)}</i><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>`;el.querySelector('.lgSkip').onclick=e=>{e.stopPropagation();end()};tm=setTimeout(nx,5200)};el.onclick=nx;nx()}
+function vDoc(el,c){const ch=docCh(c);page(el,'Documental de tu carrera',`${ch.length} capítulos`,`<div class="lgRow"><button class="lgBtn g" id="lgDP">▶ Ver el documental</button></div><div class="lgSec">Línea del tiempo</div><div class="lgL">${ch.map((s,i)=>`<div class="lgLi"><i class="lgGold">${i+1}</i><div><b>${esc(s.h)}</b><small>${esc(s.k)} · ${esc(s.p)}</small></div><em></em></div>`).join('')}</div><p class="lgNot">Solo usa peleas y títulos guardados en tu partida.</p>`,el=>{$('lgDP').onclick=()=>docPlay(c)})}
+// 6 y 16. carteles y eventos históricos
+const nextCtx=c=>{if(!$('cVs').hidden){const x=ctxNow();if(x)return x}let r=null;try{r=J().cRiv()}catch(e){}if(!r)return null;const T=tierOf(c);return{tot:c.w+c.l,num:c.w+c.l+1,k:'f',ti:c.ever||c.i==11?1:0,ven:c.ever?4:TOF[c.i]|0,rounds:RULE[T][0],rv:{n:r.n,r:recOf(r),nat:natI(r),apo:apoOf(r),sk:r.sk|0,sh:r.sh|0,hr:r.hr|0,bd:r.bd|0,hc:r.hc,gl:r.gl,g:r.g},rvk:c.ever?(c.belt?1:0):(c.i==11?0:11-c.i),rk:rankOf(c),wk:c.nf|0,t:Date.now(),tier:T,q:r.q,sp:(c.sp||[]).map(x=>x.i),myRec:`${c.w}-${c.l}`,up:1}};
+const recs=c=>c.lg.f.filter(r=>!r.old).slice().reverse();
+function vPosters(el,c){const nx=nextCtx(c),R=recs(c).slice(0,40);
+ page(el,'Carteles','Uno por combate',`${nx?`<div class="lgSec">Próximo combate</div>${posterHTML(nx,c)}`:''}<div class="lgSec">Combates anteriores <small>${R.length}</small></div>${R.length?`<div class="lgPGrid">${R.map(r=>`<button data-n="${r.n}">${posterHTML(pdFromRec(r,c),c)}<small>${esc(evLabel(r))} · ${fmtD(r.t)}</small></button>`).join('')}</div>`:'<div class="lgEmpty">Cada pelea que termines tendrá su cartel aquí.</div>'}`,
+ el=>{for(const b of el.querySelectorAll('[data-n]'))b.onclick=()=>{const r=c.lg.f.find(x=>x.n==+b.dataset.n);if(r)modal(`<div class="lgModB">${posterHTML(pdFromRec(r,c),c)}</div>`)}})}
+function vEvents(el,c){const nx=nextCtx(c),R=recs(c);
+ page(el,'Eventos históricos','Carteleras de la jaula',`${nx?`<div class="lgSec">Próximo evento</div><div class="lgLi"><i class="lgGold">${nx.num}</i><div><b>${esc(evLabel(nx))}: ${esc(evSub(nx))}</b><small>${esc(VEN[nx.ven])} · semana ${nx.wk} · ${esc(c.L.n)} contra ${esc(nx.rv.n)}</small></div><em><button class="lgBtn g" id="lgEvN" style="min-height:38px">Presentación</button></em></div>`:''}
+ <div class="lgSec">Carteleras históricas <small>${R.length} eventos</small></div>${R.length?`<div class="lgL">${R.map(r=>`<button class="lgLi ${r.win?'w':'l'}" data-n="${r.n}"><i>${r.n}</i><div><b>${esc(evLabel(r))}${r.ti||r.k!='f'?': '+esc(evSub(pdFromRec(r,c))):''}</b><small>${esc(VEN[r.ven]||'')} · ${fmtD(r.t)} · vs ${esc(r.rv.n)} · ${r.win?'Ganó':'Perdió'} por ${esc(r.how.toLowerCase())}</small></div><em>${r.ti?'★ Título':r.k=='e'?'Especial':r.k=='t'?'Torneo':''}</em></button>`).join('')}</div>`:'<div class="lgEmpty">Tus eventos se numeran desde la primera pelea que se registre.</div>'}`,
+ el=>{if($('lgEvN'))$('lgEvN').onclick=()=>evCine(nx,c);for(const b of el.querySelectorAll('[data-n]'))b.onclick=()=>{const r=c.lg.f.find(x=>x.n==+b.dataset.n);if(!r)return;const p=pdFromRec(r,c);const m=modal(`<div class="lgModB">${posterHTML(p,c)}</div>`,{extra:'<button class="lgBtn g" data-cine>▶ Presentación</button>'});m.querySelector('[data-cine]').onclick=()=>{m.hidden=true;evCine(p,c)}}})}
+// 7. presentación de rivales
+function vRivals(el,c){const nx=nextCtx(c),R=recs(c),seen=new Map();for(const r of R)if(!seen.has(r.rv.n))seen.set(r.rv.n,r);
+ page(el,'Presentación de rivales','Fichas profesionales',`${nx?`<div class="lgMod" style="border-radius:18px;overflow:hidden;background:#120707;border:1px solid #ffffff1c">${fichaHTML(nx,c)}</div>`:''}<div class="lgSec">Rivales que enfrentaste <small>${seen.size}</small></div>${seen.size?`<div class="lgL">${[...seen.values()].map(r=>{const H=c.lg.f.filter(x=>x.rv.n==r.rv.n),w=H.filter(x=>x.win).length;return`<button class="lgLi ${w>=H.length-w?'w':'l'}" data-n="${r.n}"><i>${flag(r.rv.nat|0,26,17)}</i><div><b>${esc(r.rv.n)}</b><small>${esc(r.rv.r||'')} · último: ${fmtD(r.t)}</small></div><em>${w}-${H.length-w}</em></button>`}).join('')}</div>`:'<div class="lgEmpty">Aquí aparecen los rivales a medida que peleas.</div>'}`,
+ el=>{for(const b of el.querySelectorAll('[data-n]'))b.onclick=()=>{const r=c.lg.f.find(x=>x.n==+b.dataset.n);if(r)modal(fichaHTML({...pdFromRec(r,c),q:null},c))}})}
+// 9. pantalla gigante
+function jumboHTML(d){return`<div class="lgScr"><div class="lgLights">${'<i></i>'.repeat(12)}</div><div class="lgScrI"><div class="pic">${d.pic}</div><div class="tx"><i>${esc(d.k)}</i><b>${esc(d.n)}</b><p>${d.nat!=null&&d.nat>=0?flag(d.nat,26,17)+' <span>'+esc(NAT[d.nat])+'</span>':''}${d.rec?`<span>Récord <b style="display:inline;font:inherit;color:#fff;animation:none;text-shadow:none">${esc(d.rec)}</b></span>`:''}</p><p>${d.rk?`<span>${esc(d.rk)}</span>`:''}${(d.tt||[]).slice(0,2).map(t=>`<span class="lgGold">★ ${esc(t)}</span>`).join('')}</p></div><div class="lgTick"><div>${[0,1].map(()=>`<span>${esc(d.tk||'JAULA')}</span>${(d.sp||[]).map(logoSVG).join('')}<span>${esc(d.ven||'')}</span>`).join('')}</div></div></div></div>`}
+function vJumbo(el,c){const d={k:'Pantalla gigante',n:c.L.n,nat:c.L.nat|0,rec:`${c.w}-${c.l}`,rk:rankTx(rankOf(c)),tt:titlesOf(c.lg),pic:mePic(c),sp:(c.sp||[]).map(x=>x.i),tk:'JAULA '+(c.w+c.l+1),ven:VEN[c.ever?4:TOF[c.i]|0]};
+ page(el,'Pantalla gigante','Presentación de los eventos',`<p class="lgP">Así apareces en las pantallas de la arena durante la presentación de cada pelea (activa «Presentación antes de pelear» en Configuración).</p><div style="position:relative;max-width:560px;margin:20px auto">${jumboHTML(d)}</div>`)}
+let JT=0,JPH=-2;
+function jumboTick(){const pr=$('pres'),el=$('lgJ');let P=null;try{P=J().PRE}catch(e){}if(!pr||pr.hidden||!P||!P.P){if(el)el.hidden=true;JPH=-2;clearInterval(JT);JT=0;return}
+ const ph=P.ph;if(ph===JPH)return;JPH=ph;const c=CRf(),car=!!(c&&P.P[1]&&c.L&&P.P[1].n==c.L.n),F=J().F||[],sv=J().sv||{};let d;
+ const yo=P.P[1],el2=P.P[0],sp=car?(c.sp||[]).map(x=>x.i):[],tk=car?'JAULA '+(c.w+c.l+1):'JAULA';
+ if(ph==2){d={k:'Esquina roja'+(yo.ch?' · Campeón':''),n:yo.n,nat:car?c.L.nat|0:sv.nat!=null?sv.nat|0:-1,rec:yo.rec,rk:car?rankTx(rankOf(c)):'',tt:car?titlesOf(c.lg):[],pic:car?mePic(c):portrait(F[0]&&F[0].c)}}
+ else if(ph==1){const rc=F[1]&&F[1].c||{n:el2.n};d={k:'Esquina azul'+(el2.ch?' · Campeón':''),n:el2.n,nat:NAT.indexOf(el2.nat),rec:el2.rec,rk:car&&SNAP&&SNAP.k=='f'&&SNAP.rvk!=null?rankTx(SNAP.rvk):'',tt:rivTitles({n:el2.n,r:el2.rec},car&&SNAP&&SNAP.k=='f'?SNAP.rvk:null),pic:portrait(rc)}}
+ else if(ph==0){d={k:P.ti?'Pelea por el título mundial':'Esta noche',n:`${yo.n} vs ${el2.n}`,nat:null,rec:'',rk:P.ven,tt:[],pic:car?mePic(c):portrait(F[0]&&F[0].c)}}
+ else{d={k:'Esta noche en '+P.ven,n:tk,nat:null,rec:'',rk:car?'Presentado por tus patrocinadores':'',tt:[],pic:car?mePic(c):portrait(F[0]&&F[0].c)}}
+ d.sp=sp;d.tk=tk;d.ven=P.ven;if(!el){const e=document.createElement('div');e.id='lgJ';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}const e=$('lgJ');e.hidden=false;e.innerHTML=jumboHTML(d);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+// 10. ceremonia de premios
+const AWN={foty:'Peleador del año',fight:'Pelea del año',perf:'Actuación del año',rec:'Mejor récord',inv:'Campeón invicto',def:'Mayor número de defensas'};
+const awYears=c=>{const cur=yrOf(c.wk),ys=new Set(c.lg.f.filter(r=>!r.old&&r.yr).map(r=>r.yr));return[...ys].filter(y=>y<cur).sort((a,b)=>a-b)};
+function awCalc(c,yr){const R=c.lg.f.filter(r=>!r.old&&r.yr==yr),W=R.filter(r=>r.win),w=W.length,l=R.length-w,tw=R.some(r=>r.bw&&r.bw.some(k=>k=='mundial'||k=='interino')),defs=R.filter(r=>r.def).length,last=R[R.length-1];
+ const q=r=>(r.q|0)+(r.ti?1:0),bf=R.slice().sort((a,b)=>q(b)-q(a))[0],ps=r=>(r.ko?3:0)+(r.rd==1&&r.ko?2:0)+(r.st&&r.st.thr>=20&&r.st.lan/r.st.thr>=.6?1:0)+(r.st?(r.st.dmR<15?2:r.st.dmR<30?1:0):0)+(r.ti?1:0),bp=W.slice().sort((a,b)=>ps(b)-ps(a))[0];
+ return[{k:'foty',won:w>=3&&l<=1||w>=2&&(tw||defs>0),det:`${w}-${l} en el año${tw?', con título ganado':''}${defs?', '+plural(defs,'defensa','defensas'):''}.`,req:'3 victorias y como mucho 1 derrota, o 2 victorias con un título.'},
+  {k:'fight',won:!!bf&&q(bf)>=3,det:bf?`Contra ${bf.rv.n}: ${bf.how.toLowerCase()}${bf.rd?' en el asalto '+bf.rd:''}, ${bf.st?bf.st.kd+bf.st.kdR:0} derribos.`:'Sin peleas.',req:'Una pelea con derribos de ida y vuelta, mucho daño de los dos o que llegue lejos.'},
+  {k:'perf',won:!!bp&&ps(bp)>=5,det:bp?`Contra ${bp.rv.n}: ${bp.how.toLowerCase()}${bp.rd?' en el asalto '+bp.rd:''}${bp.st?`, recibiste ${bp.st.dmR} de daño`:''}.`:'Sin victorias.',req:'Una victoria por nocaut casi sin recibir daño.'},
+  {k:'rec',won:R.length>=4&&w/R.length>=.8,det:`${w}-${l} (${R.length?Math.round(w/R.length*100):0}%).`,req:'4 peleas o más con 80% de victorias.'},
+  {k:'inv',won:!!last&&last.belt&&l==0&&R.some(r=>r.belt),det:last&&last.belt?(l?`Perdiste ${plural(l,'pelea','peleas')} este año.`:'Terminaste el año con el cinturón y sin derrotas.'):'No terminaste el año con el cinturón.',req:'Terminar el año como campeón y sin derrotas.'},
+  {k:'def',won:defs>=2,det:plural(defs,'defensa del título','defensas del título')+' en el año.',req:'2 defensas o más en el año.'}]}
+function awCeremony(c,yr,official){const L=c.lg;let A=official&&L.awH.includes(yr)?L.aw[yr]:awCalc(c,yr);if(official&&!L.awH.includes(yr)){L.aw[yr]=A;L.awH.push(yr);unlocks(c,null);persist();flushToasts()}
+ const won=A.filter(a=>a.won).length;cine([{h:`<div class="k">${official?'Ceremonia anual':'Avance de la temporada'}</div><h1>Premios del año ${yr}</h1><p>${official?'La jaula reconoce lo mejor de la temporada.':'El año sigue en curso: así va la carrera por los premios.'}</p>`,d:2800},
+  ...A.map(a=>({h:`<div class="k">${esc(AWN[a.k])}</div><div style="width:min(120px,26vw);position:relative;z-index:2;animation:lgDrop 1.1s cubic-bezier(.2,1.3,.4,1) .3s both">${awardSVG(a.k)}</div><h1 style="font-size:clamp(36px,10vw,80px)">${a.won?esc(c.L.n):'Desierto'}</h1><p>${esc(a.won?a.det:a.det+' Requisito: '+a.req)}</p>`,d:3600,cf:a.won?.7:0})),
+  {h:`<div class="k">Año ${yr}</div><h1>${won}/${A.length}</h1><p>${won?`Premio${won>1?'s':''} para ${esc(c.L.n)}: ${A.filter(a=>a.won).map(a=>AWN[a.k]).join(', ')}.`:'Sin premios esta vez. El próximo año es tuyo.'}</p>`,d:3200,cf:won?1:0}],()=>{if(STACK.length)show(STACK[STACK.length-1],false)})}
+function vAwards(el,c){const L=c.lg,ys=awYears(c),cur=yrOf(c.wk);
+ page(el,'Ceremonia de premios',`Año ${cur} de tu carrera`,`<p class="lgP">Cada año de la carrera dura 52 semanas. Los premios salen de tus peleas registradas: si no cumples el requisito, el premio queda desierto.</p>
+ ${ys.length?`<div class="lgSec">Ceremonias</div><div class="lgL">${ys.map(y=>`<div class="lgLi"><i class="lgGold">${y}</i><div><b>Premios del año ${y}</b><small>${L.awH.includes(y)?(L.aw[y]||[]).filter(a=>a.won).map(a=>AWN[a.k]).join(', ')||'Sin premios':'Pendiente de celebrar'}</small></div><em><button class="lgBtn ${L.awH.includes(y)?'':'g'}" data-y="${y}" style="min-height:38px">${L.awH.includes(y)?'Ver':'Celebrar'}</button></em></div>`).join('')}</div>`:''}
+ <div class="lgSec">Temporada en curso · año ${cur}</div><div class="lgL">${awCalc(c,cur).map(a=>`<div class="lgLi ${a.won?'':'lk'}"><i class="lgGold">${a.won?'★':'☆'}</i><div><b>${AWN[a.k]}</b><small>${esc(a.won?a.det:a.req)}</small></div><em>${a.won?'En camino':''}</em></div>`).join('')}</div><div class="lgRow" style="margin-top:10px"><button class="lgBtn" id="lgAwP">Ver avance de la temporada</button></div>
+ <div class="lgSec">Vitrina de premios</div><div class="lgSRow" style="display:flex;gap:12px;overflow-x:auto">${Object.entries(L.aw).flatMap(([y,a])=>a.filter(x=>x.won).map(x=>`<div class="lgItem" style="width:96px">${awardSVG(x.k)}${AWN[x.k]}<small>Año ${y}</small></div>`)).join('')||'<span class="lgDim">Aún sin premios anuales.</span>'}</div>`,
+ el=>{for(const b of el.querySelectorAll('[data-y]'))b.onclick=()=>awCeremony(c,+b.dataset.y,true);$('lgAwP').onclick=()=>awCeremony(c,cur,false)})}
+// 12. noticias
+function newsList(c){const L=c.lg,me=c.L.n,N=[],R=L.f.filter(r=>!r.old),cnt={};
+ for(const r of R){const rv=r.rv.n;cnt[rv]=(cnt[rv]||0)+1;const pic=PH.v[r.n]?`<img src="${PH.v[r.n]}" alt="">`:portrait(r.win?meLook(c):r.rv),d=fmtD(r.t),how=r.how.toLowerCase();
+  if(r.bw&&r.bw.length)for(const b of r.bw)N.push({t:r.t,c:'g',tag:'Campeonato',h:b=='mundial'?`¡${me} es el nuevo campeón mundial!`:b=='interino'?`${me}, campeón interino`:b=='invicto'?`${me} se corona sin conocer la derrota`:b=='diamante'?`Cinco defensas: ${me} entra en la historia`:b=='leyenda'?`${me} derrota a la leyenda ${rv}`:`${me} conquista el ${BELT[b].n.toLowerCase()}`,p:`Venció a ${rv} por ${how}${r.rd?' en el asalto '+r.rd:''}. Récord: ${r.rec}.`,d,pic});
+  else if(r.def)N.push({t:r.t,c:'g',tag:'Título',h:`${me} retiene el cinturón ante ${rv}`,p:`Defensa N.º ${r.def} del título mundial, por ${how}.`,d,pic});
+  else if(r.lost)N.push({t:r.t,c:'k',tag:'Campeonato',h:`¡Cambio de campeón! ${rv} destrona a ${me}`,p:`${me} pierde el cinturón por ${how}. Ya se habla de la revancha.`,d,pic});
+  else if(r.win)N.push({t:r.t,c:'',tag:r.k=='e'?'Evento especial':r.k=='t'?'Torneo':'Resultado',h:r.ko?`${me} noquea a ${rv}${r.rd==1?' en el primer asalto':''}`:`${me} supera a ${rv} en las tarjetas`,p:`${r.ev?r.ev+'. ':''}${r.how} en el asalto ${r.rd}. Récord: ${r.rec}.`,d,pic});
+  else N.push({t:r.t,c:'k',tag:'Resultado',h:`${rv} sorprende a ${me}`,p:`Derrota por ${how}. Récord: ${r.rec}.`,d,pic});
+  const[w,l]=r.rec.split('-').map(Number);if(r.win&&l==0&&[3,5,10,15,20,30].includes(w))N.push({t:r.t+1,c:'b',tag:'Invicto',h:`${me} sigue invicto: ${w}-0`,p:'Nadie ha podido ganarle todavía.',d,pic:mePic(c)});
+  else if(r.win&&[5,10,15].includes(r.sk))N.push({t:r.t+1,c:'b',tag:'Racha',h:`${r.sk} victorias seguidas para ${me}`,p:'La racha no se detiene.',d,pic:mePic(c)});
+  if(cnt[rv]>=2)N.push({t:r.t+2,c:'k',tag:'Rivalidad',h:`${me} y ${rv}: capítulo ${cnt[rv]}`,p:(()=>{const H=R.filter(x=>x.rv.n==rv&&x.n<=r.n),hw=H.filter(x=>x.win).length;return`Así va la serie: ${hw}-${H.length-hw}.`})(),d,pic:portrait(r.rv)})}
+ for(const t of L.tr.filter(t=>t.t))N.push({t:t.t,c:'g',tag:'Torneo',h:`${me} gana el ${TOR[t.k].n}`,p:`Se lleva la ${TOR[t.k].pr.toLowerCase()}.`,d:fmtD(t.t),pic:cupSVG(t.k)});
+ N.sort((a,b)=>b.t-a.t);const nx=nextCtx(c);if(nx)N.unshift({top:1,c:'b',tag:'Próximo combate',h:`Confirmado: ${me} vs ${nx.rv.n}`,p:`${evLabel(nx)}${nx.ti?', noche de campeonato':''}. ${VEN[nx.ven]}, semana ${nx.wk}. ${nx.rounds} asaltos${nx.rvk!=null?'. '+nx.rv.n+' llega como '+rankTx(nx.rvk):''}.`,d:'Anuncio oficial',pic:posterHTML(nx,c)});return N}
+function vNews(el,c){const N=newsList(c);page(el,'Noticias deportivas','Diario de la jaula',N.length?`<div class="lgNews">${N.slice(0,60).map((n,i)=>`<article class="lgNew ${n.top?'ntop':''}" style="animation-delay:${Math.min(i,10)*.04}s"><div class="pic">${n.pic}</div><div><i class="lgT${n.c}">${esc(n.tag)}</i><h4>${esc(n.h)}</h4><p>${esc(n.p)}</p><small>${esc(n.d)}</small></div></article>`).join('')}</div>`:'<div class="lgEmpty">Las noticias aparecen después de tus peleas.</div>')}
+// 13. portadas
+function coverHTML(cv,c){const v=COV.find(x=>x.k==cv.k)||COV[0],me=c.L,u=(cv.n&&(PH.o[cv.n]||PH.v[cv.n]))||myPhoto(),tt=titlesOf(c.lg);
+ return`<div class="lgCov c${v.imp}" role="img" aria-label="Portada: ${esc(v.h)}"><div class="mh"><b>${v.imp==3?'EL GOLPE':v.imp==2?'DIARIO JAULA':'LA ESQUINA'}</b><small>${fmtD(cv.t)}<br>${v.imp==3?'Edición especial':'Deportes'}</small></div><div class="hd">${esc(v.h)}</div><div class="sb">${esc(me.n)}: ${esc(v.s)}${cv.rv?' Rival: '+esc(cv.rv)+'.':''}</div><div class="im">${u?`<img src="${u}" alt="">`:portrait(meLook(c))}</div>${v.imp==3?'<div class="ed">Edición especial</div>':''}<div class="rc">${esc(cv.rec||'')}</div><div class="bt">${flag(me.nat|0,24,16)}<span>${esc(NAT[me.nat|0])} · ${esc(divOf(c))}<br>${tt.length?esc(tt.slice(0,2).join(' · ')):'En busca de su primer título'}</span></div></div>`}
+function vCovers(el,c){const L=c.lg;L.nw=L.nw.filter(x=>x!='cov');persist();
+ page(el,'Portadas de periódico',`${L.cov.length} de ${COV.length}`,`<div class="lgPGrid">${L.cov.slice().reverse().map(cv=>`<button data-k="${cv.k}">${coverHTML(cv,c)}<small>${esc((COV.find(x=>x.k==cv.k)||{}).h)} · ${fmtD(cv.t)}</small></button>`).join('')}</div><div class="lgSec">Por desbloquear</div><div class="lgL">${COV.filter(v=>!L.cov.some(x=>x.k==v.k)).map(v=>`<div class="lgLi lk"><i>☆</i><div><b>${esc(v.h)}</b><small>${esc(v.s)}</small></div><em>${['','Normal','Importante','Especial'][v.imp]}</em></div>`).join('')||'<span class="lgDim">¡Las tienes todas!</span>'}</div>`,
+ el=>{for(const b of el.querySelectorAll('[data-k]'))b.onclick=()=>{const cv=L.cov.find(x=>x.k==b.dataset.k);if(cv)modal(`<div class="lgModB">${coverHTML(cv,c)}</div>`)}})}
+// 14. vitrina de récords
+const defTot=L=>L.b.filter(b=>b.k=='mundial').reduce((a,b)=>a+(b.def|0),0),awTot=L=>Object.values(L.aw).reduce((a,x)=>a+x.filter(y=>y.won).length,0);
+function vVit(el,c){const L=c.lg,tf=L.f.filter(r=>r.ti).length;
+ page(el,'Vitrina de récords',c.L.n,`<div class="lgVit">${[['Victorias',c.w,`${c.ko} por nocaut`],['Derrotas',c.l,''],['Empates',0,'Las peleas siempre tienen ganador'],['Racha actual',c.sk|0,'victorias seguidas'],['Mejor racha',c.bs|0,'victorias consecutivas'],['Peleas por título',tf,'registradas'],['Títulos',L.b.length,`${new Set(L.b.map(b=>b.k)).size} cinturones distintos`],['Defensas',Math.max(defTot(L),c.def|0),'del título mundial'],['Premios',awTot(L),'anuales'],['Trofeos',L.tr.length,'de torneos']].map((s,i)=>`<div class="lgStat" style="animation:lgUp .5s ${i*.04}s both"><b>${s[1]}</b><span>${s[0]}</span><small>${s[2]}</small></div>`).join('')}</div>
+ <div class="lgSec">Récord histórico</div><div class="lgProf" style="grid-template-columns:1fr;text-align:center"><b style="justify-content:center;font-size:clamp(54px,16vw,110px)">${c.w}-${c.l}-0</b><p>${c.w+c.l?Math.round(c.w/(c.w+c.l)*100):0}% de victorias · ${c.w?Math.round(c.ko/c.w*100):0}% por nocaut · ${c.kg|0} derribos dados</p></div>`)}
+// 17. estadísticas
+function rkChart(c){const P=c.lg.f.filter(r=>r.rk!=null).map(r=>[r.n,r.rk]);P.push([c.w+c.l+1,rankOf(c)]);if(P.length<2)return'<div class="lgEmpty">La gráfica aparece desde la segunda pelea registrada.</div>';
+ const W=600,H=220,x0=P[0][0],x1=P[P.length-1][0],X=n=>30+(n-x0)/Math.max(1,x1-x0)*(W-50),Y=r=>18+(r/12)*(H-40),d=P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+ return`<svg class="lgChart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de tu posición en el ranking"><defs><linearGradient id="lgRG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd45e" stop-opacity=".35"/><stop offset="1" stop-color="#ffd45e" stop-opacity="0"/></linearGradient></defs>${[0,3,6,9,12].map(r=>`<line x1="30" x2="${W-20}" y1="${Y(r)}" y2="${Y(r)}" stroke="#ffffff1a"/><text x="4" y="${Y(r)+4}" fill="#c9b5ae" font-size="12" font-family="Barlow Semi Condensed,sans-serif">${r?r:'C'}</text>`).join('')}<path d="${d}L${X(x1)} ${H-22}L${X(x0)} ${H-22}Z" fill="url(#lgRG)"/><path d="${d}" fill="none" stroke="#ffd45e" stroke-width="3" stroke-linejoin="round"/>${P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${p[1]===0?'#ffd45e':'#fff'}"/>`).join('')}<text x="${W-20}" y="${H-6}" text-anchor="end" fill="#c9b5ae" font-size="12" font-family="Barlow Semi Condensed,sans-serif">Pelea N.º ${x1}</text></svg>`}
+function vStats(el,c){const L=c.lg,T=c.w+c.l,pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',O=new Map();for(const r of L.f){const o=O.get(r.rv.n)||{w:0,l:0,t:0};r.win?o.w++:o.l++;o.t=Math.max(o.t,r.n);O.set(r.rv.n,o)}
+ page(el,'Estadísticas de trayectoria','Solo datos guardados',`<div class="lgBoard">${[['Combates',T],['Victorias',pc(c.w,T)],['Por nocaut',pc(c.ko,c.w)],['Racha actual',c.sk|0],['Mejor racha',c.bs|0],['Títulos',L.b.length],['Defensas',Math.max(defTot(L),c.def|0)],['Premios',awTot(L)],['Precisión',pc(c.la|0,c.th|0)],['Derribos dados',c.kg|0],['Derribos recibidos',c.kr|0],['KO en 1.er asalto',c.r1|0]].map(s=>`<div class="lgStat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>
+ <div class="lgSec">Evolución del ranking</div>${rkChart(c)}
+ <div class="lgSec">Historial de oponentes <small>${O.size}</small></div>${O.size?`<div class="lgL">${[...O].sort((a,b)=>b[1].t-a[1].t).map(([n,o])=>`<div class="lgLi ${o.w>=o.l?'w':'l'}"><i>${o.w>=o.l?'G':'P'}</i><div><b>${esc(n)}</b><small>${plural(o.w+o.l,'pelea','peleas')}</small></div><em>${o.w}-${o.l}</em></div>`).join('')}</div>`:'<div class="lgEmpty">Sin oponentes registrados.</div>'}
+ <p class="lgNot">El historial detallado empieza cuando se instaló esta función; tu récord total viene directamente de la carrera.</p>`)}
+// 15. patrocinios
+function vSp(el,c){const L=c.lg,cur=c.sp||[];spSync(c)&&persist();
+ page(el,'Contratos de patrocinio',`Reputación ${c.rep|0}`,`<p class="lgP">Las marcas se firman en Agenda y negocios. Aquí ves tu nivel, tus contratos y el historial. Los patrocinadores salen en tus carteles, presentaciones y pantallas gigantes; nunca en la ropa del peleador.</p><div class="lgRow"><button class="lgBtn g" id="lgSpGo">Ir a Agenda y negocios</button></div>
+ <div class="lgSec">Marcas</div><div class="lgSp">${SPN.map((s,i)=>{const on=cur.find(q=>q.i==i),ok=(c.rep|0)>=s.r,lv=SPLV(s.r);return`<div class="lgSpC ${on?'on':ok?'':'lk'}"><span class="lv" style="background:${lv[1]};color:${lv[2]}">${lv[0]}</span>${logoSVG(i)}<b>${esc(s.n)}</b><small>${esc(s.d)}</small><small style="margin-top:6px;font-weight:700;color:${on?'#8ff0a4':ok?'#ffd45e':'var(--dim)'}">${on?`Contrato activo: ${plural(on.n,'pelea','peleas')} restantes`:ok?'Disponible para firmar':'Necesitas '+s.r+' de reputación'}</small>${ok?'':`<div class="lgProg"><i style="width:${Math.min(100,(c.rep|0)/s.r*100)}%"></i></div>`}</div>`}).join('')}</div>
+ <div class="lgSec">Historial de acuerdos</div>${L.sph.length?`<div class="lgL">${L.sph.slice().reverse().map(h=>`<div class="lgLi"><i>${logoSVG(h.i).replace('class="lo"','style="height:26px;width:auto"')}</i><div><b>${esc(SPN[h.i].n)}</b><small>${h.ret?'Firmado antes del registro':'Firmado en la semana '+h.a}${h.e!=null?' · terminó en la semana '+h.e:' · vigente'}</small></div><em>${SPLV(SPN[h.i].r)[0]}</em></div>`).join('')}</div>`:'<div class="lgEmpty">Aún no has firmado contratos.</div>'}`,el=>{$('lgSpGo').onclick=()=>{closeAll();try{J().hub();J().bzOpen()}catch(e){}}})}
+// 18. coronaciones
+function vCoro(el,c){const L=c.lg;page(el,'Coronaciones',`${L.coro.length} ceremonias`,L.coro.length?`<div class="lgL">${L.coro.slice().reverse().map((co,i)=>`<button class="lgLi" data-i="${L.coro.length-1-i}"><i class="lgGold">♛</i><div><b>${co.k.map(k=>BELT[k].n).join(' + ')}</b><small>${fmtD(co.t)} · ante ${esc(co.rv)} · ${esc(co.how)}</small></div><em>Ver</em></button>`).join('')}</div>`:'<div class="lgEmpty">Cuando ganes un campeonato, la ceremonia de coronación empieza al terminar la pelea y queda guardada aquí.</div>',el=>{for(const b of el.querySelectorAll('[data-i]'))b.onclick=()=>coronation(L.coro[+b.dataset.i],false)})}
+// 19. cartas
+function cardHTML(cd,c,big){const mine=!cd.k.startsWith('rv:'),def=mine?MYC.find(x=>x.k==cd.k):null,r=RAR[mine?def.r:cd.r]||RAR.c,rv=cd.rv;
+ return`<div class="lgCard ${big?'cbig':''} ${(def&&def.holo)||(!mine&&cd.r=='l')?'holo':''}" style="--rb:${r[1]};--rc:${r[2]};--rc2:${r[3]}"><div class="ci"><div class="pic">${mine?mePic(c):portrait(rv)}</div><span class="ed">${esc(mine?def.ed:'Rival vencido')}</span><span class="rt">${r[0]}</span><div class="pn"><b>${esc(mine?c.L.n:rv.n)}</b><span>${flag(mine?c.L.nat|0:rv.nat|0)} ${esc(mine?cd.rec:rv.r)}</span></div><div class="ft">${esc(cd.div||divOf(c))}<br>${esc(mine?(cd.tt&&cd.tt.length?cd.tt.join(' · '):'Sin títulos aún'):rivTitles(rv,null)[0]||NAT[rv.nat|0])}</div></div></div>`}
+function vCards(el,c){const L=c.lg;L.nw=L.nw.filter(x=>x!='card');persist();const mine=L.cards.filter(x=>!x.k.startsWith('rv:')),riv=L.cards.filter(x=>x.k.startsWith('rv:'));
+ page(el,'Cartas coleccionables',`${L.cards.length} cartas`,`<div class="lgSec">Tus cartas <small>${mine.length} de ${MYC.length}</small></div><div class="lgCards">${MYC.map(d=>{const cd=mine.find(x=>x.k==d.k);return cd?`<button data-k="${cd.k}" style="padding:0;background:none">${cardHTML(cd,c)}</button>`:`<div class="lgCard lk" style="--rb:${RAR[d.r][1]}"><div class="ci" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:10px"><span style="font:900 18px 'Big Shoulders Display',Impact,sans-serif">${esc(d.ed)}<br><small style="font:700 12px 'Barlow Semi Condensed'">${RAR[d.r][0]}</small></span></div></div>`}).join('')}</div>
+ <div class="lgSec">Rivales vencidos <small>${riv.length}</small></div>${riv.length?`<div class="lgCards">${riv.slice().reverse().map(cd=>`<button data-k="${esc(cd.k)}" style="padding:0;background:none">${cardHTML(cd,c)}</button>`).join('')}</div>`:'<div class="lgEmpty">Gana peleas para coleccionar la carta de cada rival.</div>'}`,
+ el=>{for(const b of el.querySelectorAll('[data-k]'))b.onclick=()=>{const cd=L.cards.find(x=>x.k==b.dataset.k);if(cd)modal(`<div class="lgModB">${cardHTML(cd,c,1)}<p class="lgNot" style="text-align:center">Conseguida: ${fmtD(cd.t)}</p></div>`)}})}
+// 20. retiro de camiseta
+const jerExhibit=()=>JER.length?`<div class="lgSec">Exposición en el estadio</div><div class="lgRafter">${JER.map(j=>`<div>${jerseySVG(j)}${esc(j.n)}<br><span class="lgDim">${esc(j.rec)} · ${fmtD(j.t)}</span></div>`).join('')}</div>`:'';
+function vJersey(el,c){const me=c.L,num=(c.lg.jn!=null?c.lg.jn:c.w%100)|0;
+ page(el,'Retiro de camiseta','Despedida de leyenda',`<div class="lgJer"><div id="lgJV">${jerseySVG({n:me.n,num,sh:me.sh,rec:`${c.w}-${c.l} · ${c.ko} KO`})}</div><label style="display:block;margin:12px auto 0;max-width:240px;text-align:left">Número de tu camiseta<input id="lgJN" type="number" min="0" max="99" inputmode="numeric" value="${num}"></label></div>
+ <p class="lgP">Es opcional y solo pasa si tú lo decides: tu peleador nunca se retira solo. La ceremonia cierra tu carrera, cuelga tu camiseta en el estadio para siempre y te reconoce como leyenda.${c.ever&&((c.def|0)>=3||(c.rep|0)>=90&&(c.def|0)>=1)?' Como cumples los requisitos, también entras al Salón de la fama.':''}</p>
+ <div class="lgRow"><button class="lgBtn" id="lgJS" ${c.w+c.l<1?'disabled':''}>Iniciar ceremonia de retiro</button></div>${c.w+c.l<1?'<p class="lgNot">Necesitas al menos una pelea para retirarte.</p>':''}${jerExhibit()}`,
+ el=>{const inp=$('lgJN');inp.oninput=()=>{const v=Math.max(0,Math.min(99,inp.value|0));c.lg.jn=v;$('lgJV').innerHTML=jerseySVG({n:me.n,num:v,sh:me.sh,rec:`${c.w}-${c.l} · ${c.ko} KO`})};inp.onchange=()=>persist();
+  $('lgJS').onclick=()=>{const m=modal(`<div class="lgModB"><div class="lgSec" style="margin-top:0">¿Terminar tu carrera?</div><p class="lgP">Tu carrera de <b>${esc(me.n)}</b> (${c.w}-${c.l}) termina hoy. La camiseta queda en el estadio y podrás empezar una carrera nueva. No se puede deshacer.</p></div>`,{close:'Todavía no',extra:'<button class="lgBtn g" data-ok>Sí, retirar mi camiseta</button>'});m.querySelector('[data-ok]').onclick=()=>{m.hidden=true;retire(c,Math.max(0,Math.min(99,inp.value|0)))}}})}
+function retire(c,num){const me=c.L,L=c.lg,j={n:me.n,apo:me.apo||'',nat:me.nat|0,num,sh:me.sh|0,w:c.w,l:c.l,ko:c.ko,def:Math.max(defTot(L),c.def|0),tt:titlesOf(L),rec:`${c.w}-${c.l} · ${c.ko} KO`,t:Date.now()};JER.push(j);jerSave();
+ const hof=c.ever&&((c.def|0)>=3||(c.rep|0)>=90&&(c.def|0)>=1);closeAll();
+ cine([{h:`<div class="k">${esc(VEN[4])}</div><h1>Noche de despedida</h1><p>El estadio entero de pie para ${flag(me.nat|0)} ${esc(me.n)}${me.apo?' «'+esc(me.apo)+'»':''}.</p>`,d:3200},
+  {h:`<div class="k">Número ${num}</div><div class="lgRaise" style="position:relative;z-index:2;width:min(280px,60vw)">${jerseySVG(j)}</div><p>Su camiseta sube al techo del estadio. Nadie más la usará.</p>`,d:4600},
+  {h:`<div class="k">Récord histórico</div><h1>${c.w}-${c.l}</h1><p>${plural(c.ko,'nocaut','nocauts')}${j.tt.length?' · '+j.tt.join(' · '):''}${j.def?' · '+plural(j.def,'defensa','defensas'):''}.</p>`,d:3400},
+  {h:`<div class="k">Para siempre</div><h1>Leyenda</h1><p>Gracias por todo, ${esc(me.n)}. ${hof?'Entras al Salón de la fama.':'Tu camiseta queda expuesta en el estadio.'}</p>`,d:4200,cf:1.3}],()=>{
+  // cierra la carrera con las funciones que ya tiene el juego (Salón de la fama o borrar carrera)
+  try{if(hof){J().hub();J().bzOpen();const b=$('zH');if(b){b.click();$('zH')&&$('zH').click()}}else{J().hub();$('hR').click();const b=$('kN');b.click();b.click()}}catch(e){}})}
+// 8. sesión fotográfica
+const FLC=[['#006847','#fff','#ce1126'],['#fcd116','#003893','#ce1126'],['#ffcc00','#00247d','#cf142b'],['#74acdf','#fff','#74acdf'],['#aa151b','#f1bf00','#aa151b'],['#d91023','#fff','#d91023'],['#0039a6','#fff','#d52b1e'],['#002a8f','#fff','#cf142b'],['#0050f0','#fff','#ed0000'],['#002d62','#fff','#ce1126'],['#ffdd00','#034ea2','#ed1c24'],['#3c3b6e','#fff','#b22234'],['#009c3b','#ffdf00','#002776'],['#0038a8','#fff','#fcd116'],['#005293','#fff','#d21034'],['#4997d0','#fff','#4997d0']];
+const FR=[['Retrato',f=>[[f.x+.22,1.62,f.z+1.05],[f.x,1.56,f.z]]],['Medio cuerpo',f=>[[f.x+.4,1.45,f.z+1.9],[f.x,1.28,f.z]]],['Cuerpo completo',f=>[[f.x+.5,1.15,f.z+3.4],[f.x,.95,f.z]]],['Contrapicado',f=>[[f.x+.55,.5,f.z+2.1],[f.x,1.35,f.z]]],['Perfil',f=>[[f.x+2.2,1.5,f.z+.55],[f.x,1.3,f.z]]]];
+const POSE=[['Guardia',0],['Puño arriba',1],['Pose de campeón',2]];
+const vig=(x,w,h,col,a=.8)=>{const g=x.createRadialGradient(w/2,h*.42,h*.18,w/2,h/2,h*.8);g.addColorStop(0,'#0000');g.addColorStop(1,col);x.globalAlpha=a;x.fillStyle=g;x.fillRect(0,0,w,h);x.globalAlpha=1};
+const tint=(x,w,h,col,a,op='overlay')=>{x.globalCompositeOperation=op;x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,w,h);x.globalAlpha=1;x.globalCompositeOperation='source-over'};
+const BGS=[['Arena','',(x,w,h)=>vig(x,w,h,'#000',.6),''],['Estudio','radial-gradient(ellipse at 50% 38%,transparent 30%,#000e 78%)',(x,w,h)=>vig(x,w,h,'#000',1),'contrast(1.08)'],['Dorado','radial-gradient(ellipse at 50% 38%,#ffb84d33 20%,#3a2204cc 85%)',(x,w,h)=>{tint(x,w,h,'#ffb84d',.5);vig(x,w,h,'#2a1804',.9)},'sepia(.35) saturate(1.3)'],['Noche roja','radial-gradient(ellipse at 50% 38%,#ff2a2a22 20%,#3a0004dd 85%)',(x,w,h)=>{tint(x,w,h,'#ff2a2a',.42);vig(x,w,h,'#2a0003',.95)},''],['Clásico','radial-gradient(ellipse at 50% 38%,transparent 35%,#000c 85%)',(x,w,h)=>{const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){let g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;g=Math.max(0,Math.min(255,(g-128)*1.18+128+(Math.random()-.5)*14));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);vig(x,w,h,'#000',.9)},'grayscale(1) contrast(1.18)'],['Bandera','',null,'']];
+let PHS=null;
+function photoStart(){const c=CRf();if(!c)return;STACK=[];const o=$('lgO');if(o){o.hidden=true;o.innerHTML=''}try{J().hub()}catch(e){}$('cHub').hidden=true;PHS={fr:1,pose:2,bg:0,belt:c.ever?1:0};
+ let el=$('lgPh');if(!el){el=document.createElement('div');el.id='lgPh';document.body.appendChild(el)}el.hidden=false;
+ el.innerHTML=`<div id="lgPhF"></div><div class="lgVF"></div><div class="lgPhTop"><b>Sesión fotográfica</b><button id="lgPhX">Salir</button></div><div class="lgPhC"><div class="plb">Encuadre</div><div class="lgSeg" data-s="fr">${FR.map((f,i)=>`<button>${f[0]}</button>`).join('')}</div><div class="plb">Pose</div><div class="lgSeg" data-s="pose">${POSE.map(p=>`<button>${p[0]}</button>`).join('')}</div><div class="plb">Fondo</div><div class="lgSeg" data-s="bg">${BGS.map(b=>`<button>${b[0]}</button>`).join('')}</div>${c.ever?`<div class="plb">Cinturón</div><div class="lgSeg" data-s="belt"><button>Sin cinturón</button><button>Con cinturón</button></div>`:''}<div class="lgShut"><button class="gal" id="lgPhG" aria-label="Galería">${PH.s.length?`<img src="${PH.s[PH.s.length-1].u}" alt="">`:'Galería'}</button><button class="sh" id="lgPhS">Tomar foto</button><span style="width:52px"></span></div></div>`;
+ for(const g of el.querySelectorAll('[data-s]'))[...g.children].forEach((b,i)=>b.onclick=()=>{PHS[g.dataset.s]=i;phApply()});
+ $('lgPhX').onclick=photoEnd;if($('fs'))$('fs').style.visibility='hidden';addEventListener('resize',phApply);$('lgPhS').onclick=photoShot;$('lgPhG').onclick=photoGal;phApply()}
+function phApply(){const c=CRf();if(!PHS||!c)return;let f=null;try{f=J().F[0]}catch(e){}if(f){f.win=POSE[PHS.pose][1];f.belt=c.ever&&PHS.belt?1:0;const v=FR[PHS.fr][1](f),vf=$('lgPh').querySelector('.lgVF');if(vf){const r=vf.getBoundingClientRect(),W=innerWidth,H=innerHeight,dx=(r.left+r.width/2)/W-.5,dy=(r.top+r.height/2)/H-.5,d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1],v[0][2]-v[1][2]),hw=2*d*.42,sx=-dx*hw*W/H,sy=dy*hw;for(const q of v){q[0]+=sx;q[1]+=sy}}try{J().view(v[0],v[1])}catch(e){}}
+ for(const g of $('lgPh').querySelectorAll('[data-s]'))[...g.children].forEach((b,i)=>b.setAttribute('aria-pressed',PHS[g.dataset.s]==i));
+ const b=BGS[PHS.bg],fc=FLC[c.L.nat|0]||FLC[1];$('lgPhF').style.background=PHS.bg==5?`linear-gradient(180deg,${fc[0]}66,transparent 30%,transparent 70%,${fc[2]}77),linear-gradient(90deg,${fc[1]}33,transparent 25%,transparent 75%,${fc[1]}33)`:b[1];$('c').style.filter=b[3]}
+function photoShot(){const c=CRf();if(!PHS||!c)return;const b=BGS[PHS.bg],fc=FLC[c.L.nat|0]||FLC[1];
+ const u=snap(720,900,(x,w,h)=>{if(PHS.bg==5){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,fc[0]+'aa');g.addColorStop(.3,'#0000');g.addColorStop(.7,'#0000');g.addColorStop(1,fc[2]+'bb');x.globalCompositeOperation='soft-light';x.fillStyle=g;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';vig(x,w,h,'#000',.6);const fw=w*.12;[fc[0],fc[1],fc[2]].forEach((col,i)=>{x.fillStyle=col;x.fillRect(w-fw-20,22+i*fw*.22,fw,fw*.22)})}else b[2]&&b[2](x,w,h);
+  x.fillStyle='#000a';x.fillRect(0,h-64,w,64);x.fillStyle='#ffd45e';x.font='900 34px "Big Shoulders Display",Impact,sans-serif';x.fillText((c.L.n||'').toUpperCase(),22,h-24);x.fillStyle='#fff';x.font='700 18px "Barlow Semi Condensed",sans-serif';x.textAlign='right';x.fillText(`${c.w}-${c.l} · JAULA`,w-22,h-26);x.textAlign='left'},$('lgPh').querySelector('.lgVF').getBoundingClientRect());
+ if(!u)return;PH.s.push({id:Date.now(),t:Date.now(),u,fr:PHS.fr,pose:PHS.pose,bg:PHS.bg});while(PH.s.length>16)PH.s.shift();const ok=phSave();const w=document.createElement('div');w.className='lgFlashW';document.body.appendChild(w);setTimeout(()=>w.remove(),500);$('lgPhG').innerHTML=`<img src="${u}" alt="">`;if(!ok)NEWQ.push(['Galería llena','No hay espacio en el dispositivo: borra fotos antiguas.']),flushToasts()}
+function photoGal(){const m=modal(`<div class="lgModB"><div class="lgSec" style="margin-top:0">Galería <small>${PH.s.length} fotos</small></div>${PH.s.length?`<div class="lgGal">${PH.s.slice().reverse().map(p=>`<button data-id="${p.id}"><img src="${p.u}" alt="Foto del ${fmtD(p.t)}"></button>`).join('')}</div>`:'<div class="lgEmpty">Aún no hay fotos.</div>'}</div>`);
+ for(const b of m.querySelectorAll('[data-id]'))b.onclick=()=>{const p=PH.s.find(x=>x.id==+b.dataset.id);if(!p)return;const n=modal(`<div class="lgModB"><img class="lgBig" src="${p.u}" alt=""><p class="lgNot" style="text-align:center">${fmtD(p.t)} · ${FR[p.fr]?FR[p.fr][0]:''} · ${BGS[p.bg]?BGS[p.bg][0]:''}</p></div>`,{extra:`<a class="lgBtn" download="jaula-foto-${p.id}.jpg" href="${p.u}">Guardar</a><button class="lgBtn" data-del>Borrar</button>`});n.querySelector('[data-del]').onclick=()=>{PH.s=PH.s.filter(x=>x.id!==p.id);phSave();n.hidden=true;photoGal()}}}
+function photoEnd(){try{J().view(null)}catch(e){}$('c').style.filter='';if($('fs'))$('fs').style.visibility='';removeEventListener('resize',phApply);const el=$('lgPh');if(el){el.hidden=true;el.innerHTML=''}PHS=null;try{J().hub()}catch(e){}show(vHub)}
+const V={vest:vVest,statue:vStatue,belts:vBelts,auto:vAuto,doc:vDoc,posters:vPosters,rivals:vRivals,photo:null,jumbo:vJumbo,awards:vAwards,news:vNews,covers:vCovers,vit:vVit,sp:vSp,events:vEvents,stats:vStats,coro:vCoro,cards:vCards,jersey:vJersey};
+// la sesión de fotos no es una página: abre la escena 3D
+const _show=show;show=function(fn,push){if(fn===V.photo)return photoStart();return _show(fn,push)};V.photo=function photo(){};
+
+// ===================== conexión con el juego (solo observa) =====================
+function refreshBadges(){const c=CRf(),L=c&&c.lg;let n=0;if(L){n=L.ag.p.length+L.nw.length+awYears(c).filter(y=>!L.awH.includes(y)).length+(L.st&&!L.stS?1:0)}const t=n?`Mi legado (${n})`:'Mi legado';for(const id of['lgHB','lgMB']){const b=$(id);if(b)b.textContent=id=='lgHB'?'★ '+t:t}}
+function hubShown(){const c=CRf();if(!c)return;const L=ensure(c);if(spSync(c))persist();let hf=$('lgHF');if(!hf){hf=document.createElement('div');hf.id='lgHF';$('hN').before(hf)}hf.innerHTML=`${flag(c.L.nat|0,28,19)}<span>${esc(NAT[c.L.nat|0])} · ${c.w}-${c.l}${titlesOf(L).length?' · '+esc(titlesOf(L)[0]):''}</span>`;
+ if(!$('lgHB')){const b=document.createElement('button');b.className='b lgHubB';b.id='lgHB';b.onclick=()=>show(vHub);$('hTo').after(b)}refreshBadges()}
+let VSK='';
+function vsShown(){const c=CRf();if(!c)return;ensure(c);snapNow();const p=ctxNow();if(!p)return;if(SNAP)SNAP.k=p.k;let bx=$('lgVsB');if(!bx){bx=document.createElement('div');bx.id='lgVsB';bx.className='lgVsB';$('vC').after(bx)}
+ bx.innerHTML='<button data-a="f">Ficha del rival</button><button data-a="p">Cartel</button><button data-a="e">Presentación</button>';
+ bx.querySelector('[data-a=f]').onclick=()=>{const q=ctxNow();q&&modal(fichaHTML(q,CRf()),{close:'Listo'})};bx.querySelector('[data-a=p]').onclick=()=>{const q=ctxNow();q&&modal(`<div class="lgModB">${posterHTML(q,CRf())}</div>`)};bx.querySelector('[data-a=e]').onclick=()=>{const q=ctxNow();q&&evCine(q,CRf())};
+ const k=p.tot+'|'+p.rv.n;if(k!==VSK){VSK=k;setTimeout(()=>{if(!$('cVs').hidden&&$('lgC')?.hidden!==false)modal(fichaHTML(p,c),{close:'Listo'})},450)}}
+function watch(id,fn,opt){const el=$(id);if(!el)return;let was=el.hidden;new MutationObserver(()=>{const h=el.hidden;if(h!==was){was=h;fn(!h)}else if(opt&&!h)fn(true,1)}).observe(el,{attributes:true,attributeFilter:['hidden'],childList:!!opt})}
+function init(){if(!window.JAULA||!$('menu')||!$('card'))return setTimeout(init,300);
+ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgFS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>');
+ const mg=document.querySelector('#menu .mg');if(mg&&!$('lgMB')){const b=document.createElement('button');b.className='b lgHubB';b.id='lgMB';b.textContent='Mi legado';b.onclick=()=>show(vHub);mg.appendChild(b)}
+ try{const sv=J().sv;if(sv&&sv.nat==null){sv.nat=1;J().save()}}catch(e){}
+ watch('card',on=>{if(on)onCard()});watch('cHub',on=>{if(on)hubShown()});watch('cVs',on=>{if(on)vsShown()});watch('hud',on=>{if(on&&$('card').hidden){const c=CRf();if(c&&(!SNAP||SNAP.tot!==c.w+c.l))snapNow()}});
+ watch('pres',on=>{if(on&&!JT){JPH=-2;JT=setInterval(jumboTick,150);jumboTick()}else if(!on)jumboTick()});
+ if(!$('cHub').hidden)hubShown();refreshBadges();
+ window.JAULA_LEGADO={open:()=>show(vHub),get data(){const c=CRf();return c&&c.lg},photos:()=>PH,jerseys:()=>JER,onCard,snapNow}}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- LEGADO:FIN -->
 </body></html>
