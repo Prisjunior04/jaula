@@ -3712,6 +3712,13 @@ const SES=[
  {k:'nutri',n:'Plan de nutrición',d:'Ajusta tu peso hacia el objetivo de forma segura (máximo 0,7 kg por día).',p:[-1.2,3.6],prep:3,fat:-6,nut:1},
  {k:'descanso',n:'Recuperación',d:'Fisioterapia y sueño. Baja mucho el cansancio.',p:[1.9,4.2],prep:1,fat:-30,kg:.15}];
 const CAMPD=8;
+const sesN=k=>(SES.find(q=>q.k==k)||{n:'Cámara'}).n;
+// el entrenamiento con cámara de siempre (sin cambiarlo): se abre desde el campamento y cada sesión cuenta como un día
+function camTrain(S){const CR=J().CR,e=evState(),co=S&&S.chars.find(c=>c.data.coach);if(!(CR.ses>0)){if(co)talk(co,'Ya hiciste tus sesiones con cámara para esta pelea. Aquí en el gimnasio puedes seguir preparándote.','confianza');else toast('No te quedan sesiones de entrenamiento');return}
+ e.sm=CR.ses;EN.csave();exitEv(()=>{const b=$('hT');if(b)b.click()})}
+function camCredit(){const CR=J().CR,e=CR&&CR.evt;if(!e||e.sm==null||e.k!==(CR.w+CR.l))return 0;const n=Math.max(0,e.sm-(CR.ses|0));e.sm=CR.ses>0?CR.ses:null;
+ for(let i=0;i<n;i++){if(e.day>=e.days)break;e.ses[e.day]={k:'camara',q:.8};e.prep=cl(e.prep+11,0,100);e.fat=cl(e.fat+12,0,100);e.w=+(e.w-.25).toFixed(2);e.day++}
+ if(n){EN.csave()}return n}
 function evState(){const CR=J().CR,k=CR.w+CR.l;let e=CR.evt;if(!e||e.k!==k){const lim=DIVS[myDiv(CR)][1];e=CR.evt={k,st:0,day:0,days:CAMPD,prep:18,fat:12,know:0,w:walkW(CR),tgt:+(lim-.3).toFixed(1),ses:[],wi:null,rw:null,fo:null,pc:null,done:false};EN.csave()}return e}
 const rivPrep=(e,F)=>Math.round(cl(22+(e.day/e.days)*(52+((F.look.ai||.5)*26))+(hsh(F.n)%7),0,100));
 function campScene(){const CR=J().CR,e=evState(),card=EVC.card,me0=card.f[0].a,rv=card.f[0].b,S=newScene('camp','Campamento de preparación');
@@ -3736,7 +3743,7 @@ function campScene(){const CR=J().CR,e=evState(),card=EVC.card,me0=card.f[0].a,r
  const tv=signTex(512,256,(x,w,h)=>{x.fillStyle='#0b0f18';x.fillRect(0,0,w,h);x.fillStyle='#ffd45e';x.font=`900 40px ${FNT}`;x.fillText('ESTUDIO: '+rv.n.toUpperCase(),20,52);x.fillStyle='#f6efe9';x.font=`700 26px ${FNB}`;x.fillText(`Récord ${rv.rec} · ${PERS[rv.p.k]?rv.p.k:''}`,20,96);x.fillText(String(rv.look.t||'Estudia su ritmo y sus errores.').slice(0,60),20,140);x.fillStyle='#d8232a';x.fillRect(20,170,w-40,6);x.fillStyle='#c9b5ae';x.fillText('▶  Repetición  0:42 / 3:00',20,220)});
  setTex(S,tv,TB(2.3,1.15,-5.2,1.7,5.9,PI),1.3);
  S.cal=ctex(512,384);const calDraw=()=>{const x=S.cal.x,w=512,h=384;x.fillStyle='#f1ede6';x.fillRect(0,0,w,h);x.fillStyle='#14090a';x.font=`900 42px ${FNT}`;x.fillText('CAMPAMENTO · '+card.n,18,48);x.font=`700 22px ${FNB}`;x.fillText(`Faltan ${e.days-e.day} días · ${DIVS[card.div][0]} (${DIVS[card.div][1]} kg)`,18,82);
-  for(let i=0;i<e.days+1;i++){const cx=18+(i%5)*98,cy=104+(i/5|0)*130;x.fillStyle=i<e.day?'#4bd16f':i==e.day?'#ffd45e':i==e.days?'#d8232a':'#ddd6cc';x.fillRect(cx,cy,90,120);x.fillStyle='#14090a';x.font=`900 34px ${FNT}`;x.fillText(i==e.days?'PESAJE':'D'+(i+1),cx+8,cy+40);x.font=`700 18px ${FNB}`;const s=e.ses[i];if(s)x.fillText(SES.find(q=>q.k==s.k).n.split(' ')[0],cx+8,cy+74);if(s)x.fillText(Math.round(s.q*100)+'%',cx+8,cy+100)}S.cal.up()};calDraw();setTex(S,S.cal,TB(2.3,1.5,0,1.95,-6,0),0);S.calDraw=calDraw;
+  for(let i=0;i<e.days+1;i++){const cx=18+(i%5)*98,cy=104+(i/5|0)*130;x.fillStyle=i<e.day?'#4bd16f':i==e.day?'#ffd45e':i==e.days?'#d8232a':'#ddd6cc';x.fillRect(cx,cy,90,120);x.fillStyle='#14090a';x.font=`900 34px ${FNT}`;x.fillText(i==e.days?'PESAJE':'D'+(i+1),cx+8,cy+40);x.font=`700 18px ${FNB}`;const s=e.ses[i];if(s)x.fillText(sesN(s.k).split(' ')[0],cx+8,cy+74);if(s)x.fillText(Math.round(s.q*100)+'%',cx+8,cy+100)}S.cal.up()};calDraw();setTex(S,S.cal,TB(2.3,1.5,0,1.95,-6,0),0);S.calDraw=calDraw;
  // sacos que se balancean
  const bagV=new GB().cyl([0,-3.3,0],[0,-2.2,0],.19,[.5,.06,.07,.35],14).cyl([0,-2.2,0],[0,0,0],.008,[.3,.3,.3,.6],4).build();S.bags=[{x:-5,z:-3.3,a:0,v:0,b:0,vb:0},{x:-6.2,z:-1.2,a:0,v:0,b:0,vb:0}];
  S.dyn=u=>{const E=EN;for(const b of S.bags){gl.uniformMatrix4fv(u.uM,false,E.mul(E.T(b.x,3.9,b.z),E.mul(E.RX(b.a),E.RZ(b.b))));E.draw(bagV)}gl.uniformMatrix4fv(u.uM,false,ID)};
@@ -3748,6 +3755,7 @@ function campScene(){const CR=J().CR,e=evState(),card=EVC.card,me0=card.f[0].a,r
  co.prop=null;sp.data.tag='Compañero de sparring';[co,fi,nu,sp,tm1,tm2].forEach(c=>{c.look=c===tm1||c===tm2?null:()=>headOf(me);S.chars.push(c)});
  // zonas
  S.spots=SES.map(s=>({x:s.p[0],z:s.p[1],r:1.15,l:s.n,s:e.day>=e.days?'Campamento terminado':`Día ${e.day+1} de ${e.days}`,ok:()=>e.day<e.days&&!me.busy,f:()=>sesOpen(S,s)}));
+ S.spots.push({x:-3.4,z:.2,r:1.1,l:'Entrenamiento con cámara',s:CR.ses?`${CR.ses} ${CR.ses==1?'sesión':'sesiones'} · sube tus estadísticas`:'Sin sesiones hasta la próxima pelea',c:'g',ok:()=>!me.busy,f:()=>camTrain(S)});
  S.spots.push({x:6,z:-5,r:1,l:'Báscula de control',s:'Gratis: no gasta día',c:'g',f:()=>{const lim=DIVS[card.div][1];talk(nu,`Pesas ${e.w.toFixed(1)} kg. El límite es ${lim} kg${e.w>lim+.45?`: te faltan ${(e.w-lim).toFixed(1)} kg. Haz plan de nutrición y cardio`:e.w>lim?': casi, un último ajuste':': estás dentro del peso'}.`,'confianza')}});
  S.spots.push({x:0,z:-5.3,r:1.2,l:'Ver calendario y plan',c:'g',f:()=>campPanel(S)});
  S.spots.push({x:0,z:5.6,r:1.1,l:e.day>=e.days?'Ir al pesaje oficial':'Salir del gimnasio',c:e.day>=e.days?'p':'',f:()=>{if(e.day>=e.days){e.st=Math.max(e.st,1);EN.csave();go('weigh')}else weekPanel()}});
@@ -3758,7 +3766,7 @@ function campScene(){const CR=J().CR,e=evState(),card=EVC.card,me0=card.f[0].a,r
  return S}
 function campPanel(S){const e=evState(),card=EVC.card,rv=card.f[0].b,lim=DIVS[card.div][1],ttl=card.ti;
  const p=panel(`<h2>Plan del campamento</h2><p>${esc(card.n)} · ${esc(card.ven)} · ${DIVS[card.div][0]} (límite ${lim} kg${ttl?', pelea por el título: sin tolerancia':', tolerancia 0,45 kg'})</p>
- <div class="evCal">${Array.from({length:e.days+1},(_,i)=>`<div class="${i<e.day?'d':i==e.day?'t':i==e.days?'e':''}">${i==e.days?'⚖':'D'+(i+1)}<small>${i==e.days?'Pesaje':e.ses[i]?SES.find(q=>q.k==e.ses[i].k).n.split(' ')[0]:i==e.day?'Hoy':''}</small></div>`).join('')}</div>
+ <div class="evCal">${Array.from({length:e.days+1},(_,i)=>`<div class="${i<e.day?'d':i==e.day?'t':i==e.days?'e':''}">${i==e.days?'⚖':'D'+(i+1)}<small>${i==e.days?'Pesaje':e.ses[i]?sesN(e.ses[i].k).split(' ')[0]:i==e.day?'Hoy':''}</small></div>`).join('')}</div>
  <h3>Tu preparación</h3><div class="evK"><b>Preparación</b><span>${Math.round(e.prep)}%</span></div><div class="evBar"><i style="width:${e.prep}%"></i></div>
  <div class="evK"><b>Cansancio</b><span>${Math.round(e.fat)}%</span></div><div class="evBar"><i style="width:${e.fat}%;background:#e0453c"></i></div>
  <div class="evK"><b>Conocimiento del rival</b><span>${Math.round(e.know)}%</span></div><div class="evBar"><i style="width:${e.know}%;background:#6f9cff"></i></div>
@@ -4170,6 +4178,7 @@ function weekPanel(){const card=EVC.card,e=evState(),CR=J().CR,dv=DIVS[card.div]
  <button class="b" id="evBk">Volver a la carrera</button>`);
  const B=$('evBtns'),add=(t,c,f)=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=()=>{EN.audio();panel(null);f()};B.appendChild(b)};
  if(e.st==0&&e.day<e.days)add(`Ir al campamento (día ${e.day+1} de ${e.days})`,'p',()=>go('camp'));
+ if(e.st<4&&CR.ses>0)add(`Entrenar con la cámara (${CR.ses} ${CR.ses==1?'sesión':'sesiones'}, sube tus estadísticas)`,'',()=>camTrain(null));
  if(e.st==0&&e.day<e.days)add('Saltar el resto del campamento (descanso) e ir al pesaje','',()=>{while(e.day<e.days){e.ses[e.day]={k:'descanso',q:.8};e.fat=cl(e.fat-25,0,100);e.w=+(e.w+.15).toFixed(2);e.day++}e.st=1;EN.csave();go('weigh')});
  if(e.st>=1&&e.st<3||e.st==0&&e.day>=e.days)add('Ir al pesaje oficial','p',()=>{e.st=Math.max(e.st,1);EN.csave();go('weigh')});
  if(e.st==3)add('Ir a la conferencia de prensa','p',()=>go('press'));
@@ -4188,10 +4197,10 @@ async function posterPanel(card,fin){const src=await poster(card);panel(`<h2>Car
 function histPanel(){const CR=J().CR,M=CR.evm||{},d=(M.decl||[]).slice(-40).reverse(),r=M.riv||{};panel(`<h2>Declaraciones y rivalidades</h2><h3>Rivalidades</h3>${Object.keys(r).length?Object.entries(r).map(([k,v])=>`<div class="evK"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join(''):'<p>Todavía no hay rivalidades.</p>'}
  <h3>Lo que se dijo</h3>${d.map(x=>`<div class="evL ${x.w==(CR.L.n||'')?'me':''}"><b>${esc(x.w)}</b>${esc(x.t)} <em>· ${esc(x.e||'')}</em></div>`).join('')||'<p>Nada todavía.</p>'}<button class="b p" id="evHx">Volver</button>`);$('evHx').onclick=()=>weekPanel()}
 // ---------- botones en la pantalla de la carrera (solo se añaden; no cambian los que ya había)
-function hubBtn(){const CR=J().CR,hub=$('cHub');if(!hub||!CR||!CR.L)return;let b=$('hEv'),g=$('hGa');
+function hubBtn(){const CR=J().CR,hub=$('cHub');if(!hub||!CR||!CR.L)return;if(EN||J().eng){EN=EN||J().eng;gl=gl||EN.gl}const cr=camCredit();const tB=$('hT');if(tB)tB.style.display='none';let b=$('hEv'),g=$('hGa');
  if(!b){b=document.createElement('button');b.id='hEv';b.className='b evHubB';const f=$('hF');f.parentNode.insertBefore(b,f.nextSibling);b.onclick=()=>enter('week')}
  if(!g){g=document.createElement('button');g.id='hGa';g.className='b evHubB';b.parentNode.insertBefore(g,b.nextSibling);g.onclick=()=>enter('gala')}
- const k=CR.w+CR.l,e=CR.evt&&CR.evt.k===k?CR.evt:null,n='JAULA '+(k+1);b.textContent=!e?`Semana de pelea: ${n}`:e.st>=4?`${n}: evento confirmado · ver cartel`:`Semana de pelea: ${n} · ${['campamento día '+(e.day+1),'pesaje','careo','conferencia'][Math.min(3,e.st)]}`;
+ const k=CR.w+CR.l,e=CR.evt&&CR.evt.k===k?CR.evt:null,n='JAULA '+(k+1);b.textContent=!e?`Semana de pelea: ${n} · campamento`:e.st>=4?`${n}: evento confirmado · ver cartel`:`Semana de pelea: ${n} · ${['campamento día '+(Math.min(e.day,e.days-1)+1),'pesaje','careo','conferencia'][Math.min(3,e.st)]}`;if(CR.ses>0&&(!e||e.st<4))b.textContent+=` · ${CR.ses} ${CR.ses==1?'sesión':'sesiones'} de entrenamiento`;if(cr)setTimeout(()=>{const t=document.createElement('div');t.textContent=`Campamento: ${cr} ${cr==1?'día completado':'días completados'} con el entrenamiento`;t.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:16px;font-weight:700;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)},200);
  g.hidden=!galaOpen(CR);g.textContent='Gala de premios: alfombra roja y trofeos'}
 function init(){if(!window.JAULA||!window.JAULA.eng||!$('cHub'))return setTimeout(init,300);const st=document.createElement('style');st.textContent='.evHubB{background:linear-gradient(90deg,#5a0d12,#2a0608)!important;border:1px solid #d8232a!important;color:#ffe3df}';document.head.appendChild(st);
  new MutationObserver(()=>{if(!$('cHub').hidden)hubBtn()}).observe($('cHub'),{attributes:true,attributeFilter:['hidden']});hubBtn();
