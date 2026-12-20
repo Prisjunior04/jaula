@@ -3348,8 +3348,10 @@ function camFix(S,G,E){const D=V3.s(E,G),L=V3.l(D);if(L<1e-4)return E;const u=V3
  for(const w of S.walls||[]){const h=w[4]||(S.k=='calle'&&w[2]-w[0]>3&&w[3]-w[1]>3?8:0);if(!h)continue;const m=.22,x0=w[0]-m,z0=w[1]-m,x1=w[2]+m,z1=w[3]+m;if(G[0]>x0&&G[0]<x1&&G[2]>z0&&G[2]<z1)continue;
   let a=0,z=t;for(const[i,lo,hi]of[[0,x0,x1],[2,z0,z1]]){if(Math.abs(u[i])<1e-6){if(G[i]<lo||G[i]>hi){a=1;z=0;break}continue}let p=(lo-G[i])/u[i],q=(hi-G[i])/u[i];if(p>q){const s=p;p=q;q=s}a=Math.max(a,p);z=Math.min(z,q)}
   if(a<z&&a>0&&G[1]+u[1]*a<h+.2)t=Math.min(t,a-.05)}
- for(const o of S.over||[]){if(u[1]<=1e-4||G[1]>=o[4])continue;const q=(o[4]-.15-G[1])/u[1];if(q<t){const x=G[0]+u[0]*q,z=G[2]+u[2]*q;if(x>o[0]&&x<o[2]&&z>o[1]&&z<o[3])t=q}}
- t=Math.max(.55,t);return t<L?V3.a(G,V3.m(u,t)):E}
+ let ov=0;for(const o of S.over||[]){if(u[1]<=1e-4||G[1]>=o[4])continue;const q=(o[4]-.15-G[1])/u[1];if(q<t){const x=G[0]+u[0]*q,z=G[2]+u[2]*q;if(x>o[0]&&x<o[2]&&z>o[1]&&z<o[3]){t=q;ov=1}}}
+ t=Math.max(.55,t);if(t>=L)return E;const P=V3.a(G,V3.m(u,t));
+ // con la espalda contra una pared la cámara no se pega al cuerpo: sube y mira por encima del hombro (sin pasar del techo)
+ if(t<1.7&&!ov){let up=(1.7-t)*.85;if(S.ceil)up=Math.min(up,Math.max(0,S.ceil-.35-P[1]));P[1]+=up}return P}
 const shot=(e,g,o={})=>{CAM.shot={e,g,t:0,cut:o.cut!==false,k:o.k||3,fov:o.fov||null,f:o.f||null}};
 const shotOff=()=>{if(CAM.shot&&SCN.me){CAM.az=Math.atan2(EYE[0]-SCN.me.x,EYE[2]-SCN.me.z)}CAM.shot=null;if(SCN)SCN.cam.fov=SCN.fovF||.85};
 // planos útiles: de frente a un personaje, de perfil a dos, general
@@ -4097,8 +4099,10 @@ function pressDone(S){const e=evState(),CR=J().CR,card=EVC.card;e.st=4;e.done=tr
 // ---------- GALA DE PREMIOS: alfombra roja, salón, nominaciones, trofeo y discurso
 const GS=.6;
 const gHAt=(x,z)=>{if(x>=-4.2&&x<=4.2&&z>=-7.8&&z<=-5)return GS;if(x>-.9&&x<.9&&z>-5.9&&z<-4.1)return GS*ss(-4.1,-5,z);return 0};
-const galaSeason=CR=>Math.floor(((CR.w|0)+(CR.l|0))/3);
-const galaOpen=CR=>CR&&((CR.w|0)+(CR.l|0))>=1&&!(CR.gala&&CR.gala.s===galaSeason(CR));
+// temporada = 3 peleas; la gala premia la última temporada TERMINADA (antes se abría tras la primera pelea, a mitad de temporada)
+const galaSeason=CR=>Math.max(0,Math.floor(((CR.w|0)+(CR.l|0))/3)-1);
+const galaOpen=CR=>CR&&((CR.w|0)+(CR.l|0))>=3&&!(CR.gala&&CR.gala.s===galaSeason(CR));
+const galaFalta=CR=>{const n=(CR.w|0)+(CR.l|0);return 3-n%3};
 function galaCats(CR){const n=(CR.w|0)+(CR.l|0),wr=n?CR.w/n:0,M=CR.evm||{},prov=Object.values(M.c||{}).reduce((a,m)=>a+(m.prov|0),0),me=CR.L.n||'Tú';
  const C=[{n:'Revelación del año',in:n<=8,sc:CR.w*12+CR.ko*6-CR.l*6+(CR.rep|0)*.4},{n:'Nocaut del año',in:CR.ko>=1,sc:CR.ko*13+(CR.best&&CR.best.r1?20:0)},{n:'Peleador del año',in:CR.w>=3&&wr>=.6,sc:CR.w*9+(CR.belt?35:0)+(CR.rep|0)*.5},{n:'Rivalidad del año',in:prov>=3||(M.fo||[]).length>=1,sc:prov*6+((M.fo||[]).reduce((a,f)=>a+f.ten,0)/10)}];
  if(!C.some(c=>c.in))C[0].in=true;return C.map(c=>({...c,me}))}
@@ -4242,7 +4246,7 @@ function init(){if(!window.JAULA||!window.JAULA.eng||!$('cHub'))return setTimeou
 // ---------- 13. MUNDO DE LA CARRERA: un barrio que se recorre caminando (casa, garaje, museo, gimnasio, centro de eventos, plaza)
 // Solo se usa en el modo carrera. El combate, sus controles y su cámara no se tocan: este mundo tiene su propio movimiento.
 let WORLD=false,WSP=null,WBACK=null;
-const WK=new Set(['calle','casa','museo','centro']);
+const WK=new Set(['calle','casa','museo','centro','hotel']);
 const WS={sup:0,ret:null,lg:0,fad:0,goal:null,auto:0,dots:[],conf:[]};
 const wd=()=>{const CR=J().CR;let w=CR.wd;if(!w||!w.v)w=CR.wd={v:1,loc:'casa',x:null,z:null,yaw:null,car:'atlas',cu:{atlas:1},pb:0,mt:0,cl:0,ct:{},lastG:'',seenN:-1};w.cu=w.cu||{atlas:1};w.cl=0;w.ct=w.ct||{};return w};
 const LG=()=>{const L=(J().CR||{}).lg||{};return{f:L.f||[],b:L.b||[],tr:L.tr||[],cov:L.cov||[],st:L.st||0}};
@@ -4317,8 +4321,8 @@ function wLine(c,k){const CR=J().CR,L=LG(),m=memOf(c),me=(CR.L.n||'campeón'),nm
 const museoN=()=>{const CR=J().CR,L=LG();let n=L.b.length+L.cov.length+Math.min(8,L.f.filter(f=>f.win).length)+RECS.filter(r=>r.ok(CR)).length+((CR.tw||[]).filter(v=>v>0).length)+(L.st?1:0);for(const h of(CR.gala&&CR.gala.hist)||[])n+=(h.aw||[]).length;return n};
 
 // ---------- LA CALLE: el barrio que une todos los lugares
-const DOOR={casa:[-25,-10.2],garaje:[-14.5,-10.2],museo:[0,-9.6],centro:[22,-9.2],gym:[-23.5,7.1],plaza:[0,18.6],cafe:[22.5,7.3]};
-const SPAWN={casa:{x:-25,z:-9.4,yaw:0},garaje:{x:-12.2,z:-9.4,yaw:0},museo:{x:0,z:-8.6,yaw:0},centro:{x:22,z:-8.4,yaw:0},gym:{x:-23.5,z:6.2,yaw:PI}};
+const DOOR={casa:[-25,-10.2],garaje:[-14.5,-10.2],museo:[0,-9.6],centro:[22,-9.2],gym:[-23.5,7.1],plaza:[0,18.6],cafe:[22.5,7.3],hotel:[28.3,7.2]};
+const SPAWN={casa:{x:-25,z:-9.4,yaw:0},garaje:{x:-12.2,z:-9.4,yaw:0},museo:{x:0,z:-8.6,yaw:0},centro:{x:22,z:-8.4,yaw:0},gym:{x:-23.5,z:6.2,yaw:PI},hotel:{x:28.3,z:6.3,yaw:PI}};
 function calleScene(){const CR=J().CR,w=wd(),card=EVC.card,L=LG(),S=newScene('calle','Barrio Jaula');
  S.ar=[1.06,1,.93];S.amb=.2;S.bg=[.42,.55,.72];S.shR=7;S.free=true;S.near=true;S.run=true;S.bounds=[-33,-12.4,33,23.2];S.camD=4.3;S.over=[[-26.2,-11.1,-23.8,-9.9,2.44]];S.world=1;S.photo=true;
  S.hAt=(x,z)=>{if(Math.abs(x-6.5)<.8&&Math.abs(z-10.5)<.8)return 1.25;if(Math.abs(x)<4&&z>17.7&&z<21.4)return .9;if(Math.abs(x)<1.5&&z>16.6&&z<=17.7)return(z-16.6)/1.1*.9;if(Math.abs(x)<7&&z<-10.1)return .16;return Math.abs(z)>3.5&&z>-6.1&&z<6.1?.06:0};
@@ -4355,7 +4359,9 @@ function calleScene(){const CR=J().CR,w=wd(),card=EVC.card,L=LG(),S=newScene('ca
  for(const[x,z]of[[-9,8],[-9,13],[-9,18],[9,8],[9,13],[9,18],[-12,5.4],[12,5.4],[-30,5.5],[-6,-6.6],[6,-6.6],[16,5.4],[29,5.4]])tree(g,x,z,.9+((x*7+z)%3)*.08);
  for(const[x,z,r]of[[-6,9,PI/2],[-6,14.5,PI/2],[6,15,-PI/2]])bench(g,x,z,r);for(const x of[-30,-20,-10,10,20,30])lamp(g,x,-3.9,0),lamp(g,x+5,3.9,PI);
  // el café de la esquina
- g.box(22.5,2.6,15.5,17,5.2,15,[.55,.4,.25,.06]).box(22.5,5.3,15.5,17.4,.25,15.4,[.12,.06,.04,.3]);g.box(22.5,2.8,7.6,12,.1,1.4,[.6,.05,.05,.2],0,[.85,.75,.6,.2]);for(let x=17.5;x<=27.5;x+=2.5)if(Math.abs(x-22.5)>1)g.box(x,1.6,7.98,2,2,.05,[.9,.7,.45,1.8]);g.box(22.5,1.2,7.98,1.4,2.4,.06,[.2,.1,.05,.3]);setTex(S,wSign('CAFÉ LA ESQUINA','DESAYUNOS · FÚTBOL · BOXEO EN VIVO','#2a1408','#ffd45e'),TB(6,1.2,22.5,3.7,7.94,PI),1);
+ g.box(22.5,2.6,15.5,17,5.2,15,[.55,.4,.25,.06]).box(22.5,5.3,15.5,17.4,.25,15.4,[.12,.06,.04,.3]);g.box(22.5,2.8,7.6,12,.1,1.4,[.6,.05,.05,.2],0,[.85,.75,.6,.2]);for(let x=17.5;x<=25;x+=2.5)if(Math.abs(x-22.5)>1)g.box(x,1.6,7.98,2,2,.05,[.9,.7,.45,1.8]);
+ g.box(22.5,9.75,15.5,17,9,15,[.42,.36,.3,.06]).box(22.5,14.35,15.5,17.4,.25,15.4,[.12,.1,.09,.3]);for(let r=0;r<3;r++)for(let x=15.4;x<=29.6;x+=2.03){const lit=hsh(`h${x}${r}`)%3;g.box(x,6.9+r*2.8,7.98,1.3,1.5,.05,lit?[.95,.82,.55,1.9]:[.04,.05,.07,.9])}
+ g.box(28.3,1.25,7.98,1.6,2.5,.06,[.5,.66,.78,1.1]).box(28.3,2.75,7.55,2.6,.12,1,[.12,.1,.09,.4]).box(28.3,2.62,7.2,2.2,.04,.06,[1,.85,.5,2.6]);setTex(S,wSign('HOTEL JAULA','HOTEL OFICIAL DE PELEADORES','#14090a','#ffd45e'),TB(6.4,1.3,22.5,5.95,7.94,PI),1.05);g.box(22.5,1.2,7.98,1.4,2.4,.06,[.2,.1,.05,.3]);setTex(S,wSign('CAFÉ LA ESQUINA','DESAYUNOS · FÚTBOL · BOXEO EN VIVO','#2a1408','#ffd45e'),TB(6,1.2,22.5,3.7,7.94,PI),1);
  for(const x of[18.5,26.5]){g.cyl([x,0,6.6],[x,.72,6.6],.05,[.1,.1,.1,.5],6).cyl([x,.72,6.6],[x,.75,6.6],.45,[.85,.85,.82,.3],12)}
  // edificios de fondo para cerrar el barrio
  for(let x=-36;x<=36;x+=8){g.box(x,5+(hsh('n'+x)%5),-26,7.6,10+(hsh('n'+x)%5)*2,6,[.18,.17,.2,.1]);g.box(x,4+(hsh('s'+x)%4),33,7.6,8+(hsh('s'+x)%4)*2,6,[.2,.17,.15,.1])}for(const s of[-1,1])g.box(s*39,4,5,4,8,50,[.17,.16,.18,.1]);
@@ -4386,6 +4392,7 @@ function calleScene(){const CR=J().CR,w=wd(),card=EVC.card,L=LG(),S=newScene('ca
   {x:DOOR.centro[0],z:DOOR.centro[1],r:1.7,l:'Entrar al Centro de eventos',info:{t:'Centro de eventos',s:'Contratos, pesajes, careos, conferencias y galas.'},f:()=>wGo('centro',{x:0,z:6,yaw:PI})},
   {x:DOOR.gym[0],z:DOOR.gym[1],r:1.5,l:'Entrar al gimnasio',info:{t:'Gimnasio Titán',s:'Campamento, entrenadores y sparring.'},f:()=>{WBACK={k:'calle',...SPAWN.gym};wGo('camp',{x:0,z:4.6,yaw:PI})}},
   {x:0,z:8.1,r:1.3,l:'Lanzar una moneda a la fuente',c:'g',f:()=>{gesOn(me,'wave',1.2);EN.noise(.12,2600,.15,'highpass');toast(pick(['Pides un deseo: ganar por nocaut.','Pides un deseo: el cinturón mundial.','Pides un deseo: que tu familia esté orgullosa.']))}},
+  {x:DOOR.hotel[0],z:DOOR.hotel[1],r:1.3,l:'Entrar al Hotel JAULA',info:{t:'Hotel JAULA',s:card&&wd().ct[evState().k]&&evState().st<4?`Aquí se hospeda la cartelera de ${card.n}, tu rival incluido.`:'El hotel oficial de los peleadores.'},f:()=>wGo('hotel',{x:0,z:5.2,yaw:PI})},
   {x:DOOR.cafe[0],z:DOOR.cafe[1],r:1.3,l:'Tomar un café',c:'g',info:{t:'Café La Esquina',s:'Aquí el barrio ve tus peleas en la tele.'},f:()=>{gesOn(me,'eat',2.5);toast(CR.w?`En la tele del café repiten tu última pelea. Récord ${CR.w}-${CR.l}.`:'Un café antes de entrenar.')}}];
  if(L.st)S.spots.push({x:6.5,z:12.2,r:1.3,l:'Ver tu estatua',info:{t:'Tu estatua de leyenda',s:'Bronce, en la Plaza de Campeones. Para siempre.'},f:()=>wLegado('statue')});
  else S.spots.push({x:6.5,z:12.2,r:1.2,l:'Pedestal vacío',c:'g',info:{t:'Pedestal reservado',s:'Aquí irá tu estatua cuando seas leyenda.'},f:()=>toast('El pedestal espera a una leyenda del barrio.')});
@@ -4541,7 +4548,7 @@ function centroScene(){const CR=J().CR,w=wd(),card=EVC.card,e=evState(),S=newSce
   {x:-6,z:-6.5,r:1.3,l:e.st>=2?'Volver al escenario oficial':'Escenario oficial: pesaje',s:e.st>=3?'Pesaje y careo completados':e.st>=1||e.day>=e.days?'El pesaje te espera':`El pesaje es al terminar el campamento (faltan ${e.days-e.day} días)`,c:e.st<3&&(e.st>=1||e.day>=e.days)?'p':'g',ok:()=>w.ct[e.k]||e.st>0,f:()=>{if(e.st==0&&e.day<e.days){talk(st,`Todavía no, campeón. Primero termina el campamento en el gimnasio: te faltan ${e.days-e.day} días. O salta el resto desde la semana de pelea.`,'confianza');return}e.st=Math.max(e.st,1);EN.csave();goEv('weigh',-6,-6.5)}},
   {x:6,z:-6.5,r:1.3,l:'Centro de prensa: conferencia',s:e.st==3?'Te están esperando':e.st>=4?'Repetir la conferencia':'Primero el pesaje y el careo',c:e.st==3?'p':'g',f:()=>{if(e.st<3){talk(jo,'La conferencia es después del pesaje y el careo. ¡Ahí te esperamos!','confianza');return}goEv('press',6,-6.5)}},
   {x:0,z:-6.5,r:1.3,l:'Arena: ir a la pelea',get s(){return e.st>=4?'Todo listo: '+card.n:w.ct[e.k]?'Tu semana de pelea aún no termina':'Primero firma el contrato'},c:e.st>=4?'p':'g',main:e.st>=4?1:0,f:()=>wFight()},
-  {x:9.7,z:2,r:1.3,l:'Salón de gala',s:galaOpen(CR)?'Invitación: gala de premios':'Abre al terminar la temporada',c:galaOpen(CR)?'p':'g',f:()=>{if(!galaOpen(CR)){toast('La próxima gala será al final de la temporada.');return}EVC.card=null;WBACK={k:'centro',x:8.6,z:2,yaw:-PI/2};wGo('gala')}},
+  {x:9.7,z:2,r:1.3,l:'Salón de gala',s:galaOpen(CR)?'Invitación: gala de premios':`Abre al terminar la temporada (faltan ${galaFalta(CR)} ${galaFalta(CR)==1?'pelea':'peleas'})`,c:galaOpen(CR)?'p':'g',f:()=>{if(!galaOpen(CR)){toast(`La próxima gala será al final de la temporada: faltan ${galaFalta(CR)} ${galaFalta(CR)==1?'pelea':'peleas'}.`);return}EVC.card=null;WBACK={k:'centro',x:8.6,z:2,yaw:-PI/2};wGo('gala')}},
   {x:6.5,z:4.6,r:1.1,l:'Inscripción a torneos',c:'g',info:{t:'Torneos',s:'Copas por eliminación directa con premios.'},f:()=>deleg(()=>{const b=$('hTo');if(b)b.click()},{k:'centro',x:6.5,z:4.8,yaw:PI})},
   {x:9.5,z:-4.5,r:1.2,l:'Ver el ranking completo',c:'g',f:()=>deleg(()=>{const b=$('hR');if(b)b.click()},{k:'centro',x:9.3,z:-4.5,yaw:-PI/2})},
   {x:0,z:4,r:1.1,l:'Ver la semana de pelea',c:'g',info:{t:card.n,s:'Cartelera completa, etapas y calendario.'},f:()=>{WBACK={k:'centro',x:0,z:4.3,yaw:PI};weekPanel()}});
@@ -4559,8 +4566,72 @@ function wFight(){const e=evState(),b=$('hF');if(e.st>=4){WS.ret={k:'centro',x:0
  panel(`<h2>¿Pelear ya?</h2><p>Tu semana de pelea no ha terminado: falta ${esc(falta)}.</p><p style="font-size:14px">Si peleas ahora, llegas con la preparación que tienes hoy (${Math.round(e.prep)}%).</p><button class="b" id="wFy">Pelear ahora</button><button class="b p" id="wFn">Seguir con la semana</button>`);
  $('wFn').onclick=()=>panel(null);$('wFy').onclick=()=>{panel(null);deleg(()=>{const x=$('hF');if(x)x.click()},{k:'centro',x:0,z:-5.4,yaw:0})}}
 
+// ---------- HOTEL DE PELEADORES: vestíbulo, recepción, salón de los peleadores de la cartelera y tu habitación (piso 7)
+// Los peleadores de la cartelera se hospedan aquí durante la semana de pelea; tu rival, solo mientras la pelea está firmada.
+const HROOM=(x,z)=>x>4.6&&z<-.9;
+function hotelScene(){const CR=J().CR,w=wd(),card=EVC.card,e=evState(),S=newScene('hotel','Hotel JAULA');
+ S.ar=[1.04,.96,.86];S.amb=.14;S.bg=[.04,.035,.03];S.shR=5;S.free=true;S.near=true;S.bounds=[-10.4,-7.4,10.4,7.4];S.camB=S.bounds;S.camD=3.3;S.ceil=4.2;S.world=1;S.walls=[];
+ const g=new GB(),WA=[.55,.48,.4,.06],WR=[.5,.44,.38,.06],H=4.2,wood=[.24,.14,.07,.35],fab=[.12,.16,.22,.1];
+ // suelo de mármol en el vestíbulo, alfombras en la entrada y la habitación; techo con plafones
+ g.box(0,-.05,0,21,.1,15,[.34,.31,.28,.55]);for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++)if((i+j)%2==0)g.box(i*2,.003,j*2,1.98,.006,1.98,[.44,.41,.37,.55]);
+ g.box(0,.008,4.6,2.4,.01,5.6,[.4,.03,.04,.1]);g.box(7.55,.008,-4.2,5.7,.012,6.4,[.28,.1,.08,.1]);g.box(-7.4,.008,0,4.4,.01,5.2,[.16,.2,.28,.1]);
+ g.box(0,H+.05,0,21,.1,15,[.1,.09,.08,.1]);for(const[x,z]of[[-7.4,-3],[-7.4,3],[-1,0],[0,4.6],[0,-4],[3,3.5],[7.6,-4.2],[-6,-6]])g.box(x,H-.02,z,1.1,.04,1.1,[1,.94,.82,3]);
+ // muros exteriores y la habitación cerrada (se llega en ascensor)
+ wWall(S,g,-10.5,-7.5,10.5,-7.5,H,WA);wWall(S,g,-10.5,-7.5,-10.5,7.5,H,WA);wWall(S,g,10.5,-7.5,10.5,7.5,H,WA);wWall(S,g,-10.5,7.5,-1.6,7.5,H,WA);wWall(S,g,1.6,7.5,10.5,7.5,H,WA);
+ wWall(S,g,4.5,-7.5,4.5,-.8,H,WR);wWall(S,g,4.5,-.8,10.5,-.8,H,WR);
+ g.box(0,1.3,7.52,3.2,2.6,.05,[.5,.66,.78,1.1]);for(const x of[-7,-4,4,7])g.box(x,2,7.43,2,1.8,.04,[.62,.74,.86,1.7]);
+ for(const x of[-10.4,10.4])for(const z of[-1,6.8])if(!(x>0&&z<0))g.cyl([x*.97,0,z],[x*.97,.5,z],.28,[.3,.22,.16,.4],12).cyl([x*.97,.5,z],[x*.97,1.6,z],.45,[.08,.25,.08,.05],9,true,.2);
+ // recepción con su letrero
+ g.box(0,.55,-5.6,4.2,1.1,.8,[.22,.12,.07,.4],0,[.78,.74,.7,.5]);g.box(0,1.12,-5.25,4.2,.06,.3,[.78,.74,.7,.5]);wSolid(S,-2.2,-6.1,2.2,-5.1);g.box(-1.2,1.25,-5.7,.4,.2,.3,[.1,.1,.12,.6]).box(1.3,1.2,-5.6,.25,.12,.18,[.9,.75,.2,.9]);
+ setTex(S,wSign('HOTEL JAULA','HOTEL OFICIAL DE PELEADORES','#14090a','#ffd45e'),TB(6,1.5,0,2.9,-7.38,0),1.1);
+ // ascensor del vestíbulo (pared de la habitación) y cartelera del evento
+ g.box(4.37,1.25,-3.4,.06,2.5,1.5,[.62,.62,.64,.95]).box(4.36,2.7,-3.4,.05,.3,.6,[1,.55,.15,2.4]);
+ if(card)setTex(S,backdropTex(card,'SE HOSPEDAN AQUÍ'),TB(3.4,1.7,-3,2.3,-7.36,0),1.1);
+ // salón: dos sofás frente a frente y mesa de centro (aquí se sientan los peleadores)
+ const sofa=(cx,cz,f)=>{g.box(cx,.25,cz,2.3,.46,.86,fab).box(cx,.7,cz-f*.36,2.3,.5,.16,fab);for(const s of[-1,1])g.box(cx+s*1.15,.42,cz,.16,.76,.86,fab);wSolid(S,cx-1.25,cz-.45,cx+1.25,cz+.45);return[-.55,.55].map(d=>({x:cx+d,z:cz-f*.08,yaw:f>0?0:PI,h:.47}))};
+ const seats=[...sofa(-7.4,-2.1,1),...sofa(-7.4,2.1,-1)];g.box(-7.4,.22,0,1.6,.06,.9,wood).box(-7.4,.1,0,1.4,.2,.7,[.12,.07,.04,.3]);wSolid(S,-8.2,-.45,-6.6,.45);
+ // barra de café
+ g.box(-6,.55,-6.7,4,1.1,.7,wood,0,[.7,.66,.6,.5]);wSolid(S,-8.05,-7.1,-3.95,-6.3);g.box(-7.2,1.3,-6.8,.4,.4,.35,[.15,.15,.16,.8]).box(-4.8,1.2,-6.8,.3,.2,.3,[.85,.85,.82,.4]);
+ // tu habitación: cama, escritorio con el plan, sillón, ventana a la ciudad y la tele con tu pelea
+ g.box(8,.25,-6.1,2,.5,2.2,[.2,.14,.09,.3]).box(8,.55,-6,1.9,.14,2.1,[.9,.88,.84,.2]).box(8,.72,-6.8,1.6,.16,.4,[.96,.96,.96,.2]).box(8,1,-7.3,2.1,1,.1,wood);g.box(8,.58,-5.2,1.92,.05,.9,[.45,.05,.06,.1]);wSolid(S,6.95,-7.4,9.05,-4.95);
+ g.box(6.3,.3,-6.9,.5,.6,.5,wood).box(6.3,.75,-6.9,.25,.3,.25,[1,.9,.7,2.2]);
+ g.box(7.4,.74,-1.25,1.6,.06,.7,wood);for(const x of[6.7,8.1])g.box(x,.37,-1.25,.06,.74,.6,[.1,.1,.1,.5]);g.box(7.4,.8,-1.3,.45,.03,.32,[.1,.1,.12,.6]).box(7.4,.95,-1.12,.45,.28,.03,[.3,.45,.7,1.6]);wSolid(S,6.55,-1.65,8.25,-.85);
+ g.box(9.7,.3,-2,.8,.5,.8,fab).box(9.7,.7,-1.62,.8,.5,.15,fab);wSolid(S,9.25,-2.45,10.4,-1.5);
+ g.box(10.43,2.1,-3.4,.04,1.7,2.8,[.42,.56,.82,2.1]);for(const z of[-4.5,-2.3])g.box(10.41,2.1,z,.05,1.8,.08,[.15,.15,.16,.5]);
+ g.box(4.64,1.6,-3.6,.05,.9,1.5,[.04,.04,.05,.6]);if(card)setTex(S,backdropTex(card,'TU PRÓXIMA PELEA'),TB(1.4,.75,4.69,1.6,-3.6,PI/2),1);
+ g.box(4.63,1.2,-6.6,.06,2.4,1.1,[.62,.62,.64,.95]).box(4.64,2.6,-6.6,.05,.25,.5,[1,.55,.15,2.4]);
+ S.geo.push(g.build());
+ // personajes
+ const sp=WSP||(w.x!=null&&w.loc=='hotel'?{x:w.x,z:w.z,yaw:w.yaw}:{x:0,z:5.2,yaw:PI}),me=wMe(card,{x:sp.x,z:sp.z,yaw:sp.yaw||0});S.me=me;S.chars.push(me);
+ const rc=npc('Elena Robles','recepción',outSuit(3),{look:{hr:4,bd:0,sk:2},tag:'Recepción del hotel',p:'respetuoso',x:0,z:-6.5,yaw:0});rc.data.role='recepcion';
+ const bot=npc('Toño Galindo','botones',outPolo('red'),{look:{hr:2,bd:1,sk:3},tag:'Botones',p:'bromista',x:2.6,z:4,yaw:PI});bot.beh=wander([1.5,1,3.8,6],.6);
+ const bar=npc('Rosa Medina','barista',outPolo('white','khaki'),{look:{hr:5,bd:0,sk:1},tag:'Café del hotel',p:'tranquilo',x:-6,z:-7.15,yaw:0});
+ S.chars.push(rc,bot,bar);
+ // la cartelera hospedada: tres en el salón y uno en la barra; tu rival solo con la pelea firmada
+ const others=(card?card.f.slice(1):[]).flatMap(f=>[f.a,f.b]).filter(F=>F&&!F.me).slice(0,4);
+ others.forEach((F,i)=>{const s=seats[[0,3,1][i]];if(i<3&&s){const ch=fCh(F,outTrack(['blue','navy','green'][i]),{x:s.x,z:s.z,yaw:s.yaw,sit:true});ch.seat={...s};ch.x=s.x+Math.sin(s.yaw)*.42;ch.z=s.z+Math.cos(s.yaw)*.42;ch.yaw=s.yaw;ch.sitK=1;ch.sitG=1;ch.beh=seatedBeh;ch.data.role='fighter';S.chars.push(ch)}
+  else{const ch=fCh(F,outTee('blk','jean','red'),{x:-5.4,z:-5.7,yaw:PI});ch.data.role='fighter';ch.beh=wander([-7.5,-5.9,-4.5,-4.6],.6);S.chars.push(ch)}});
+ const rvIn=card&&w.ct[e.k]&&e.st<4;if(rvIn){const rv=fCh(card.f[0].b,outTrack('blk','red'),{x:-2.5,z:5.6,yaw:PI});rv.data.role='fighter';rv.data.rival=1;rv.beh=wander([-4.5,4.5,-1.5,6.6],.5);S.chars.push(rv)}
+ // lugares
+ const toRoom=()=>{me.busy=true;wFade(1);EN.toneS(660,880,.25,.12);setTimeout(()=>{me.x=5.4;me.z=-6.6;me.yaw=PI/2;me.spd=0;CAM.az=me.yaw+PI;me.busy=false;wFade(0);banner('Piso 7','Habitación 712',CR.L.n||'','ok',2.4);wSave(true)},320)};
+ const toLobby=()=>{me.busy=true;wFade(1);EN.toneS(880,660,.25,.12);setTimeout(()=>{me.x=3.6;me.z=-3.4;me.yaw=-PI/2;me.spd=0;CAM.az=me.yaw+PI;me.busy=false;wFade(0);wSave(true)},320)};
+ S.spots.push({x:0,z:6.6,r:1.2,l:'Salir a la calle',f:()=>wGo('calle',SPAWN.hotel)},
+  {x:3.6,z:-3.4,r:1.1,l:'Subir a tu habitación (piso 7)',info:{t:'Ascensor',s:'Tu habitación está en el piso 7.'},f:toRoom},
+  {x:5.4,z:-6.6,r:1,l:'Bajar al vestíbulo',f:toLobby},
+  {x:8,z:-4.5,r:1.2,l:'Dormir una siesta',get s(){return w.ct[e.k]&&e.st==0&&e.day<e.days?(e.nap===e.day?'Ya descansaste hoy':`Cansancio ${Math.round(e.fat)}%`):(w.hn===(CR.wk|0)?'Ya descansaste esta semana':`Energía ${Math.round(CR.en)}%`)},info:{t:'Tu cama',s:'Una siesta baja el cansancio del campamento (una vez por día de campamento) o recupera algo de energía (una vez por semana).'},f:()=>hotelNap(S)},
+  {x:7.4,z:-2,r:1,l:'Repasar el plan de la semana',c:'g',info:{t:'Escritorio',s:'Cartelera, etapas y calendario de tu semana de pelea.'},f:()=>{WBACK={k:'hotel',x:7.4,z:-2.1,yaw:PI};weekPanel()}},
+  {x:9.4,z:-3.4,r:1,l:'Mirar por la ventana',c:'g',f:()=>{faceTo(me,[11,0,-3.4]);toast(card?`Las luces de la ciudad. Desde aquí se ve el Centro de eventos, donde peleas contra ${card.f[0].b.n}.`:'Las luces de la ciudad.')}},
+  {x:-6,z:-5.6,r:1.1,l:'Pedir un café',c:'g',f:()=>{faceTo(bar,[me.x,0,me.z]);gesOn(bar,'nod',1.2);after(.6,()=>{gesOn(me,'eat',2.4);talk(bar,pick(['Café negro, sin azúcar: como lo toman los campeones.','Aquí tienes. La casa invita a los peleadores.','¿Nervioso por la pelea? Se te nota en la mirada.'],bar),'confianza')})}},
+  {x:-3,z:-6.1,r:1.2,l:'Ver la cartelera hospedada',c:'g',info:{t:card?card.n:'Cartelera',s:'Los peleadores del evento se hospedan en este hotel.'},f:()=>{WBACK={k:'hotel',x:-3,z:-5.8,yaw:PI};weekPanel()}});
+ S.hAt=null;wHooks(S);S.intro=()=>{wIntro(S);$('evStg').textContent='Modo carrera · Hotel JAULA';if(rvIn)after(1.2,()=>toast(`Tu rival, ${card.f[0].b.n}, también se hospeda aquí.`))};return S}
+// siesta en la habitación: el cansancio del campamento baja de verdad (una vez por día de campamento); fuera del campamento, algo de energía (una vez por semana)
+function hotelNap(S){const CR=J().CR,e=evState(),w=wd(),me=S.me;const camp=!!w.ct[e.k]&&e.st==0&&e.day<e.days;
+ if(camp?e.nap===e.day:w.hn===(CR.wk|0)){toast(camp?'Ya descansaste hoy. Toca entrenar en el gimnasio.':'Ya descansaste esta semana.');return}
+ me.busy=true;wFade(1);setTimeout(()=>{let t;if(camp){const f0=e.fat;e.fat=cl(e.fat-12,0,100);e.nap=e.day;t=`Cansancio ${Math.round(f0)}% → ${Math.round(e.fat)}%`}else{const e0=Math.round(CR.en);CR.en=Math.min(100,(CR.en==null?100:CR.en)+8);w.hn=CR.wk|0;t=`Energía ${e0}% → ${Math.round(CR.en)}%`}EN.csave();
+  after(.5,()=>{wFade(0);me.busy=false;banner('Siesta','Descansaste',t,'ok',3)})},350)}
+
 // ---------- mundo: transiciones, guía, notificaciones, conversaciones y desfile
-Object.assign(BUILD,{calle:calleScene,casa:casaScene,museo:museoScene,centro:centroScene});
+Object.assign(BUILD,{calle:calleScene,casa:casaScene,museo:museoScene,centro:centroScene,hotel:hotelScene});
 const wFade=v=>{const f=$('wFd');if(f)f.style.opacity=v;return f};
 function wSave(persist){const S=SCN,w=wd();if(!S||!S.me)return;if(WK.has(S.k)||S.k=='camp'){w.loc=S.k;w.x=+S.me.x.toFixed(2);w.z=+S.me.z.toFixed(2);w.yaw=+S.me.yaw.toFixed(2)}else if(WBACK){w.loc=WBACK.k;w.x=WBACK.x??null;w.z=WBACK.z??null;w.yaw=WBACK.yaw??null}if(persist)EN.csave()}
 function wGo(k,sp){if(WS.fad)return;WS.fad=1;const me=SCN&&SCN.me;if(me){me.busy=true;me.spd=0}panel(null);wFade(1);
@@ -4592,9 +4663,9 @@ function wGoal(){const CR=J().CR,e=evState(),L=LG(),w=wd(),card=EVC.card||buildC
  if(e.st>=1||e.day>=e.days)return{id:'w'+e.k,b:'centro',in:[-6,-6.5],inL:'Escenario oficial',t:'Pesaje oficial y careo en el Centro de eventos',n:'Invitación: pesaje oficial y careo en el escenario del Centro de eventos.'};
  if(!w.ct[e.k])return{id:'c'+e.k,b:'centro',in:[-7.4,-.15],inL:'Sala de reuniones',t:'Firma tu contrato en el Centro de eventos (sala de reuniones)',n:`Tu agente: el promotor te espera en el Centro de eventos para firmar ${card.n} contra ${card.f[0].b.n}.`};
  return{id:'cp'+e.k,b:'gym',t:`Campamento: entrena en el Gimnasio Titán (día ${e.day+1} de ${e.days})`,n:`Contrato firmado. El Profe Aurelio te espera en el gimnasio: campamento de ${e.days} días.`}}
-const BNAME={plaza:'Plaza de Campeones',gym:'Gimnasio Titán',centro:'Centro de eventos',casa:'Tu casa',museo:'Museo del Legado'};
+const BNAME={plaza:'Plaza de Campeones',gym:'Gimnasio Titán',centro:'Centro de eventos',casa:'Tu casa',museo:'Museo del Legado',hotel:'Hotel JAULA'};
 function wTarget(S,g){if(!g||!S.me)return null;if(S.k=='calle'){const d=DOOR[g.b];return d?[d[0],d[1],BNAME[g.b]]:null}
- if(S.k==g.b&&g.in)return[g.in[0],g.in[1],g.inL];const ex={casa:S.me.x>9.3?[11.9,5.4]:[-1,5.4],museo:[0,7.9],centro:[0,6.9]}[S.k];return ex?[ex[0],ex[1],'Salida a la calle']:null}
+ if(S.k==g.b&&g.in)return[g.in[0],g.in[1],g.inL];const ex={casa:S.me.x>9.3?[11.9,5.4]:[-1,5.4],museo:[0,7.9],centro:[0,6.9],hotel:HROOM(S.me.x,S.me.z)?[5.4,-6.6]:[0,6.6]}[S.k];return ex?[ex[0],ex[1],'Salida a la calle']:null}
 // avisos: invitaciones, logros nuevos, vehículos, puntos
 function wNotify(force){const w=wd(),CR=J().CR,g=wGoal(),Q=[];WS.goal=g;if(g.id!=w.lastG){w.lastG=g.id;Q.push(['📩',g.n])}
  for(const C of CARS)if(!w.cu[C.k]&&C.ok(CR)){w.cu[C.k]=1;Q.push(['🚗',`Nuevo vehículo desbloqueado: ${C.n}. Está en tu garaje.`])}
