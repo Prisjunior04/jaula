@@ -97,17 +97,19 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <div class="panel solid" id="wcP" hidden><div class="in">
 <h2>Control por cámara</h2>
 <p class="wcD">Tu peleador del modo carrera copia tus movimientos: si tiras un jab, él tira un jab. Los ejercicios con cámara para subir tus habilidades están en tu carrera: Entrenamiento › Con cámara.</p>
-<div id="wcBox"><video id="wcVid" playsinline muted autoplay></video><canvas id="wcC"></canvas><b id="wcA"></b><span id="wcS">Cámara apagada</span></div>
+<div id="wcBox"><video id="wcVid" playsinline muted autoplay></video><canvas id="wcC"></canvas><b id="wcA"></b><div id="wcTe" hidden><b></b><span></span><i></i></div><span id="wcS">Cámara apagada</span></div>
 <p id="wcMsg" role="status"></p>
 <div class="row"><button class="b p" id="wcOn">Activar cámara</button><button class="b" id="wcCal" hidden>Calibrar</button><button class="b" id="wcOff" hidden>Detener cámara</button></div>
+<div class="row" id="wcTeR" hidden><button class="b" id="wcTeB">Enseñar mis golpes</button><button class="b" id="wcTeS" hidden>Saltar este</button><button class="b" id="wcTeX" hidden>Borrar mi perfil</button></div>
+<p id="wcPf" hidden></p>
 <div id="wcNo" hidden><p>Primero crea tu peleador en el modo carrera.</p><button class="b p" id="wcNoB">Ir al modo carrera</button></div>
 <div class="row wcGr"><button class="b p" id="wcGo" disabled>Pelea de exhibición</button><button class="b" id="wcCar" disabled>Ir a mi carrera</button></div>
 <div class="lb">Sensibilidad de los golpes</div><div class="sw" id="wcSen"></div>
 <div class="lb">Moverte con el cuerpo (pasos)</div><div class="sw" id="wcMov"></div>
 <details id="wcHow"><summary>Cómo colocarte y qué reconoce</summary>
 <p>Apoya el teléfono de frente, a la altura del pecho o un poco más abajo, a unos 2 metros, con buena luz. Que se te vea al menos de la cintura para arriba (mejor el cuerpo entero). Al activar la cámara, quédate un segundo quieto en guardia para calibrar.</p>
-<dl><dt>Jab</dt><dd>Estira recta la mano que tu peleador tiene adelante (la izquierda si es diestro). Tu brazo izquierdo mueve su brazo izquierdo y el derecho, el derecho.</dd><dt>Directo</dt><dd>Estira recta la mano que tu peleador tiene atrás (la derecha si es diestro).</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza a un lado, agáchate o échate atrás.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
-<p>Tus brazos, tronco, cadera y cabeza también mueven al peleador entre golpe y golpe. Los botones de la pantalla siguen funcionando.</p></details>
+<dl><dt>Jab</dt><dd>Estira recta la mano que tu peleador tiene adelante (la izquierda si es diestro). Tu brazo izquierdo mueve su brazo izquierdo y el derecho, el derecho.</dd><dt>Directo</dt><dd>Estira recta la mano que tu peleador tiene atrás (la derecha si es diestro).</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara. El recuadro de la cámara se pone verde con la guardia puesta y naranja si la bajas.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza y los hombros a un lado, agáchate (doblando las rodillas o la cintura) o échate atrás. Mover solo la cabeza o balancearte despacio no cuenta.</dd><dt>Combinaciones</dt><dd>Encadena los golpes sin parar: salen todos, en orden y a tu velocidad.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
+<p>«Enseñar mis golpes» guarda cómo haces tú cada golpe y cada esquiva (solo medidas, guardadas con tu partida; nunca imágenes) para reconocer mejor tu estilo.</p><p>Tus brazos, tronco, cadera y cabeza también mueven al peleador entre golpe y golpe. Los botones de la pantalla siguen funcionando.</p></details>
 <p class="wcPr">La imagen se procesa solo en este dispositivo: no se graba ni se envía a ningún sitio. La cámara se apaga al tocar Detener o al cerrar el juego.</p>
 <button class="b" id="wcBk">Volver</button>
 </div></div>
@@ -1120,9 +1122,9 @@ function pose(f,o,dt){f.t+=dt;const sc=f.c.s;
  {f.kb=Math.max(0,(f.kb||0)-dt*(f.stun>0?.6:1.1));const t_=f.kbs=(f.kbs||0)+((f.kb>1?1:f.kb)-(f.kbs||0))*Math.min(1,dt*(f.kb>(f.kbs||0)?16:6)),b=t_*t_*(3-2*t_);if(b>.003){P[I.hy]-=.13*b;P[I.ln]+=.07*b;P[I.hp]+=.1*b;P[I.Ly]-=.2*b;P[I.Ry]-=.24*b;P[I.Lz]-=.07*b;P[I.Rz]-=.08*b;P[I.eL]+=.35*b;P[I.eR]+=.35*b;P[I.sL]-=.02*b;P[I.sR]-=.02*b;P[I.sd]+=Math.sin(f.t*4.6+f.sd)*.16*b;P[I.hx]+=Math.sin(f.t*4.6+f.sd-.7)*.05*b;P[I.hw]+=Math.sin(f.t*3.1)*.18*b}}
  if(f.swT>0){f.swT-=dt;const m=Math.sin(cl(1-f.swT/.34)*PI);P[I.hy]-=.05*m;P[I.tw]+=.22*m*f.m;P[I.ln]+=.04*m;P[I.Ly]+=.02*m;P[I.Ry]+=.02*m}
  // esquivas: cargan, salen y rebotan de vuelta a la guardia
- if(f.dg>0){const u=1-f.dg/DG,e=ss(0,.3,u)*(1-ss(.54,1,u))-.1*Math.sin(cl((u-.72)/.28)*PI),s=f.dgs;
+ if(f.dg>0){const u=1-f.dg/DG,ga=f===F[0]&&f.dga||1,e=(ss(0,.3,u)*(1-ss(.54,1,u))-.1*Math.sin(cl((u-.72)/.28)*PI))*ga,s=f.dgs;
   if(f.dk=='back'){P[I.hz]-=.16*e;P[I.ln]-=.54*e;P[I.hy]-=.045*e;P[I.hp]+=.36*e;P[I.sd]-=.1*e;P[I.tw]-=.2*e;P[I.Lz]+=.05*e;P[I.Ly]-=.05*e}
-  else if(f.dk=='weave'){const c=-Math.cos(ss(.05,.85,u)*PI)*s,m=ss(0,.22,u)*(1-ss(.72,1,u)),dip=Math.sin(ss(.02,.95,u)*PI);P[I.sd]+=c*.5*m;P[I.hx]+=c*.15*m;P[I.hy]-=.25*dip;P[I.ln]+=.32*dip;P[I.tw]+=c*.45*m;P[I.hp]-=.32*dip;P[I.hw]-=c*.2*m}
+  else if(f.dk=='weave'){const c=-Math.cos(ss(.05,.85,u)*PI)*s,m=ss(0,.22,u)*(1-ss(.72,1,u)),dip=Math.sin(ss(.02,.95,u)*PI)*Math.min(ga,1.25);P[I.sd]+=c*.5*m;P[I.hx]+=c*.15*m;P[I.hy]-=.25*dip;P[I.ln]+=.32*dip;P[I.tw]+=c*.45*m;P[I.hp]-=.32*dip;P[I.hw]-=c*.2*m}
   else{P[I.sd]+=s*.58*e;P[I.hx]+=s*.115*e;P[I.hy]-=.105*e;P[I.ln]+=.18*e;P[I.tw]+=s*.5*e;P[I.hp]-=.1*e;P[I.hw]-=s*.18*e}if(f.c.cs){const k_=Math.sin(cl(u)*PI);P[I.hy]-=.05*k_;P[I.ln]+=.05*k_;P[I.hp]+=.08*k_}}
  // golpes: pies -> cadera -> torso -> hombro -> codo -> puño, con cualquiera de las dos manos
  const kq_=f.p&&f.p.k=='kick'?f.p:null,cP0=f.p&&f.p.cx&&!kq_?P.slice(0,8):null;let p=kq_?null:f.p,arm=0,ret=0,hT=null,ct=null,pw=0,tg=null;const lead=p?p.a?0:1:0;
@@ -1209,7 +1211,7 @@ const throwP=(f,k,body)=>{if(mode=='down'&&f===F[0]&&dn!==f&&!demo){if(f.gp){if(
  const o=F[f===F[0]?1:0];if(o.c.ai&&!train&&!o.down&&Math.random()<(o.c.ai*.75+(f.last==k?.14:0)+(f.last==k&&f.l2==k?.14:0))*(o.c.hm?1.15:1)&&!o.p){if(Math.random()<(.35+o.c.ai*.25)*(o.c.hm||1)&&!body)later(.04,()=>dodge(o,k=='hook'?(Math.random()<.65?'weave':'back'):k=='upper'?(Math.random()<.5?'back':'slip'):(Math.random()<.72?'slip':'back')));else o.ai.bl=.4+rnd(.35)}f.l2=f.last;f.last=k};
 const dodge=(f,kind)=>{if(f.dg>0||f.down||f.stun>0||f.st<5||mode!='fight'&&!demo||f.p&&f.p.t<f.p.H+.05)return;f.p=null;const o=F[f===F[0]?1:0],m=f.m;f.dgs=Math.random()<.5?1:-1;
  if(!kind){const[jx,jy]=joy;if(f===F[0]&&Math.abs(jx)>.35&&Math.abs(jx)>=Math.abs(jy)){kind='slip';f.dgs=(jx>0?-1:1)*m}else if(f===F[0]&&jy<-.35)kind='back';else if(f===F[0]&&jy>.35)kind='weave';else kind=o.p&&o.p.k=='hook'?'weave':o.p&&o.p.k=='upper'?'back':'slip'}
- f.dk=kind;f.dg=DG;f.block=false;if(!demo)f.st-=train?0:5/(f.c.rf||1);if(kind=='back'){const s=Math.sin(f.yaw),c=Math.cos(f.yaw);f.vx-=s*1.5;f.vz-=c*1.5}S.dod(kind)};
+ f.dk=kind;f.dg=DG;f.dga=1;f.block=false;if(!demo)f.st-=train?0:5/(f.c.rf||1);if(kind=='back'){const s=Math.sin(f.yaw),c=Math.cos(f.yaw);f.vx-=s*1.5;f.vz-=c*1.5}S.dod(kind)};
 const spray=(p,n,d,red)=>{for(let i=0;i<n&&pts.length<MP;i++)pts.push({p:[...p],v:[d[0]*rnd(3)+rnd(1.4,-1.4),rnd(2.6,.2),d[2]*rnd(3)+rnd(1.4,-1.4)],l:rnd(.7,.3),s:rnd(.014,.005),c:red?[.7,.06,.06]:[.95,.95,1]})};
 const rejaD=f=>{let e=-9;for(let j=0;j<8;j++){const t=j*PI/4;e=Math.max(e,f.x*Math.cos(t)+f.z*Math.sin(t))}return e};
 const d_lat=(d,g)=>[Math.cos(d.yaw)*g,0,-Math.sin(d.yaw)*g];
@@ -1452,7 +1454,7 @@ function brain(f,o,dt,ds){const A=f.ai,L=f.c.ai;A.t-=dt;A.bl-=dt;if((f.cz||0)>.5
  if(ds<1.28&&!f.p&&f.stun<=0&&Math.random()<(low?.22:(.5+L*.4)*vo)){const c=f.c.cb||[['jab'],['jab','cross'],['jab','jab'],['cross'],['jab','cross','hook'],['cross','hook'],['hook','cross'],['jab','cross','hook','upper'],['upper','hook']],n=c[Math.random()*Math.min(c.length,3+L*9)|0];A.q=n.map(k=>[k,Math.random()<(f.c.bdy||.14+L*.14)])}else if(ds<1.3&&Math.random()<.35)A.bl=rnd(.8,.3)}
 function sim(dt){const[a,b]=F,dx=b.x-a.x,dz=b.z-a.z,ds=Math.hypot(dx,dz)||1;
  if(camM==2&&jraw){const X=tgt[0]-eye[0],Z=tgt[2]-eye[2],l=Math.hypot(X,Z)||1,wx=(-Z*jraw[0]+X*jraw[1])/l,wz=(X*jraw[0]+Z*jraw[1])/l;joy=[(-wx*dz+wz*dx)/ds,(wx*dx+wz*dz)/ds]}
- if(mode=='fight'){if(!train)clock-=dt;if(clock<=0){endRound();return}brain(b,a,dt,ds);if(a.cx)cxRun(a,b,dt,ds);if(WC.blk&&wcCtl()&&!a.cx){if(a.p&&a.p.cam&&(a.p.hit||a.p.t>a.p.H*1.2))a.p=null;if(a.q&&a.qc){a.q=null;a.qc=0}}a.block=(a.cx?a.cxm&&a.cxm.k=='guardia':keys.block||WC.blk&&wcCtl())&&!a.p&&a.dg<=0;a.ci=Math.abs(joy[0])>.55&&Math.abs(joy[1])<.6?a.ci+dt*Math.sign(joy[0]):0;if(Math.abs(a.ci)>1.3&&ds>1.15&&!a.p){if((a.ci>0?-1:1)==a.m)swap(a);a.ci=0}}
+ if(mode=='fight'){if(!train)clock-=dt;if(clock<=0){endRound();return}brain(b,a,dt,ds);if(a.cx)cxRun(a,b,dt,ds);if(WC.on)wcTick(a);if(WC.blk&&wcCtl()&&!a.cx){if(a.p&&a.p.cam&&(a.p.hit||a.p.t>a.p.H*1.2))a.p=null;if(a.q&&a.qc){a.q=null;a.qc=0}}a.block=(a.cx?a.cxm&&a.cxm.k=='guardia':keys.block||WC.blk&&wcCtl())&&!a.p&&a.dg<=0;a.ci=Math.abs(joy[0])>.55&&Math.abs(joy[1])<.6?a.ci+dt*Math.sign(joy[0]):0;if(Math.abs(a.ci)>1.3&&ds>1.15&&!a.p){if((a.ci>0?-1:1)==a.m)swap(a);a.ci=0}}
  F.forEach((f,i)=>{const o=F[1-i],vx=o.x-f.x,vz=o.z-f.z,l=Math.hypot(vx,vz)||1,n=[vx/l,vz/l];let mv=[0,0];
   if(mode=='fight'&&f.stun<=0)mv=i?f.ai.sm:f.cx?[0,0]:WC.on&&wcCtl()?[cl(joy[1]+WC.my,-1,1),cl(joy[0]+WC.mx,-1,1)]:[joy[1],joy[0]];if(mode=='down'&&!f.down)mv=l<2.3?[-.6,0]:[0,0];if(f.bk>0){f.bk-=dt;mv=[-1,0]}if(f.tb>0){f.tb-=dt;const q=1-.75*cl(f.tb/f.tbT);mv=[mv[0]*q,mv[1]*q]}
   const sp=1.8*f.c.spd*(l>2.2&&mv[0]>.6?1.12:1)*(f.dg>0?.5:1)*(f.block?.5:1)*(f.p?.55:1)*(.65+.35*f.st/100),cv=f.cx||f.cxm||f.p&&f.p.cx?cxV(f,n,l,dt):null,tx=(n[0]*mv[0]-n[1]*mv[1])*sp+SX(f,0)+(cv?cv[0]:0),tz=(n[1]*mv[0]+n[0]*mv[1])*sp+SX(f,1)+(cv?cv[1]:0),k=1-Math.exp(-(f.stun>0?3.2:mv[0]||mv[1]?8.5:6.5)*dt);if(f.down){f.vx*=1-Math.min(1,5*dt);f.vz*=1-Math.min(1,5*dt)}if(f.gp)gpMove(f,o,dt);else{f.vx+=(tx-f.vx)*k;f.vz+=(tz-f.vz)*k}if(f.p&&f.p.t<f.p.H){const R0={jab:1.2,cross:1.19,hook:.9,upper:.9,kick:1.12}[f.p.k]*(f.c.rch||1)-(f.p.body?.05:0)-(f.p.cx?.17:0),e=l-R0,v=e>0?Math.min(e/(f.p.H-f.p.t+.015),f.p.cx||l<PU[f.p.k].r*(f.c.rch||1)+.06?2.3:1):0;f.x+=n[0]*dt*v;f.z+=n[1]*dt*v}
@@ -2275,10 +2277,13 @@ function wcAxes(c){return c?c.ax:{L:[1,0,0],U:[0,1,0],F:[0,0,1]}}
 function wcLoc(p,ax){return[wcD(p,ax.L),wcD(p,ax.U),wcD(p,ax.F)]}
 // mide el cuerpo: devuelve todo en coordenadas del cuerpo (metros)
 function wcMeasure(P,I0,ax){const g=i=>P[i],S0=g(11),S1=g(12),H0=g(23),H1=g(24),sm=wcM(S0,S1),hm=wcM(H0,H1),sp=wcV(sm,hm),spl=wcLoc(sp,ax),sv=wcLoc(wcV(S0,S1),ax),hv=wcLoc(wcV(H0,H1),ax);
- const m={sm,hm,ln:Math.atan2(spl[2],spl[1]),sd:Math.atan2(spl[0],spl[1]),tw:Math.atan2(sv[2],sv[0])-Math.atan2(hv[2],hv[0])*.5,nose:wcLoc(wcV(g(0),hm),ax),hand:[],img:null};
- for(const s of[0,1]){const S=g(11+s),E=g(13+s),W=g(15+s),r=wcLoc(wcV(W,sm),ax),rs=wcLoc(wcV(W,S),ax),e=wcLoc(wcV(E,S),ax);m.hand.push({r,rs,e,len:wcL(wcV(S,E))+wcL(wcV(E,W)),ext:wcL(wcV(W,S))})}
+ const m={sm,hm,ln:Math.atan2(spl[2],spl[1]),sd:Math.atan2(spl[0],spl[1]),tw:Math.atan2(sv[2],sv[0])-Math.atan2(hv[2],hv[0])*.5,nose:wcLoc(wcV(g(0),hm),ax),head:null,sh:spl,hand:[],img:null};
+ // centro de la cabeza con las dos orejas: mirar a un lado mueve la nariz, pero no este punto
+ m.head=I0.v[7]>.3&&I0.v[8]>.3?wcLoc(wcV(wcM(g(7),g(8)),hm),ax):WC.cal?m.nose.map((v,i)=>v-WC.cal.m.nose[i]+WC.cal.m.head[i]):[...m.nose];
+ for(const s of[0,1]){const S=g(11+s),E=g(13+s),W=g(15+s),r=wcLoc(wcV(W,sm),ax),rs=wcLoc(wcV(W,S),ax),e=wcLoc(wcV(E,S),ax);m.hand.push({r,rs,e,fd:wcNz(wcLoc(wcV(W,E),ax)),len:wcL(wcV(S,E))+wcL(wcV(E,W)),ext:wcL(wcV(W,S))})}
  const ank=(I0.v[27]>.5&&I0.v[28]>.5)?wcM(g(27),g(28)):(I0.v[25]>.5&&I0.v[26]>.5)?wcM(g(25),g(26)):null;m.leg=ank?-wcD(wcV(ank,hm),ax.U)+(I0.v[27]>.5?0:.45):null;
- const ix=I0.v[23]>.4&&I0.v[24]>.4?(I0.x[23]+I0.x[24])/2:(I0.x[11]+I0.x[12])/2;const ar=WC.ar||.75,hx=(I0.x[23]+I0.x[24])/2,hy=(I0.y[23]+I0.y[24])/2,sx=(I0.x[11]+I0.x[12])/2,sy=(I0.y[11]+I0.y[12])/2;m.img={x:ix,w:Math.hypot(I0.x[11]-I0.x[12],I0.y[11]-I0.y[12]),tl:Math.hypot(hx-sx,(hy-sy)*ar)};return m}
+ const ix=I0.v[23]>.4&&I0.v[24]>.4?(I0.x[23]+I0.x[24])/2:(I0.x[11]+I0.x[12])/2;const ar=WC.ar||.75,hx=(I0.x[23]+I0.x[24])/2,hy=(I0.y[23]+I0.y[24])/2,sx=(I0.x[11]+I0.x[12])/2,sy=(I0.y[11]+I0.y[12])/2;const hd=[7,8].every(i=>I0.v[i]>.3)?[7,8]:[0];
+ m.img={hx:hd.reduce((a,i)=>a+I0.x[i],0)/hd.length,hy:hd.reduce((a,i)=>a+I0.y[i],0)/hd.length*ar,sx,sy:sy*ar,x:ix,w:Math.hypot(I0.x[11]-I0.x[12],I0.y[11]-I0.y[12]),tl:Math.hypot(hx-sx,(hy-sy)*ar)};return m}
 // resultado del detector: suaviza, calibra, imita y reconoce golpes
 function wcResult(d,ts){const t=ts/1000;if(WC.lr){const g=t-WC.lr;if(g>0&&g<.5)WC.fps+=(1/g-WC.fps)*.12}WC.lr=t;if(!d){if(performance.now()/1000-WC.seen>.35&&WC.vis){WC.vis=0;wcStatus()}return}
  const v=[],x=[],y=[];for(let i=0;i<WCN;i++){v.push(d[i*7+3]);x.push(d[i*7]);y.push(d[i*7+1])}
@@ -2295,20 +2300,24 @@ function wcResult(d,ts){const t=ts/1000;if(WC.lr){const g=t-WC.lr;if(g>0&&g<.5)W
   for(const i of[13,14,15,16]){if(v[i]>=.5){if(i>14&&v[i-2]>=.5){const s_=i-15,l=FL(i,d);fl[s_]=fl[s_]?fl[s_]+(l-fl[s_])*.1:l}continue}
    if(i>14&&v[i]>=.08&&v[i-2]>=.3&&fl[i-15]){const r=FL(i,d)/fl[i-15];if(r>.7&&r<1.35)continue}
    for(let k=4;k<7;k++)d[i*7+k]=pv0.d[i*7+k];if(v[i]<.25)for(let k=0;k<4;k++)d[i*7+k]=pv0.d[i*7+k]}}
+ // salto imposible (más de 18 m/s) o antebrazo de un largo absurdo: es un error del detector, no tu mano. Se espera un fotograma;
+ // si el siguiente confirma el sitio nuevo, se acepta. Ningún puño real llega a esa velocidad: no recorta golpes
+ if(pv0){const jq=WC.jq||(WC.jq=[null,null]),dt_=Math.max(.012,t-pv0.t);for(const i of[15,16]){const j=i-15,q=[0,1,2].map(k=>d[i*7+4+k]-d[(i-4)*7+4+k]),p=[0,1,2].map(k=>pv0.d[i*7+4+k]-pv0.d[(i-4)*7+4+k]),dj=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),l=WC.fl&&WC.fl[j]?Math.hypot(d[i*7+4]-d[(i-2)*7+4],d[i*7+5]-d[(i-2)*7+5],d[i*7+6]-d[(i-2)*7+6])/WC.fl[j]:1;
+  if((dj>18*dt_||(l>1.4||l<.62)&&dj>.08)&&!(jq[j]&&Math.hypot(q[0]-jq[j][0],q[1]-jq[j][1],q[2]-jq[j][2])<.15)){jq[j]=q;for(let k=0;k<3;k++)d[i*7+4+k]=d[(i-4)*7+4+k]+p[k];WC.jumps=(WC.jumps||0)+1}else jq[j]=null}}
  WC.lp={t,d:Float32Array.from(d)};
  const S=[],Q=[];for(let i=0;i<WCN;i++){const p=[d[i*7+4],-d[i*7+5],-d[i*7+6]];S.push([wcF.s[i*3](p[0],t),wcF.s[i*3+1](p[1],t),wcF.s[i*3+2](p[2],t)]);Q.push([wcF.q[i*3](p[0],t),wcF.q[i*3+1](p[1],t),wcF.q[i*3+2](p[2],t)])}
  const ix=[],iy=[];for(let i=0;i<WCN;i++){ix.push(wcF.img[i*2](x[i],t));iy.push(wcF.img[i*2+1](y[i],t))}WC.pv={x:ix,y:iy,v};
  const I0={v,x:ix,y:iy};
  if(WC.calN>0){wcCalStep(S,I0,t);return}
  const c=WC.cal;if(!c)return;const ax=c.ax,ms=wcMeasure(S,I0,ax),mq=wcMeasure(Q,I0,ax);
- WC.sm={ms,t};if(WC.feat)WC.feat.push({t,h:mq.hand.map(h=>[...h.rs,...h.r,h.ext]),n:mq.nose,leg:mq.leg,img:mq.img,ln:mq.ln,sd:mq.sd,tw:mq.tw});wcDetect(mq,t);WC.last=t}
+ WC.sm={ms,t};if(WC.onMs)WC.onMs(mq,t);if(WC.feat)WC.feat.push({t,h:mq.hand.map(h=>[...h.rs,...h.r,h.ext]),n:mq.nose,leg:mq.leg,img:mq.img,ln:mq.ln,sd:mq.sd,tw:mq.tw});wcDetect(mq,t);WC.last=t}
 // calibración: 1 segundo quieto en guardia
-function wcCalStart(){WC.calN=24;WC.calBuf=[];WC.cal0=WC.cal;wcStatus()}
-function wcCalStep(S,I0,t){const b=WC.calBuf,v=I0.v,y=I0.y;
+function wcCalStart(){if(WC.te)wcTeachEnd();WC.calN=24;WC.calBuf=[];WC.cal0=WC.cal;wcStatus()}
+function wcCalStep(P_,I0,t){const b=WC.calBuf,v=I0.v,y=I0.y;
  // solo calibra si se ve bien el cuerpo y las dos manos están en guardia
  const miss=[0,11,12,13,14,15,16,23,24].some(i=>v[i]<.6),guard=y[15]<y[13]&&y[16]<y[14]&&y[15]<y[23]-.05&&y[16]<y[24]-.05;
  const hint=miss?'Que se te vea de la cabeza a la cintura, con las dos manos':!guard?'Sube las dos manos a la cara (guardia)':'';
- if(hint){if(WC.calHint!==hint){WC.calHint=hint;wcStatus()}b.length=0;WC.calP=0;return}if(WC.calHint){WC.calHint='';wcStatus()}b.push({t,S:S.map(p=>[...p]),I0:{v:[...I0.v],x:[...I0.x],y:[...I0.y]}});
+ if(hint){if(WC.calHint!==hint){WC.calHint=hint;wcStatus()}b.length=0;WC.calP=0;return}if(WC.calHint){WC.calHint='';wcStatus()}b.push({t,S:P_.map(p=>[...p]),I0:{v:[...I0.v],x:[...I0.x],y:[...I0.y]}});
  // ventana deslizante: se queda con el último tramo en que estuviste quieto
  const spread=()=>{let m=0;for(const i of[0,15,16]){const c=[0,0,0];for(const f of b)for(let k=0;k<3;k++)c[k]+=f.S[i][k]/b.length;for(const f of b)m=Math.max(m,wcL(wcV(f.S[i],c)))}return m};
  while(b.length>3&&spread()>.1)b.shift();const dur=b.length>1?b[b.length-1].t-b[0].t:0;
@@ -2317,68 +2326,145 @@ function wcCalStep(S,I0,t){const b=WC.calBuf,v=I0.v,y=I0.y;
  const sm=wcM(A[11],A[12]),hm=wcM(A[23],A[24]),U=wcNz(wcV(sm,hm));let L=wcV(A[23],A[24]);if(wcL(L)<.05)L=wcV(A[11],A[12]);L=wcNz(wcV(L,U.map(u=>u*wcD(L,U))));const Fw=wcX(L,U);
  const I1={v:b[b.length-1].I0.v,x:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.x[i],0)/b.length),y:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.y[i],0)/b.length)};
  const ax={L,U,F:Fw},m=wcMeasure(A,I1,ax);
+ {const w_=Math.hypot(I1.x[11]-I1.x[12],(I1.y[11]-I1.y[12])*(WC.ar||.75));let q=0;for(const i of[15,16])q=Math.max(q,Math.hypot(I1.x[i]-m.img.hx,I1.y[i]*(WC.ar||.75)-m.img.hy)/w_);m.gd=q}WC.pq=[];WC.dq=null;WC.te=null;
  WC.cal={ax,m,len:m.hand.map(h=>Math.max(.42,Math.min(.8,h.len))),sw:wcL(wcV(A[11],A[12])),pl:m.hand[1].r[2]>m.hand[0].r[2]+.04?1:0};WC.calN=0;WC.h=[{},{}];WC.hd={t:0};WC.mb=null;WC.gb=null;wcFilters();wcStatus();S.ready()}
+// ---------- perfil del jugador: cómo haces TÚ cada golpe y cada esquiva (solo números, guardados con la partida) ----------
+// Cada golpe se resume en su forma: cruce, salida hacia fuera, subida, bajada previa, estirón, brazo, codo y dirección del antebrazo
+const WPS=[.08,.06,.1,.08,.12,.09,.1,.28,.28],WPK=['recto','hook','upper'];
+const wcProf=()=>sv.wcp&&sv.wcp.v==1?sv.wcp:sv.wcp={v:1,h:[{},{}],d:{}};
+function wcProfReset(){delete sv.wcp;WC.pfD=0;save()}
+const wcPd=(a,b)=>Math.sqrt(a.reduce((q,v,i)=>q+((v-b[i])/WPS[i])**2,0)/a.length);
+// aprende: media móvil. Lo que enseñas a propósito pesa más que lo que se aprende jugando
+function wcLearn(sd,k,f,vm,te){const P=wcProf().h[sd],e=P[k]||(P[k]={n:0,m:[...f],v:vm});e.n++;const w=Math.max(1/e.n,te?.25:.04);for(let i=0;i<f.length;i++)e.m[i]+=(f[i]-e.m[i])*w;e.v+=(vm-e.v)*w;WC.pfD=1}
+function wcLearnD(k,a,te){const P=wcProf().d,e=P[k]||(P[k]={n:0,a});e.n++;e.a+=(a-e.a)*Math.max(1/e.n,te?.25:.05);WC.pfD=1}
+// umbral personal: una parte de lo que mide tu movimiento de siempre, sin alejarse mucho del normal
+const wcTh=(e,v,k,d)=>e&&e.n>=3?Math.max(d*.7,Math.min(d*1.15,v*k)):d;
+// velocidad mínima de un golpe (brazos/segundo): empujar despacio (menos de 1) no lo es. La forma del golpe se exige aparte
+const wcVmin=sd=>{const P=wcProf().h[sd];let v=9;for(const k in P)if(P[k].n>=3)v=Math.min(v,P[k].v);return Math.max(1.25,Math.min(WC.vmin??1.4,v*.6))};
+setInterval(()=>{if(WC.pfD){WC.pfD=0;save()}},4000);
+// ---------- enseñar tus golpes: haces cada movimiento tres veces y el juego guarda cómo lo haces tú ----------
+const WTE=[...[0,1].flatMap(sd=>{const m=sd?'derecha':'izquierda',o=sd?'derecho':'izquierdo';return[['recto',sd,'Recto '+o,'Estira el brazo hacia la cámara y recógelo'],['hook',sd,'Gancho de '+m,'Codo arriba: sale un poco y cruza hacia dentro'],['upper',sd,'Uppercut de '+m,'Baja un poco el puño y súbelo']]}),
+ ['slip',1,'Esquiva a tu izquierda','Cabeza y hombros a la izquierda, y vuelve'],['slip',-1,'Esquiva a tu derecha','Cabeza y hombros a la derecha, y vuelve'],['weave',0,'Agáchate','Dobla las rodillas y vuelve a subir'],['back',0,'Échate atrás','Tronco hacia atrás y vuelve']];
+const WTN=3;
+function wcTeachGo(){if(!WC.cal||WC.calN)return;audio();WC.pq=[];WC.dq=null;WC.te={i:0,n:0,ph:'w',t:0,q:0,best:-9};wcTeachUI();wcBtns();$('wcBox').scrollIntoView({block:'center',behavior:'smooth'})}
+function wcTeachEnd(done){if(!WC.te)return;WC.te=null;if(WC.pfD){WC.pfD=0;save()}$('wcTe').hidden=true;$('wcMsg').textContent=done?'Listo: el juego ya conoce tu forma de pegar y esquivar. Seguirá afinándola mientras peleas.':'Guardado lo que has enseñado hasta aquí.';for(const h of WC.h)h.cd=0;wcBtns()}
+function wcTeachNext(){const E=WC.te;if(!E)return;E.i++;E.n=0;E.ph='w';E.q=0;E.msg='';if(E.i>=WTE.length)wcTeachEnd(1);else wcTeachUI()}
+function wcTeachUI(){const E=WC.te,e=$('wcTe');if(!E)return;const[k,sd,n,d]=WTE[E.i],tx=E.msg||(E.ph=='w'?'Vuelve a la guardia…':d);e.hidden=false;e.className=E.ph=='w'?'':'go';const[a,b,c]=e.children;a.textContent=n;b.textContent=tx;c.textContent='●'.repeat(E.n)+'○'.repeat(WTN-E.n)+`  ${E.i+1}/${WTE.length}`}
+function wcTeachStep(t,D){const E=WC.te,[k,sd]=WTE[E.i],pu=k=='recto'||k=='hook'||k=='upper',dod=Math.max(Math.abs(D.dl)/.12,D.dd/.13,D.dln/.2),calm=WC.h.every(h=>(h.v||0)<1.1&&(h.st||0)<.82)&&dod<.6;
+ if(E.ph=='w'){if(!calm)E.q=t;else if(!E.q)E.q=t;else if(t-E.q>.4){E.ph='go';E.t=t;E.best=-9;E.o=0;E.msg='';wcTeachUI()}return}
+ const h=pu?WC.h[sd]:null,p=h&&h.ph;let m=-9,ok=false,val=null;
+ if(pu){if(!p)return;const[gx,wd,gy,dip,gs,st]=p;m=k=='hook'?gx:k=='upper'?(dip>.03?gy:-9):gs>.1?st:-9;if(h.vm<1)m=-9;ok=k=='hook'?gx>.07&&p[6]>.03:k=='upper'?gy>.1&&dip>.04:st>.68&&gs>.14;val={f:p,vm:h.vm};
+  const q=WC.h[1-sd];if(q.vm>1.6&&q.vm>h.vm*1.6)E.o++}
+ else{m=k=='slip'?D.dl*sd:k=='weave'?D.dd:D.dln;ok=m>(k=='back'?.13:.075);val={a:m}}
+ if(m>E.best&&(ok||E.best<-1)){E.best=m;E.bt=t;E.ok=ok;E.val=val}
+ const bad=x=>{E.ph='w';E.q=0;E.msg=x;wcTeachUI()};
+ if(E.ok&&t-E.bt>.2){E.ok=false;const P=wcProf();
+  // la primera repetición sustituye lo que hubiera antes de ese movimiento
+  if(!E.n){if(pu)delete P.h[sd][k];else if(k!='slip'||sd>0)delete P.d[k]}
+  if(pu)wcLearn(sd,k,E.val.f,E.val.vm,1);else wcLearnD(k,E.val.a,1);E.n++;S.ready();if(E.n>=WTN)wcTeachNext();else{E.ph='w';E.q=0;wcTeachUI()}}
+ else if(!E.ok&&E.o>4){E.o=0;bad('Esa fue la otra mano. Prueba otra vez.')}
+ else if(t-E.t>7&&!E.ok){E.t=t;E.msg='No lo he visto claro: hazlo un poco más marcado.';wcTeachUI()}}
+// cuánto conoce el juego tu estilo: golpes y esquivas con tres repeticiones o más
+function wcProfN(){const P=sv.wcp;if(!P||P.v!=1)return 0;return P.h.reduce((a,h)=>a+WPK.filter(k=>h[k]&&h[k].n>=3).length,0)+['slip','weave','back'].filter(k=>P.d[k]&&P.d[k].n>=3).length}
 // reconoce golpes, guardia, esquivas y pasos
 function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  // recorrido de cada puño (metros, relativo a su hombro y escalado al largo del brazo):
  // recto = el brazo se estira de golpe; uppercut = baja primero y sube; gancho = sale hacia fuera y cruza hacia dentro
  let fire=null;
- for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/A,x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u;
+ for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/A,x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u,eh=q.e[1]/u,fx=-q.fd[0]*o,fy=q.fd[1];
   const H_=h.hs||(h.hs=[]);H_.push({t,x,y,z,st});while(H_.length&&t-H_[0].t>.42)H_.shift();
+  // un fotograma suelto fuera de sitio (la mano salta y vuelve al mismo punto) se corrige: ninguna mano real va y viene tan deprisa
+  {const n=H_.length;if(n>2){const a=H_[n-3],b=H_[n-2],c_=H_[n-1],D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),ab=D(a,b);if(ab>.07&&D(b,c_)>.06&&D(a,c_)<ab*(c_.t-a.t<.09?.45:c_.t-a.t<.16?.25:0))for(const k of['x','y','z','st'])b[k]=(a[k]+c_[k])/2}}
   // velocidad del puño (brazos/segundo): un golpe es rápido; levantar o mover el brazo, no
   {const V_=h.vs||(h.vs=[]);let v=0;for(let j=H_.length-2;j>=0&&t-H_[j].t<=.26;j--){const e=H_[j],dt=t-e.t;if(dt>=.05){v=Math.hypot(x-e.x,y-e.y,z-e.z)/dt*(dt>.13?1.35:1);break}}V_.push({t,v});h.v=v;h.st=st;{let e0=H_[0];for(let j=H_.length-2;j>=0;j--){if(t-H_[j].t>=.05){e0=H_[j];if(t-H_[j].t>=.15)break}}h.dv=[x-e0.x,y-e0.y,z-e0.z]}while(V_.length&&t-V_[0].t>.3)V_.shift();h.vm=V_.reduce((a,e)=>Math.max(a,e.v),0)}
   if(WC.dbg)WC.dbg.push([t.toFixed(2),sd,x.toFixed(2),y.toFixed(2),z.toFixed(2),st.toFixed(2),h.cd|0].join(' '));
   // remate: con el rival en el suelo, cualquier puñetazo rápido (hacia delante o hacia abajo) es un golpe de remate
   if(wcCtlD()){const dm=h.dv?Math.hypot(...h.dv):0;if(h.vm>(WC.vmin??2)*s*wcVf()&&dm>.2*s&&st>.6&&!(t-(h.rm||0)<.3)&&!(t-(WC.rmT||0)<.18)){h.rm=WC.rmT=t;audio();throwP(f,'cross');WC.act='Remate';WC.actT=performance.now()}continue}
-  // rearme: el puño vuelve a la guardia (o pasó medio segundo)
-  if(h.cd&&t-h.ft>.22&&(st<h.fs-.18||t-h.ft>.55))h.cd=0;
-  if(h.cd||H_.length<2||t-(WC.lf||0)<.2||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
+  // rearme: el puño ya va de vuelta (se alejó del punto más lejano del golpe) o pasó medio segundo.
+  // La historia empieza de cero ahí: la vuelta de un golpe no cuenta como el principio de otro
+  if(h.cd){const p_=h.pk||(h.pk={x,y,z,st,d:0}),d0=h.k=='hook'?-x:h.k=='upper'?y:st;if(d0>=p_.d||!p_.i){p_.x=x;p_.y=y;p_.z=z;p_.st=st;p_.d=d0;p_.i=1}
+   if(t-h.ft>.1&&(h.k=='hook'||h.k=='upper'?Math.hypot(x-p_.x,y-p_.y,z-p_.z)>.13:st<p_.st-.17)||t-h.ft>.55){h.cd=0;h.pk=null;H_.splice(0,H_.length-1)}}
+  // referencia: dónde llevas tú esa mano y ese codo en guardia
+  const G_=(WC.gb||(WC.gb=[0,1].map(i=>({y:c0.hand[i].rs[1],x:c0.hand[i].rs[0],e:c0.hand[i].e[1]}))))[sd];if(st<.78&&!h.cd&&h.v<1.5&&t-(h.ft||0)>.5){const kg=Math.min(1,(t-(h.gt||t))/2.5);G_.y+=(rs[1]-G_.y)*kg;G_.x+=(rs[0]-G_.x)*kg;G_.e+=(q.e[1]-G_.e)*kg}h.gt=t;
   let xo=-9,yn=9,zn=9,sn=9,tY=0,tX=0,pre=-9;for(const e of H_){if(e.x>xo){xo=e.x;tX=e.t}if(e.y<yn){yn=e.y;tY=e.t}if(e.z<zn)zn=e.z;if(e.st<sn)sn=e.st}for(const e of H_){if(e.t>=tY)break;if(e.y>pre)pre=e.y}
-  const G_=(WC.gb||(WC.gb=[0,1].map(i=>({y:c0.hand[i].rs[1],x:c0.hand[i].rs[0]}))))[sd];if(st<.78&&!h.cd&&t-(h.ft||0)>.5){const kg=Math.min(1,(t-(h.gt||t))/2.5);G_.y+=(rs[1]-G_.y)*kg;G_.x+=(rs[0]-G_.x)*kg}h.gt=t;
-  const gy0=G_.y/u,gx=xo-x,gy=y-yn,gz=z-zn,gs=st-sn,wind=xo-G_.x*o/u,dip=pre>yn+.1?Math.max(gy0,Math.min(pre,gy0+.12))-yn:0;let k=null,v=0;
-  if(gx>.34*s&&x<-.08&&wind>.1&&tX<t){k='hook';v=gx+.3}
-  else if(dip>.16*s&&gy>.4*s&&y>gy0+.12&&tY<t&&wind<.17){k='upper';v=gy}
-  else if(st>.86&&gs>.26*s&&(gy>.2*s&&y-gy0>.36*s||gz>.1*s)&&dip<.16&&wind<.17){k=wcHand(f,sd)?'cross':'jab';v=gs+Math.max(gy,gz)}
+  const gy0=G_.y/u,gx=xo-x,gy=y-yn,gz=z-zn,gs=st-sn,wind=xo-G_.x*o/u,er=eh-G_.e/u,dip=pre>yn+.06?Math.max(gy0,Math.min(pre,gy0+.12))-yn:0,ph=[gx,wind,gy,dip,gs,st,er,fx,fy];let k=null,v=0;h.ph=ph;h.gz=gz;
+  // lo que se acaba de aprender de este golpe: su forma en el punto más lejano
+  if(h.le){const e=h.le,m_=e.k=='hook'?gx:e.k=='upper'?gy:st;if(!h.cd||t-h.ft>.16){if(e.ok&&!WC.te)wcLearn(sd,e.k,e.f,e.vm);h.le=null}else if(m_>e.m){e.m=m_;e.f=ph;e.vm=Math.max(e.vm,h.vm)}}
+  if(WC.te||h.cd||H_.length<2||t-(WC.lf||0)<.045||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
+  const PF=wcProf().h[sd],pR=PF.recto,pH=PF.hook,pU=PF.upper,tS=wcTh(pR,pR&&pR.m[5],.93,.79)+(s-1)*.2,lf=wcVf(),tH=wcTh(pH,pH&&pH.m[0],.6,.125)*s*lf,tU=wcTh(pU,pU&&pU.m[2],.6,.19)*s*lf,tD=wcTh(pU,pU&&pU.m[3],.5,.085)*s;
+  // hacia dónde va el puño ahora mismo (parte del recorrido reciente que va hacia dentro o hacia arriba)
+  const dv=h.dv,dl_=Math.hypot(...dv)||1,din=-dv[0]/dl_,dup=dv[1]/dl_;
+  // cuánto se parece a cada golpe (1 = justo lo necesario). Gancho: cruza con el codo arriba; uppercut: baja y sube con el antebrazo
+  // vertical; recto: el brazo se estira hacia delante
+  let sH=tX<t&&er>.075&&fy<.3&&wind>.02&&din>.35&&x<.22?gx/tH:gx>.34*s&&x<-.08&&wind>.1&&tX<t?1.2:0,
+   sU=tY<t&&fy>.45&&y>gy0-.06&&dup>.45&&wind<.17?Math.min(gy/tU,dip/tD):dip>.16*s&&gy>.4*s&&y>gy0+.12&&tY<t&&wind<.17?1.2:0,
+   sR=st>tS&&gs>.2*s&&(gz>.07*s||gy>.2*s&&y-gy0>.25*s)&&dip<.14&&wind<.17&&!(er>.1&&fy<.22)?1+(st-tS)*3+Math.max(0,gs-.2):0;
+  // la bajada del uppercut se ve en más de un fotograma (salvo con muy pocos por segundo): un punto suelto mal colocado no cuenta
+  if(sU>0&&WC.fps>22){let c_=0;for(const e of H_)if(e.y<yn+Math.max(.03,dip*.5))c_++;if(c_<2)sU=0}
+  let sc=Math.max(sH,sU,sR);if(sc>=1)k=sc==sH?'hook':sc==sU?'upper':'recto';
+  // tu perfil: si has enseñado (o el juego ya aprendió) varios golpes con esta mano, decide el que más se parece a los tuyos
+  {let d1=9,d2=9,k1=null,dk=9;const near=sc>=1||h.v>1.2&&Math.max(gx/tH,Math.min(gy/tU,dip/tD),(st-.5)/(tS-.5))>.85;if(near){for(const n of WPK)if(PF[n]&&PF[n].n>=3){const d=wcPd(ph,PF[n].m);if(n==k)dk=d;if(d<d1){d2=d1;d1=d;k1=n}else if(d<d2)d2=d}
+   if(d2<9&&k1!=k&&(k?dk<9&&d1<dk*.55&&d1<1.1:d1<.75&&d2>d1*1.7)){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'perfil',k||'nada','=>'+k1,d1.toFixed(2)].join(' '));k=k1;sc=1.05}}}
+  // un salto suelto de un fotograma (el detector colocó mal la mano) no es un golpe: el puño tiene que venir de camino
+  if(k&&H_.length>2){const a=H_[H_.length-1],b=H_[H_.length-2],c_=H_[H_.length-3];if(a.t-c_.t<.075&&Math.hypot(b.x-c_.x,b.y-c_.y,b.z-c_.z)<.1*Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z))k=null}
+  v=sc+h.vm*.12;const kk=k=='recto'?wcHand(f,sd)?'cross':'jab':k;
   h.act=Math.max(wind,dip-.06,0);
-  if(k&&h.vm<(WC.vmin??2)*s*wcVf()){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'lento',k,sd,h.vm.toFixed(2)].join(' '));k=null}
-  if(k){const body=c0.leg!=null&&m.leg!=null&&m.leg-c0.leg<-.14;(WC.cand||(WC.cand=[])).push({k,sd,body,v,t,st,vm:h.vm,dbg:[gx,gy,gz,gs,dip,wind,h.vm,WC.h[1-sd].vm||0].map(x=>x.toFixed(2)).join(' ')})}}
+  if(k&&h.vm<wcVmin(sd)*s*wcVf()){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'lento',k,sd,h.vm.toFixed(2)].join(' '));k=null}
+  if(k){const body=c0.leg!=null&&m.leg!=null&&m.leg-c0.leg<-.14||k!='upper'&&y<-.3&&y<gy0-.25;(WC.cand||(WC.cand=[])).push({k:kk,kr:k,sc,ph,sd,body,v,t,st,vm:h.vm,dbg:[gx,gy,gz,gs,dip,wind,h.vm,WC.h[1-sd].vm||0].map(x=>x.toFixed(2)).join(' ')})}}
  // espera un instante y elige la mano que de verdad golpeó (al girar el tronco la otra también se mueve);
  // un gancho que está a punto de completarse gana a un uppercut
- if(WC.cand&&WC.cand.length&&t-WC.cand[0].t>=.03){const b_=WC.cand.reduce((a,b)=>b.v>a.v?b:a);WC.cand=null;const o_=WC.h[1-b_.sd],m_=WC.h[b_.sd];
+ // si la otra mano está tranquila no hay nada que esperar: el golpe sale en ese mismo fotograma
+ if(WC.cand&&WC.cand.length&&(t-WC.cand[0].t>=.03||WC.cand.length==1&&(WC.h[1-WC.cand[0].sd].v||0)<WC.h[WC.cand[0].sd].v*.6)){const b_=WC.cand.reduce((a,b)=>b.v>a.v?b:a);WC.cand=null;const o_=WC.h[1-b_.sd],m_=WC.h[b_.sd];
   // las dos manos estirándose igual y en la misma dirección = mover los brazos, no un recto (gancho y uppercut tienen su propia trayectoria)
-  {const a=m_.dv||[0,0,0],b=o_.dv||[0,0,0],la=Math.hypot(...a),lb=Math.hypot(...b),co=la&&lb?(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/(la*lb):0;if(co>.75&&lb>la*.6){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'2manos',b_.k,b_.sd,co.toFixed(2),(lb/la).toFixed(2)].join(' '));b_.k=null}}if(b_.k){const h=WC.h[b_.sd];h.cd=1;h.ft=t;h.fs=b_.st;h.hs.length=0;const oh=WC.h[1-b_.sd];if(oh.hs)oh.hs.length=0;WC.lf=t;fire=b_;if(WC.dbgF)WC.dbgF.push([t.toFixed(2),b_.k,b_.sd,b_.dbg].join(' '))}}
+  {const a=m_.dv||[0,0,0],b=o_.dv||[0,0,0],la=Math.hypot(...a),lb=Math.hypot(...b),co=la&&lb?(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/(la*lb):0;if(co>.75&&lb>la*.6){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'2manos',b_.k,b_.sd,co.toFixed(2),(lb/la).toFixed(2)].join(' '));b_.k=null}}if(b_.k){const h=WC.h[b_.sd];h.cd=1;h.ft=t;h.fs=b_.st;h.k=b_.kr;h.pk=null;h.le={k:b_.kr,f:b_.ph,m:-9,vm:b_.vm,ok:b_.sc>1.15};WC.lf=t;fire=b_;if(WC.dbgF)WC.dbgF.push([t.toFixed(2),b_.k,b_.sd,b_.dbg].join(' '))}}
  // guardia: las dos manos junto a la cara. Se mira en la imagen (arriba/abajo e izquierda/derecha, que la cámara ve bien),
  // no la distancia hacia la pantalla, que la cámara calcula mal; entra enseguida y, puesta, aguanta aunque bajes un poco las manos.
  // Los brazos tienen que estar recogidos (un brazo estirado hacia la cámara también tapa la cara) y sin un puño saliendo rápido.
  const nz=m.nose;let gb=false;{const P_=WC.pv,ar=WC.ar||.75;if(P_){const X=P_.x,Y=P_.y,v=P_.v,sw=Math.hypot(X[11]-X[12],(Y[11]-Y[12])*ar);let hx=0,hy=0,hn=0;for(const i of[0,2,5,7,8,9,10])if(v[i]>.3){hx+=X[i];hy+=Y[i]*ar;hn++}
   // con las manos delante de la cara a veces no se ven nariz, ojos ni boca: la cabeza se sitúa encima de los hombros
   if(!hn&&v[11]>.5&&v[12]>.5){hx=(X[11]+X[12])/2;hy=(Y[11]+Y[12])/2*ar-.6*sw;hn=1}
-  if(hn&&sw>.02){hx/=hn;hy/=hn;const on=WC.blk,lim=on?1.3:1;gb=[0,1].every(sd=>{const i=15+sd,h=WC.h[sd];return Math.hypot(X[i]-hx,Y[i]*ar-hy)/sw<lim&&(h.st??0)<(on?.86:.78)&&(h.v??0)<3*s})}}}
+  if(hn&&sw>.02){hx/=hn;hy/=hn;const on=WC.blk,lg=c0.gd?Math.max(1,Math.min(1.3,c0.gd*1.2)):1,lim=on?lg+.3:lg;gb=[0,1].every(sd=>{const i=15+sd,h=WC.h[sd];return Math.hypot(X[i]-hx,Y[i]*ar-hy)/sw<lim&&(h.st??0)<(on?.86:.78)&&(h.v??0)<3*s})}}}
  // margen: puesta la guardia, un fotograma dudoso de la cámara no la quita durante 0,3 s; lanzar un puño sí la quita al momento
  const pun=[0,1].some(sd=>(WC.h[sd].v??0)>=3*s||(WC.h[sd].st??0)>.9);if(gb)WC.blkT=t;
+ // guardia puesta, a medias o baja (las dos manos por debajo del pecho un momento)
+ {const P_=WC.pv,ar=WC.ar||.75,low=P_&&[0,1].every(sd=>P_.y[15+sd]*ar>m.img.sy+.42*(m.img.tl||.2));if(!low)WC.gdL=t;const g_=WC.blk?'up':t-(WC.gdL||t)>.2?'low':pun?'hit':'mid';if(g_!=WC.gst){WC.gst=g_;const e=$('wcV');if(e){e.classList.toggle('gUp',g_=='up');e.classList.toggle('gLow',g_=='low')}wcStatus()}}
  WC.blkN=gb?(WC.blkN||0)+1:0;WC.blk=gb||WC.blk&&!pun&&t-(WC.blkT||0)<.3;
  // tronco y cabeza: esquivar a un lado, agacharse, echarse atrás o golpe al cuerpo (giro fuerte sin bajar la cabeza)
- const H=WC.hd,recent=Math.max(WC.h[0].ft||0,WC.h[1].ft||0);
+ const H=WC.hd,recent=Math.max(WC.h[0].ft||0,WC.h[1].ft||0),hd=m.head,TL=c0.sh[1]||.4;
  // postura de referencia: sigue despacio cómo estás parado (si boxeas más agachado que al calibrar, no cuenta como agacharse)
- const B=H.b||(H.b={n:[...c0.nose],ln:c0.ln,tw:c0.tw,t});{const kb=H.pd||H.cd?0:Math.min(1,Math.max(0,t-B.t)/1.3);for(let i=0;i<3;i++)B.n[i]+=(nz[i]-B.n[i])*kb;B.ln+=(m.ln-B.ln)*kb;B.tw+=(m.tw-B.tw)*kb}B.t=t;
- const n0=B.n,dl=nz[0]-n0[0],dd=n0[1]-nz[1],dln=m.ln-B.ln,dtw=m.tw-B.tw;
- if(H.cd&&t-H.ft>.3&&(Math.abs(dl)<.1&&dd<.08&&dln<.15&&Math.abs(dtw)<.25||t-H.ft>1.6)){H.cd=0;if(t-H.ft>1.6){B.n=[...nz];B.ln=m.ln;B.tw=m.tw}}
- // se decide ~120 ms después de empezar, con lo máximo que se movió (así no se confunde agacharse con esquivar)
- 
- if(!H.cd&&!H.pd&&t-recent>.3&&(dln>.3*s||dd>.1*s||Math.abs(dl)>.15*s||Math.abs(dtw)>.4*s&&Math.abs(dl)>.11))H.pd={t,dl:0,dd:0,dln:0,tw:0,a:[0,0]};
- const P=H.pd;if(P){if(Math.abs(dl)>Math.abs(P.dl))P.dl=dl;P.dd=Math.max(P.dd,dd);P.dln=Math.max(P.dln,dln);if(Math.abs(dtw)>Math.abs(P.tw))P.tw=dtw;for(const i of[0,1])P.a[i]=Math.max(P.a[i],WC.h[i].act||0);
-  if(t-recent<.15&&recent>P.t-.05)H.pd=null;
-  else if(t-P.t>=.12){let k=null,side=0;H.pd=null;
-   if(P.dln>.3*s&&Math.abs(P.dl)<.25)k='back';
-   else if(P.dd>.24*s)k='weave';
-   else if(Math.abs(P.dl)>.17*s&&(P.dd>.1*s||Math.abs(P.tw)<.3&&Math.abs(P.dl)>.2*s)){k='slip';side=Math.sign(P.dl)}
-   else if(Math.abs(P.tw)>.4*s&&Math.abs(P.dl)>.11&&P.dd<.1&&P.a[P.tw>0?0:1]<.12&&P.t-recent>.55)k='body';
-   if(k=='body'){const sd=P.tw>0?0:1;H.cd=1;H.ft=t;WC.lf=t;const hh=WC.h[sd];hh.cd=1;hh.ft=t;hh.fs=1;fire={k:wcHand(f,sd)?'cross':'jab',sd,body:1};if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'body',sd,P.tw.toFixed(2),P.dl.toFixed(2)].join(' '))}
-   else if(k){H.cd=1;H.ft=t;H.k=k;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));if(ok&&f.dg<=0){dodge(f,k);f.dgk=k;if(k=='slip'&&f.dg>0)f.dgs=side*f.m}}
-   else if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'nada',P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2),P.a.map(v=>v.toFixed(2))].join(' '))}}
+ const B=H.b||(H.b={n:[...c0.head],sh:c0.sh[0],hy:c0.img.hy,tl:c0.img.tl,ln:c0.ln,tw:c0.tw,t});{const kb=H.pd||H.cd?0:Math.min(1,Math.max(0,t-B.t)/1.3);for(let i=0;i<3;i++)B.n[i]+=(hd[i]-B.n[i])*kb;B.sh+=(m.sh[0]-B.sh)*kb;B.hy+=(m.img.hy-B.hy)*kb;B.tl+=(m.img.tl-B.tl)*kb;B.ln+=(m.ln-B.ln)*kb;B.tw+=(m.tw-B.tw)*kb}B.t=t;
+ // dl: cabeza a un lado · ds: hombros a ese lado (cintura) · dd: cuánto baja (doblando el tronco o las rodillas: esto último
+ // solo se ve en la imagen) · dln: tronco hacia atrás · dz: cabeza hacia atrás
+ const dl=hd[0]-B.n[0],ds=m.sh[0]-B.sh,dd=Math.max(B.n[1]-hd[1],(m.img.hy-B.hy)/(B.tl||1)*TL),dln=B.ln-m.ln,dz=B.n[2]-hd[2],dtw=m.tw-B.tw;
+ // velocidad del cuerpo: una esquiva es rápida; acomodarse, balancearse o dar un paso, no
+ const HQ=H.q||(H.q=[]);HQ.push({t,dl,dd,dln});while(HQ.length>2&&t-HQ[1].t>=.06)HQ.shift();const q0_=HQ[0],qt=Math.max(.02,t-q0_.t),rl=(dl-q0_.dl)/qt,rd=(dd-q0_.dd)/qt,rb=(dln-q0_.dln)/qt;
+ const PD=wcProf().d,TS=wcTh(PD.slip,PD.slip&&PD.slip.a,.55,.12)*s,TW=wcTh(PD.weave,PD.weave&&PD.weave.a,.5,.13)*s,TB=wcTh(PD.back,PD.back&&PD.back.a,.55,.2)*s;
+ if(WC.te){wcTeachStep(t,{dl,ds,dd,dln,rl,rd,rb});return}
+ if(H.cd){if(t-H.ft>.25&&Math.abs(dl)<TS*.6&&dd<TW*.55&&dln<TB*.55)H.cd=0;
+  else if(H.k=='slip'&&t-H.ft>.18&&dl*H.sd<-TS*.8&&Math.abs(rl)>.4*s)H.cd=0;// de un lado al otro sin parar en el centro: son dos esquivas
+  else if(t-H.ft>1.3){H.cd=0;B.n=[...hd];B.sh=m.sh[0];B.hy=m.img.hy;B.tl=m.img.tl;B.ln=m.ln;B.tw=m.tw}}
+ const strong=Math.abs(dl)>TS*1.5||dd>TW*1.4||dln>TB*1.4;
+ if(!H.cd&&!H.pd&&t-recent>(strong?.12:.28)&&(dln>TB*.6&&rb>.6*s||dd>TW*.55&&rd>.3*s||Math.abs(dl)>TS*.6&&rl*dl>0&&Math.abs(rl)>.3*s||Math.abs(dtw)>.4*s&&Math.abs(dl)>.09))H.pd={t,dl:0,ds:0,dd:0,dln:0,dz:0,tw:0,rl:0,rd:0,rb:0,l0:0,a:[0,0]};
+ const P=H.pd;if(P){if(Math.abs(dl)>Math.abs(P.dl)){P.dl=dl;P.ds=ds}P.dd=Math.max(P.dd,dd);P.dln=Math.max(P.dln,dln);P.dz=Math.max(P.dz,dz);P.rl=Math.max(P.rl,rl*Math.sign(dl));P.rd=Math.max(P.rd,rd);P.rb=Math.max(P.rb,rb);if(Math.abs(dtw)>Math.abs(P.tw))P.tw=dtw;for(const i of[0,1])P.a[i]=Math.max(P.a[i],WC.h[i].act||0);
+  const age=t-P.t,hot=[0,1].some(i=>(WC.h[i].v||0)>2.6*s&&!WC.h[i].cd);let k=null,side=0;
+  if(t-recent<.15&&recent>P.t-.05)H.pd=null;// era el cuerpo acompañando a un golpe
+  else if(age>=.03&&(!hot||age>=.12)){
+   if(P.dd>TW&&P.dd>Math.abs(P.dl)*.75&&P.rd>.4*s)k='weave';
+   else if(P.dln>TB&&P.dz>.05&&P.rb>.8*s)k='back';
+   // a un lado: cabeza y hombros van juntos (ladear solo la cabeza o mirar a un lado no es esquivar). Si además vas bajando, espera a ver si es agacharse
+   else if(Math.abs(P.dl)>TS&&P.ds*P.dl>0&&Math.abs(P.ds)>Math.abs(P.dl)*.35&&P.rl>.45*s&&!(rd>.5*s&&dd>Math.abs(dl)*.5&&age<.1)){k='slip';side=Math.sign(P.dl)}
+   else if(age>=.12&&Math.abs(P.tw)>.4*s&&Math.abs(P.dl)>.11&&P.dd<.1&&P.a[P.tw>0?0:1]<.12&&P.t-recent>.55&&WC.h[P.tw>0?0:1].vm>1.2*s)k='body';
+   if(k||age>=.25)H.pd=null;
+   if(k=='body'){const sd=P.tw>0?0:1;H.cd=1;H.ft=t;H.k=k;WC.lf=t;const hh=WC.h[sd];hh.cd=1;hh.ft=t;hh.fs=1;hh.k='recto';hh.pk=null;hh.le=null;fire={k:wcHand(f,sd)?'cross':'jab',sd,body:1,t};if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'body',sd,P.tw.toFixed(2),P.dl.toFixed(2)].join(' '))}
+   else if(k){H.cd=1;H.ft=t;H.k=k;H.sd=side||Math.sign(P.dl);H.mx=0;H.lr=0;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));
+    // agacharse pasando de un lado a otro (cintura): el peleador sale por el mismo lado que tú
+    if(ok)wcDodge(k,k=='slip'?side:Math.abs(P.dl)>.05?-Math.sign(P.dl):0)}
+   else if(!H.pd&&WC.dbgF)WC.dbgF.push([t.toFixed(2),'nada',P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2),P.a.map(v=>v.toFixed(2))].join(' '))}}
  // la esquiva lateral que termina en agachada se convierte en agachada
- if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>.24*s){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok&&f.dg>0&&f.dgk!='weave'){f.dg=0;dodge(f,'weave');f.dgk='weave'}}
- if(fire&&ok)wcFire(fire);if(fire){WC.act=(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
+ if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>TW*1.15&&dd>Math.abs(dl)*.8){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok){if(f.dg>0&&f.dgk!='weave')f.dg=0;wcDodge('weave',-H.sd)}}
+ // cuanto más te mueves tú, más se mueve el peleador (nunca menos que su esquiva normal). Y aprende tu recorrido de siempre
+ if(H.cd&&H.k!='body'){const a={slip:Math.abs(dl),weave:dd,back:dln}[H.k]||0;H.mx=Math.max(H.mx||0,a);if(t-H.ft<.35&&f.dg>0&&f.dgk==H.k)f.dga=cl(H.mx/{slip:.2,weave:.21,back:.33}[H.k],1,1.45);if(!H.lr&&t-H.ft>.35){H.lr=1;wcLearnD(H.k,H.mx)}}
+ if(fire&&ok)wcFire(fire);if(fire){if(!fire.body&&t-(WC.cbT||0)<.75)WC.cb=(WC.cb||1)+1;else WC.cb=1;WC.cbT=t;WC.act=(WC.cb>1?WC.cb+' · ':'')+(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
  // pasos: acercarte/alejarte (largo del tronco en la imagen, no cambia al girar) y moverte a los lados (cadera)
  if((CFG.wcm??1)&&m.img&&c0.img){const mb=WC.mb||(WC.mb={x:c0.img.x,tl:c0.img.tl,t}),kb=Math.min(1,Math.max(0,t-mb.t)/2.2);mb.t=t;mb.x+=(m.img.x-mb.x)*kb;mb.tl+=(m.img.tl-mb.tl)*kb;
   // la referencia sigue despacio tu posición: un paso mueve al peleador un momento y luego se queda quieto (no se va solo contra la reja)
@@ -2389,23 +2475,36 @@ const wcHand=(f,sd)=>(sd==0)==(f.m>0)?0:1;
 const wcCtl=()=>WC.on&&WC.cal&&!WC.calN&&mode=='fight'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].cx&&performance.now()/1000-WC.seen<.35;
 // con el rival caído (remate)
 const wcCtlD=()=>WC.on&&WC.cal&&!WC.calN&&mode=='down'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].down&&performance.now()/1000-WC.seen<.35;
-function wcFire(e){const f=F[0],d=PU[e.k];if(!d)return;const want=wcHand(f,e.sd);
+// los golpes de la cámara van en fila: en una combinación rápida salen todos, en orden, con su mano y su velocidad (antes, el que
+// llegaba con otro a medias se perdía). La esquiva que llega en mitad de un golpe sale en cuanto el golpe lo permite
+function wcFire(e){if(!PU[e.k])return;audio();(WC.pq||(WC.pq=[])).push({...e,at:performance.now()/1000});wcTick(F[0])}
+function wcDodge(k,side){WC.dq={k,side,at:performance.now()/1000};wcTick(F[0])}
+function wcTick(f){const T_=performance.now()/1000,Q=WC.pq||(WC.pq=[]),D=WC.dq;if(!f||!Q.length&&!D)return;
+ if(mode!='fight'||f.down||f.cx||f.stun>0){Q.length=0;WC.dq=null;return}
+ if(D){if(T_-D.at>.35)WC.dq=null;else if(f.dg<=0&&(!Q.length||D.at<=Q[0].at)){dodge(f,D.k);if(f.dg>0){f.dgk=D.k;if(D.side)f.dgs=D.side*f.m;WC.dq=null}}}
+ while(Q.length&&T_-Q[0].at>.9)Q.shift();if(!Q.length||f.tb>.18||f.dg>.18)return;
+ // el golpe anterior ya llegó: el siguiente no espera a que termine de recoger el brazo
+ const p=f.p;if(p){const x=(p.t-p.H)/(p.T-p.H);if(!(x>.42||x>.1&&(p.hit||p.miss)))return;f.p=null}
+ wcThrow(f,Q.shift())}
+function wcThrow(f,e){const d=PU[e.k],want=wcHand(f,e.sd);
  // gancho y uppercut con la mano que usaste (throwP alterna mano si se repite: se le indica cuál)
- if(e.k=='hook'||e.k=='upper')f.lh=want==d.a?null:{a:d.a,t:now};audio();const p0=f.p;
+ if(e.k=='hook'||e.k=='upper')f.lh=want==d.a?null:{a:d.a,t:now};const p0=f.p;
  // velocidad real: tu puño a la velocidad normal (WC.vref brazos/s) = golpe a su velocidad de siempre; más rápido o más lento, en proporción y sin tope
  f.wsp=e.vm>0?e.vm/((WC.vref??3.2)*wcVf()):1;f.wspT=now;throwP(f,e.k,e.body);
  // compensa el retraso: cuando se reconoce el golpe tu brazo ya va estirado, así que el peleador no empieza desde cero
- const p=f.p;if(p&&p!==p0){p.cam=1;f.qc=0}else if(f.q)f.qc=1;if(p&&p!==p0&&p.k==e.k&&p.t===0){const lag=(performance.now()/1000-(e.t||WC.last||0)+.05)*(p.sp||1);p.t=Math.min(p.H*.55,Math.max(0,lag))}}
+ const p=f.p;if(p&&p!==p0){p.cam=1;f.qc=0;if(p.k==e.k&&p.t===0){const lag=(performance.now()/1000-(e.t||WC.last||0)+.05)*(p.sp||1);p.t=Math.min(p.H*.55,Math.max(0,lag))}}}
 // imitación: tus brazos, tronco, cadera y cabeza mueven el esqueleto del peleador (por encima de su guardia)
 function wcPose(f,G){const on=wcCtl()&&!f.down&&!f.win&&!(f.fall>.02)&&!f.gp&&!f.ref?1:0;WC.w+=(on-WC.w)*Math.min(1,(1/60)*(on?5:3));const w=WC.w;if(w<.003||!WC.sm)return;
  const c=WC.cal,m=WC.sm.ms,c0=c.m,mr=f.m,g=f.g,wd=w*(f.stun>0?.35:1)*(f.dg>0?.3:1);
  // menos balanceo automático: el movimiento lo pones tú
- const bs={hy:g.hy,hx:0,hz:0,tw:g.tw,ln:g.ln,sd:0,hp:.1,hw:0};for(const k in bs)G[I[k]]=mix(G[I[k]],bs[k],.6*wd);
- for(let i=0;i<3;i++){G[I.Lx+i]=mix(G[I.Lx+i],g.L[i],.6*wd);G[I.Rx+i]=mix(G[I.Rx+i],g.R[i],.6*wd)}
+ const gm=f.block?.12:.6;const bs={hy:g.hy,hx:0,hz:0,tw:g.tw,ln:g.ln,sd:0,hp:.1,hw:0};for(const k in bs)G[I[k]]=mix(G[I[k]],bs[k],gm*wd);
+ for(let i=0;i<3;i++){G[I.Lx+i]=mix(G[I.Lx+i],g.L[i],gm*wd);G[I.Rx+i]=mix(G[I.Rx+i],g.R[i],gm*wd)}
  // tronco: relativo a tu postura de los últimos segundos (si estás quieto, el peleador queda quieto); zona muerta contra el temblor
  const B=WC.hd&&WC.hd.b,dzn=(v,z)=>Math.abs(v)<z?0:v-Math.sign(v)*z,ls=f.m,tw=cl(dzn(m.tw-(B?B.tw:c0.tw),.06),-.8,.8)*ls,ln=cl(dzn(m.ln-(B?B.ln:c0.ln),.04),-.45,.5),sd=cl(dzn(m.sd-c0.sd,.05),-.4,.4)*ls;
- G[I.tw]+=-tw*.8*wd;G[I.ln]+=ln*.85*wd;G[I.sd]+=sd*.7*wd;G[I.hx]+=cl(dzn(m.nose[0]-(B?B.n[0]:c0.nose[0]),.03)*.35,-.07,.07)*ls*wd;
+ G[I.tw]+=-tw*.8*wd;G[I.ln]+=ln*.85*wd;G[I.sd]+=sd*.7*wd;G[I.hx]+=cl(dzn(m.head[0]-(B?B.n[0]:c0.head[0]),.03)*.35,-.07,.07)*ls*wd;
  if(m.leg!=null&&c0.leg!=null)G[I.hy]+=cl((m.leg-c0.leg)*.9,-.28,.05)*wd;
+ // sin tobillos a la vista, las rodillas se notan en que la cadera baja en la imagen
+ else if(B&&B.tl)G[I.hy]-=cl(dzn((m.img.hy-B.hy)/B.tl*.5-(B.n[1]-m.head[1]),.04)*.9,0,.28)*wd;
   for(const s of[0,1]){const sl=wcHand(f,s),ls=f.m,b=sl?I.Rx:I.Lx,q=m.hand[s],q0=c0.hand[s],
    // cada brazo por separado; si ese brazo se ve con poca confianza, vuelve suave a la guardia
    cf=WC.hv=WC.hv||[1,1];const vv=WC.pv&&WC.pv.v?Math.min(WC.pv.v[13+s],WC.pv.v[15+s]):1;cf[s]+=((vv>.6?1:0)-cf[s])*.15;const hw=wd*cf[s],
@@ -2415,9 +2514,10 @@ function wcPose(f,G){const on=wcCtl()&&!f.down&&!f.win&&!(f.fall>.02)&&!f.gp&&!f
 // ---------- cámara, detector y vista previa ----------
 function wcStatus(){const s=$('wcS'),t=$('wcT'),pm=$('wcMsg');let txt='',cls='';
  if(!WC.on){txt='Cámara apagada';cls=''}else if(!WC.ready){txt=WC.load||'Preparando detector…';cls='w'}else if(WC.calN>0){txt=!WC.vis?'Ponte frente a la cámara':WC.calHint||`Quieto en guardia… ${Math.round((WC.calP||0)*100)}%`;cls='w'}else if(!WC.vis){txt='No te veo: ponte frente a la cámara';cls='w'}else if(!WC.cal){txt='Te veo. Toca Calibrar';cls='w'}else{{const cf=WC.cfps||0,lim=cf&&cf<24&&WC.fps>cf-3;txt='Te veo · '+Math.round(WC.fps)+' fps · '+(WC.dev||'CPU')+' '+Math.round(WC.msA||WC.ms||0)+' ms · '+(WC.mode=='worker'?(WC.wks&&WC.wks.length>1?'2 detectores':'en paralelo'):'hilo principal')+(cf?' · cámara '+Math.round(cf)+' fps':'')+(lim?' (más luz = más fps)':'')}cls='ok'}
- if(s){s.textContent=txt;s.className=cls}if(t){t.textContent=cls=='ok'?Math.round(WC.fps)+' fps':!WC.vis&&WC.ready?'No te veo':WC.calN>0?'Calibrando':'…';t.className=cls}if(pm&&WC.err)pm.textContent=WC.err;wcBtns()}
+ if(s){s.textContent=txt;s.className=cls}if(t){t.textContent=cls=='ok'?({up:'Guardia',low:'Guardia baja'}[WC.gst]||Math.round(WC.fps)+' fps'):!WC.vis&&WC.ready?'No te veo':WC.calN>0?'Calibrando':'…';t.className=cls}if(pm&&WC.err)pm.textContent=WC.err;wcBtns()}
 function wcBtns(){const has=!!CR,on=WC.on;$('wcOn').hidden=on;$('wcOff').hidden=!on;$('wcCal').hidden=!(on&&WC.ready);$('wcCal').textContent=WC.cal?'Volver a calibrar':'Calibrar';
- const go=on&&WC.ready&&WC.cal&&has;$('wcGo').disabled=!go;rfQueued();$('wcCar').disabled=!go;$('wcNo').hidden=has;
+ {const T=!!WC.te,n=wcProfN();$('wcTeR').hidden=!(on&&WC.ready&&WC.cal&&!WC.calN);$('wcTeB').textContent=T?'Terminar':n?'Volver a enseñar mis golpes':'Enseñar mis golpes';$('wcTeS').hidden=!T;$('wcTeX').hidden=T||!n;$('wcPf').hidden=T||!(on&&WC.cal);$('wcPf').textContent=n?`Tu estilo: el juego ya conoce ${n} de tus 9 movimientos y se sigue ajustando mientras peleas.`:'Opcional: enséñale tus golpes al juego (uno o dos minutos) y reconocerá mejor tu forma de pegar.'}
+ const go=on&&WC.ready&&WC.cal&&has&&!WC.te;$('wcGo').disabled=!go;rfQueued();$('wcCar').disabled=!go;$('wcNo').hidden=has;
  $('wcV').hidden=!on||!$('wcP').hidden;$('wcV').classList.toggle('hud',!$('hud').hidden)}
 async function wcFetch(url,lab,part){const r=await fetch(url);if(!r.ok)throw new Error('No se encontró '+url);const n=+r.headers.get('content-length')||0;if(!r.body||!n){const b=await r.arrayBuffer();return b}
  const rd=r.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;WC.load=`${lab} ${Math.min(99,Math.round((part[0]+got/n*part[1])))}%`;wcStatus()}
@@ -2458,13 +2558,13 @@ function wcMainDev(){const ms=WC.ms;WC.mN=(WC.mN||0)+1;
  if(!WC.gt&&WC.mN>12&&WC.msA>20&&WC.mod){WC.gt='load';WC.mod.PoseLandmarker.createFromOptions(WC.fs,{baseOptions:{modelAssetBuffer:new Uint8Array(WC.model),delegate:'GPU'},runningMode:'VIDEO',numPoses:1}).then(g=>{if(!WC.on){g.close();return}WC.lmC=WC.lm;WC.lmG=g;WC.lm=g;WC.gt='test';WC.gN=0;WC.gA=0;WC.cA=WC.msA}).catch(()=>{WC.gt='done'})}}
 function wcLoop(){if(!WC.on)return;const v=$('wcVid');clearTimeout(WC.loopT);
  // imagen nueva de la cámara: así el detector no analiza dos veces la misma (las dos vistas previas usan la misma cámara)
- for(const id of['wcVid','wcVid2']){const e=$(id);if(e&&e.requestVideoFrameCallback&&!e._vf){e._vf=1;const f=()=>{WC.vfN=(WC.vfN||0)+1;const n_=performance.now();if(e._cT){const g=(n_-e._cT)/1000;if(g>0&&g<.5)e._cf=(e._cf||1/g)+(1/g-(e._cf||1/g))*.1}e._cT=n_;e._cN=n_;WC.cfps=Math.max(...['wcVid','wcVid2'].map(i=>{const x=$(i);return x&&n_-(x._cN||0)<500?x._cf||0:0}));WC.vfT=n_;if(WC.on)e.requestVideoFrameCallback(f);else e._vf=0};e.requestVideoFrameCallback(f)}}
+ for(const id of['wcVid','wcVid2']){const e=$(id);if(e&&e.requestVideoFrameCallback&&!e._vf){e._vf=1;const f=(_,md)=>{WC.vfN=(WC.vfN||0)+1;const n_=performance.now();WC.vfC=md&&md.captureTime||0;if(e._cT){const g=(n_-e._cT)/1000;if(g>0&&g<.5)e._cf=(e._cf||1/g)+(1/g-(e._cf||1/g))*.1}e._cT=n_;e._cN=n_;WC.cfps=Math.max(...['wcVid','wcVid2'].map(i=>{const x=$(i);return x&&n_-(x._cN||0)<500?x._cf||0:0}));WC.vfT=n_;if(WC.on){e.requestVideoFrameCallback(f);if(WC.pump&&!WC.busy&&WC.vfN!==WC.vfS)WC.pump()}else e._vf=0};e.requestVideoFrameCallback(f)}}
  const go=WC.pump=()=>{clearTimeout(WC.loopT);if(!WC.on)return;const nowp=performance.now(),gap=WC.mode=='main'?(WC.ft>24?50:33):WC.wks&&WC.wks.length>1?14:28;
   if(WC.vfT&&nowp-WC.vfT<150&&WC.vfN===WC.vfS&&!document.hidden&&!WC.busy){WC.loopT=setTimeout(go,4);return}
   if(document.hidden||WC.busy||v.readyState<2||nowp-WC.lastSend<gap){WC.loopT=setTimeout(go,WC.busy?8:Math.max(4,gap-(nowp-WC.lastSend)));return}
   const vw=v.videoWidth,vh=v.videoHeight;if(vw)WC.ar=vh/vw;if(!vw){WC.loopT=setTimeout(go,50);return}
   const c=WC.cvs||(WC.cvs=document.createElement('canvas')),sc=Math.min(1,256/Math.max(vw,vh));c.width=Math.round(vw*sc);c.height=Math.round(vh*sc);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  WC.lastSend=nowp;WC.vfS=WC.vfN;const ts=Math.round(nowp);
+  WC.lastSend=nowp;WC.vfS=WC.vfN;const cap=WC.vfC&&nowp-WC.vfC>0&&nowp-WC.vfC<200?WC.vfC:nowp,ts=WC.tsL=Math.max(Math.round(cap),(WC.tsL||0)+1);
   if(WC.mode=='worker'&&WC.wk&&self.createImageBitmap){const L=WC.wks&&WC.wks.length?WC.wks:[WC.wk],wk=L.reduce((a,w)=>w.inf<a.inf?w:a);wk.inf++;wcBusy();createImageBitmap(c).then(b=>{if(!WC.wk){b.close&&b.close();return}wk.postMessage({t:'f',b,ts},[b])}).catch(()=>{wk.inf=Math.max(0,wk.inf-1);wcBusy()});WC.loopT=setTimeout(go,gap)}
   else if(WC.lm){let r=null;const t0=performance.now();try{r=WC.lm.detectForVideo(c,ts)}catch(e){if(WC.lm===WC.lmG){WC.lm=WC.lmC;WC.dev='CPU'}}WC.ms=performance.now()-t0;wcMainDev();const a=r&&r.landmarks&&r.landmarks[0],w=r&&r.worldLandmarks&&r.worldLandmarks[0];let d=null;
    if(a&&w){d=new Float32Array(WCN*7);for(let i=0;i<WCN;i++){const p=a[i],q=w[i],k=i*7;d[k]=p.x;d[k+1]=p.y;d[k+2]=p.z;d[k+3]=p.visibility??1;d[k+4]=q.x;d[k+5]=q.y;d[k+6]=q.z}}wcResult(d,ts);wcDraw();WC.loopT=setTimeout(go,gap)}
@@ -2473,7 +2573,7 @@ function wcLoop(){if(!WC.on)return;const v=$('wcVid');clearTimeout(WC.loopT);
 setInterval(()=>{if(!WC.on||!WC.ready||!WC.cal||document.hidden||!WC.vis){WC.lo=WC.hi=0;return}const f=WC.fps;
  if(f<24){WC.hi=0;if(++WC.lo>=2&&(WC.lv||0)<3){WC.lv=(WC.lv||0)+1;WC.lo=0}}else if(f>28){WC.lo=0;if(++WC.hi>=4&&(WC.lv||0)>0){WC.lv--;WC.hi=0}}else WC.lo=WC.hi=0;
  WC.qc=[1,.72,.55,.45][WC.lv||0]},1500);
-function wcStop(){clearTimeout(WC.loopT);if(WC.stream)for(const t of WC.stream.getTracks())t.stop();WC.stream=null;for(const id of['wcVid','wcVid2']){const v=$(id);if(v){v.pause();v.srcObject=null;v._vf=0}}
+function wcStop(){clearTimeout(WC.loopT);if(WC.stream)for(const t of WC.stream.getTracks())t.stop();WC.stream=null;WC.te=null;WC.pq=[];WC.dq=null;WC.gst='';$('wcTe').hidden=true;for(const id of['wcVid','wcVid2']){const v=$(id);if(v){v.pause();v.srcObject=null;v._vf=0}}
  for(const w of(WC.wks&&WC.wks.length?WC.wks:WC.wk?[WC.wk]:[]))wcWkDrop(w);WC.wk=null;WC.wks=[];WC.rts=0;WC.cfps=0;for(const i of['wcVid','wcVid2']){const x=$(i);if(x)x._cT=x._cf=0}try{WC.lm&&WC.lm.close()}catch(e){}for(const k of['lmC','lmG'])try{WC[k]&&WC[k]!==WC.lm&&WC[k].close()}catch(e){}WC.lm=WC.lmC=WC.lmG=null;WC.gt='';WC.mN=0;WC.msA=0;
  if(WC.on&&WC.q0)q0=CFG.q==2?.62:CFG.q==1?1:Math.max(q0,.55);WC.on=false;WC.ready=false;WC.busy=false;WC.inf=0;WC.lv=0;WC.qc=1;WC.calN=0;WC.vis=0;WC.blk=false;WC.mx=WC.my=0;WC.w=0;WC.sm=null;WC.pv=null;wcStatus();for(const id of['wcC','wcC2']){const c=$(id);c&&c.getContext('2d').clearRect(0,0,c.width,c.height)}}
 // esqueleto encima de la vista previa (en espejo, como un espejo de verdad)
@@ -2489,8 +2589,8 @@ function wcDraw(){const big=!$('wcP').hidden,c=$(big?'wcC':'wcC2'),v=$(big?'wcVi
 function wcOpen(){audio();for(const n of['menu',...CPAN])$(n)&&($(n).hidden=true);$('wcP').hidden=false;mode='menu';$('wcSen').innerHTML=['Baja','Normal','Alta'].map((v,i)=>`<button aria-pressed="${(CFG.wcs??1)==i}">${v}</button>`).join('');$('wcMov').innerHTML=['No','Sí'].map((v,i)=>`<button aria-pressed="${(CFG.wcm??1)==i}">${v}</button>`).join('');
  [...$('wcSen').children].forEach((b,i)=>b.onclick=()=>{CFG.wcs=i;save();wcOpen()});[...$('wcMov').children].forEach((b,i)=>b.onclick=()=>{CFG.wcm=i;save();wcOpen()});wcStatus()}
 function wcFight(){if(!CR||!WC.cal)return;audio();$('wcP').hidden=true;const n=Math.min(5,Math.floor(Math.random()*(Math.min(5,sv.up|0)+1)));const i0=CFG.int;CFG.int=0;try{start(n)}finally{CFG.int=i0}const a=F[0];F[0]=mk(cMe(),a.x,a.z,a.yaw);$('n0').textContent=F[0].c.n;wcBtns()}
-$('wcB').onclick=wcOpen;$('wcOn').onclick=wcStart;$('wcOff').onclick=()=>{wcStop();$('wcMsg').textContent='Cámara detenida.'};$('wcCal').onclick=()=>{if(WC.ready)wcCalStart()};
-$('wcGo').onclick=wcFight;$('wcBk').onclick=()=>{RFQ=null;$('wcP').hidden=true;home();wcBtns()};$('wcCar').onclick=()=>{RFQ=null;$('wcP').hidden=true;audio();nw='';cold=null;hub();wcBtns()};$('wcNoB').onclick=()=>{$('wcP').hidden=true;audio();nw='';cold=null;hub()};
+$('wcB').onclick=wcOpen;$('wcOn').onclick=wcStart;$('wcTeB').onclick=()=>WC.te?wcTeachEnd():wcTeachGo();$('wcTeS').onclick=()=>{audio();wcTeachNext()};$('wcTeX').onclick=()=>{audio();if($('wcTeX').dataset.ok){delete $('wcTeX').dataset.ok;$('wcTeX').textContent='Borrar mi perfil';wcProfReset();wcBtns()}else{$('wcTeX').dataset.ok=1;$('wcTeX').textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete $('wcTeX').dataset.ok;$('wcTeX').textContent='Borrar mi perfil'},4000)}};$('wcOff').onclick=()=>{wcStop();$('wcMsg').textContent='Cámara detenida.'};$('wcCal').onclick=()=>{if(WC.ready)wcCalStart()};
+$('wcGo').onclick=wcFight;$('wcBk').onclick=()=>{wcTeachEnd();RFQ=null;$('wcP').hidden=true;home();wcBtns()};$('wcCar').onclick=()=>{RFQ=null;$('wcP').hidden=true;audio();nw='';cold=null;hub();wcBtns()};$('wcNoB').onclick=()=>{$('wcP').hidden=true;audio();nw='';cold=null;hub()};
 $('wcX').onclick=e=>{e.stopPropagation();wcStop()};$('wcR').onclick=e=>{e.stopPropagation();if(WC.ready)wcCalStart()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WC.on)wcLoop()});
 setInterval(()=>{if(WC.on){if(WC.vis&&WC.cal&&!WC.calN)wcStatus();wcBtns();if(!WC.vis||performance.now()/1000-WC.seen>.35){WC.blk=false;WC.mx*=.5;WC.my*=.5}if(performance.now()/1000-WC.seen>.35&&WC.vis){WC.vis=0;wcStatus();wcDraw()}}},250);
@@ -2661,7 +2761,7 @@ addEventListener('keydown',e=>{if(mode!='menu'||!$('hud').hidden||/INPUT|TEXTARE
 
 if(CFG.q==2)q0=.62;camM=CFG.cam|0;home();sJt=setTimeout(sWork,1200);window.JAULA={snd:{S,S_,GEN,CRW,BUS,get AC(){return AC},get mas(){return mas},musGet,play,sGet},presSkip,nx:()=>nxU(),home,page:pgOpen,wc:{WC,CFG,wcResult,wcCalStart},torOpen,cfgOpen,recOpen,hofOpen,bzOpen,evGo,presStart,get PRE(){return PRE},get sv(){return sv},get AR(){return AR},get CR(){return CR},set CR(v){CR=v},hub,creator,mgOpen,mgGo,mgTap,nTab,get MG(){return MG},get F(){return F},save:()=>save(),uv:{info:id=>uvInfo(id),news:()=>CR?(uvW(),CR.uv.N.map(uvTx)):[],rvs:()=>CR?uvRvs():[],vs:uvVs},csMe:()=>{const f=F[0];F[0]=mk({...f.c,cs:1},f.x,f.z,f.yaw)},cRiv,draw2:()=>render(1/30),step:(n,d=1/60)=>{for(let i=0;i<n;i++)step(d)},draw:()=>render(1),stop:()=>run=false,start,get s(){return{mode,F,clock,round,ds:Math.hypot(F[0].x-F[1].x,F[0].z-F[1].z)}},view:(e,t)=>dbg=e?[e,t]:null,act,pick:()=>pick(ladder),nv:POS.length/3,cv:()=>{const X=tgt[0]-eye[0],Z=tgt[2]-eye[2],l=Math.hypot(X,Z);return[X/l,Z/l]},swap:i=>swap(F[i]),dodge:(i,k)=>dodge(F[i],k),knock:(i,p)=>knock(F[i],F[1-i],p),tap,cam:v=>camM=v,joy:v=>joy=v,go:()=>{run=true;requestAnimationFrame(loop)}};
 
-JAULA.wc={WC,CFG,wcResult,wcFire,wcStart,wcStop,wcCalStart,wcOpen,wcFight};
+JAULA.wc={WC,CFG,wcResult,wcFire,wcStart,wcStop,wcCalStart,wcOpen,wcFight,wcTeachGo,wcTeachNext,wcTeachEnd,wcProfReset,WTE};
 // pantalla completa (y horizontal cuando el sistema lo permite)
 {const d=document,el=d.documentElement,ok=!!(d.fullscreenEnabled||d.webkitFullscreenEnabled)&&!!(el.requestFullscreen||el.webkitRequestFullscreen),on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),
  lbl=()=>{const t=on()?'Salir':'Pantalla completa';$('fs').querySelector('span').textContent=t;$('fs').setAttribute('aria-label',t);$('bFs').textContent=on()?'Salir':'Pantalla'},
@@ -2761,6 +2861,9 @@ requestAnimationFrame(loop)}
 #wcS.ok::before,#wcT.ok::before{background:#4be07a;box-shadow:0 0 8px #4be07a}#wcS.w::before,#wcT.w::before{background:#ffc43a;animation:wcBl 1s infinite}
 @keyframes wcBl{50%{opacity:.3}}
 #wcA,#wcA2{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:900 30px/1 "Big Shoulders Display",Impact,sans-serif;color:#ffd45e;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;text-transform:uppercase;pointer-events:none}
+#wcTe{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:8px 10px;text-align:center;background:linear-gradient(#0000 45%,#000c);pointer-events:none}#wcTe[hidden]{display:none}
+#wcTe b{font:900 34px/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;color:#ffffffb0}#wcTe.go b{color:#ffd45e}#wcTe span{font-weight:700;font-size:16px}#wcTe i{font-style:normal;font-weight:800;letter-spacing:2px;color:#4be07a}
+#wcPf{margin:8px 0 0;font-size:14px;color:#f1e6e2}#wcV.gUp{border-color:#4be07a}#wcV.gLow{border-color:#ff9a3c}
 #wcMsg{min-height:0;margin:0 0 8px;color:#ffd45e;font-weight:700}#wcMsg:empty{display:none}
 #wcP .row{margin-top:8px}#wcP .b:disabled{opacity:.45}
 #wcP .lb{margin-top:14px;font-weight:700}
