@@ -2615,7 +2615,9 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  let fire=null;
  for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/(c.bl[0]+c.bl[1]),x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u,eh=q.e[1]/u,fx=-q.fd[0]*o,fy=q.fd[1];
   // brazo tapado (ni codo ni muñeca se ven bien) más de 0,15 s: lo que el detector imagina mientras tanto no cuenta, y al reaparecer se empieza de cero
-  {const v_=WC.pv.v,hid=v_[13+sd]<.5&&v_[15+sd]<.5;if(!hid){if(h.hd&&t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[];h.hd=0}else if(!h.hd)h.hd=t;else if(t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[]}
+  {const v_=WC.pv.v,hid=v_[13+sd]<.5&&v_[15+sd]<.5;if(!hid){if(h.hd&&t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[];h.hd=0}else if(!h.hd)h.hd=t;else if(t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[]
+   // igual si solo el codo estuvo tapado: al volver a verse salta a su sitio de golpe
+   if(v_[13+sd]<.5){if(!h.he)h.he=t}else{if(h.he&&t-h.he>.15&&h.hs)h.hs.length=0,h.vs=[];h.he=0}}
   const H_=h.hs||(h.hs=[]);H_.push({t,x,y,z,st});while(H_.length&&t-H_[0].t>.42)H_.shift();
   // un fotograma suelto fuera de sitio (la mano salta y vuelve al mismo punto) se corrige: ninguna mano real va y viene tan deprisa
   {const n=H_.length;if(n>2){const a=H_[n-3],b=H_[n-2],c_=H_[n-1],D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),ab=D(a,b);if(ab>.07&&D(b,c_)>.06&&D(a,c_)<ab*(c_.t-a.t<.09?.45:c_.t-a.t<.16?.25:0))for(const k of['x','y','z','st'])b[k]=(a[k]+c_[k])/2}}
