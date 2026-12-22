@@ -603,7 +603,7 @@ function sWork(){if(!sJobs){sJobs=[];for(const n of['jab','cross','hook','upper'
    sJobs.push(()=>{let A=L,B=Q;if(xf){const x=xf*A_C|0,m=L.length-x,lp=C=>{const o=C.slice(0,m);for(let i=0;i<x;i++){const u=i/x;o[i]=C[i]*Math.sin(u*PI/2)+C[m+i]*Math.cos(u*PI/2)}return o};A=lp(L);B=lp(Q)}let pk=0,e=0;for(const C of[A,B])for(let i=0;i<C.length;i++){pk=Math.max(pk,Math.abs(C[i]));e+=C[i]*C[i]}const g=Math.min(.16/Math.sqrt(e/A.length/2),1.3/pk);for(const C of[A,B]){for(let i=0;i<C.length;i++)C[i]=Math.tanh(C[i]*g);if(!xf)for(let i=0;i<480;i++)C[C.length-1-i]*=i/480}CRW[n]=[A,B]})}
   for(const n in GEN)for(let i=0;i<GEN[n][0];i++)sJobs.push(()=>sGet(n,i));sJobs.reverse()}
  const t0=performance.now();while(sJobs.length&&performance.now()-t0<7)sJobs.pop()();sJt=sJobs.length?setTimeout(sWork,mode=='fight'?34:12):-1}
-const audio=()=>{if(AC){if(AC.state!='running'&&!document.hidden)AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});mas=AC.createGain();mas.gain.value=snd?.8:0;
+const audio=()=>{if(AC){if(AC.state!='running'&&!document.hidden)AC.resume();return}try{if(snd&&navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}AC=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});if(AC.state!='running')AC.resume();mas=AC.createGain();mas.gain.value=snd?.8:0;
  const cp=AC.createDynamicsCompressor(),po=AC.createGain(),sh=AC.createWaveShaper(),cu=new Float32Array(1025);cp.threshold.value=-15;cp.knee.value=12;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.16;po.gain.value=.95;
  for(let i=0;i<1025;i++){const x=i/512-1,a=Math.abs(x);cu[i]=Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27))}sh.curve=cu;mas.connect(cp).connect(po).connect(sh).connect(AC.destination);
  for(const n of['fx','pub','mus'])(BUS[n]=AC.createGain()).connect(mas);
@@ -676,6 +676,8 @@ function sndTick(d){if(!AC||AC.state!='running')return;S_.hy=Math.max(0,S_.hy-d*
  if(!S_.bed&&CRW.bajo&&CRW.alto)S_.bed=['bajo','alto'].map((n,i)=>{const s=AC.createBufferSource(),g=AC.createGain(),W=CRW[n];s.buffer=W.b||(W.b=sPack(W,A_C));s.loop=true;g.gain.value=0;s.connect(g).connect(BUS.pub);s.start(t,i*2);return g});if(!S_.bed)return;
  const D=sGen(),af=t<S_.af?Math.min(1,(S_.af-t)/4):0,wk=PRE&&PRE.wk?.62:0,e=mode=='menu'?0:cl(Math.max(ex*.7,S_.hy*.85,af*.85,wk)*(rep?.6:1)*(cxSel?.5:1));
  S_.bed[0].gain.setTargetAtTime(D*(.2+.16*e),t,.3);S_.bed[1].gain.setTargetAtTime(D*.75*Math.pow(e,1.25),t,e>(S_.e0||0)?.12:.7);S_.e0=e;}
+// en el celular el sistema puede suspender el audio (llamada, pantalla apagada): el siguiente toque lo recupera
+for(const e of['pointerdown','touchend','keydown'])addEventListener(e,()=>{if(AC&&AC.state!='running'&&!document.hidden)AC.resume()},true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 
 // ---------- peleadores
