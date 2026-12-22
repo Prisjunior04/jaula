@@ -4,4 +4,4 @@ Juego de boxeo en el navegador. Ábrelo desde GitHub Pages para usar el modo cá
 
 Incluye MediaPipe Tasks Vision (Apache 2.0), ver cam/MEDIAPIPE_README.md.
 
-La forma de los brazos se ajustó sobre la malla base de [MakeHuman](https://github.com/makehumancommunity/makehuman) (recursos CC0).
+La forma de los brazos y la cabeza se ajustó sobre la malla base de [MakeHuman](https://github.com/makehumancommunity/makehuman) (recursos CC0).
