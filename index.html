@@ -360,12 +360,12 @@ void main(){vec3 n=normalize(vN),p=vR;float ax=abs(p.x);vec3 a=uSk;float g=.24+u
   float fr=S(.03,.06,p.z);vec2 e=vec2(ax-.031,p.y-1.694);a.r*=1.+.07*fr*S(.035,.0,length(vec2(ax-.045,p.y-1.665)));
   float so=S(.034,.012,length(e*vec2(.9,1.2)))*fr;a*=1.-.2*so;
   float lid=S(.0022,.0008,abs(length(e*vec2(1.,3.4)+vec2(0.,.001))-.0148))*step(-.0015,e.y)*fr;
-  if(length(e*vec2(1.,e.y>0.?3.9:3.2)+vec2(0.,.001))<.0138&&fr>.5){a=mix(vec3(.30,.265,.25),vec3(.27,.14,.12),S(.006,.0135,abs(e.x)));float ir=length(e-vec2(-.0005,.0008));vec3 iy=uEy*(.7+.9*S(.0075,.0035,ir)*(.6+.4*ns(vec2(atan(e.y,e.x)*9.,ir*300.))));iy*=mix(.25,1.,S(.0078,.0066,ir));a=mix(a,iy,S(.0082,.0074,ir));a=mix(a,vec3(.006),S(.0036,.0031,ir));a+=vec3(1.1)*S(.0013,.0007,length(vec2(p.x-sign(p.x)*.031,p.y-1.694)-vec2(.0022,.0028)));a*=mix(.16,1.,S(.0042,.0002,e.y));g=.5;h=0.;skin=0.;}
+  if(length(e*vec2(1.,e.y>0.?3.9:3.2)+vec2(0.,.001))<.0138&&fr>.5){a=mix(vec3(.30,.265,.25),vec3(.27,.14,.12),S(.006,.0135,abs(e.x)));float ir=length(e-vec2(-.0005,.0008));vec3 iy=uEy*(.7+.9*S(.0075,.0035,ir)*(.6+.4*ns(vec2(atan(e.y,e.x)*9.,ir*300.))));iy*=mix(.25,1.,S(.0078,.0066,ir));a=mix(a,iy,S(.0082,.0074,ir));a=mix(a,vec3(.006),S(.0036,.0031,ir));a+=vec3(1.1)*S(.0013,.0007,length(vec2(p.x-sign(p.x)*.031,p.y-1.694)-vec2(.0022,.0028)));a*=mix(.16,1.,S(.0042,.0002,e.y));g=.10;h=0.;skin=0.;}
   a*=1.-.88*lid;a*=1.-.22*S(.0035,.0,abs(length(e*vec2(1.,2.1)+vec2(0.,-.002))-.0215))*step(.0,e.y)*fr;
   float br=S(.0075,.003,abs(p.y-1.7175+abs(ax-.034)*abs(ax-.034)*6.))*S(.008,.014,ax)*S(.06,.05,ax)*fr;{float bh=ns(vec2((p.y+ax*.9)*230.,(ax-p.y*.9)*1100.)),bq=(ax-.034)*(ax-.034);br=S(.0068,.0018,abs(p.y-1.7152+bq*4.5-(ax-.034)*.10)*(1.+max(0.,ax-.036)*24.)*.86)*S(.010,.018,ax)*S(.060,.050,ax)*fr;a=mix(a,min(uHC,vec3(.16,.11,.08))*.55,br*S(.18,.62,bh+br*.35)*.93);}
-  float lp=S(.0105,.007,abs(p.y-1.632))*S(.028,.02,ax)*fr;a=mix(a,a*vec3(.90,.60,.57),lp*(.75+.25*ns(vec2(p.x*900.,p.y*120.))));g=mix(g,.34,lp*S(1.634,1.628,p.y));a*=1.-.78*S(.0019,.0005,abs(p.y-1.632-.0012*cos(p.x*150.)))*S(.027,.018,ax)*fr;h-=.001*S(.004,0.,abs(ax-.03-(1.672-p.y)*.35))*S(1.64,1.66,p.y)*S(1.685,1.67,p.y)*fr;
+  float lp=S(.0105,.007,abs(p.y-1.632))*S(.028,.02,ax)*fr;a=mix(a,a*vec3(.90,.60,.57),lp*(.75+.25*ns(vec2(p.x*900.,p.y*120.))));g=mix(g,.34,lp*S(1.634,1.628,p.y));a*=1.-.78*S(.0019,.0005,abs(p.y-1.632-.0012*cos(p.x*150.)))*S(.027,.018,ax)*fr;
   a*=1.-.45*S(.0045,.002,length(vec2(ax-.0085,(p.y-1.6575)*1.4)))*S(.08,.095,p.z);
-  float hl=p.y-1.7265-p.z*.7,cap=S(-.0035,.0035,hl+.009*(ns(vec2(atan(p.x,p.z)*70.,p.y*60.))-.5)+.006*(ns(vec2(atan(p.x,p.z)*190.,p.y*140.))-.5));cap*=mix(.62,1.,S(.0,.022,hl));int hs=int(uHS+.5);float hr=hs==0?cap*.2:hs==3?cap*mix(.4,1.,S(.034,.024,ax)):hs==1?cap*mix(.72,.97,S(1.72,1.76,p.y)):hs==8?cap*mix(.5,.98,S(1.70,1.765,p.y)):cap*.97;
+  float hl=p.y-1.7265-p.z*.7,cap=S(-.0035,.0035,hl+.009*(ns(vec2(atan(p.x,p.z)*70.,p.y*60.))-.5)+.006*(ns(vec2(atan(p.x,p.z)*190.,p.y*140.))-.5));cap*=mix(uHS<1.5?.66:.93,1.,S(.0,.02,hl));int hs=int(uHS+.5);float hr=hs==0?cap*.2:hs==3?cap*mix(.4,1.,S(.034,.024,ax)):hs==1?cap*mix(.72,.97,S(1.72,1.76,p.y)):hs==8?cap*mix(.5,.98,S(1.70,1.765,p.y)):cap*.97;
   vec3 hc=uHC*(.55+.8*ns(hs==6?p.xz*vec2(420.,30.):hs==4?p.xz*110.:hs==8?vec2(p.x*330.,p.z*45.+p.y*60.):p.xz*300.));if(hs==5){float s=abs(sin(p.x*150.));hc*=.35+.9*s;hr=cap*mix(.45,1.,s);h+=.002*abs(sin(p.z*190.+p.y*190.))*cap;}
   a=mix(a,hc,hr);if(hr>.5){g=hs==6?.5:.2;skin=0.;}
   float y2=p.y+max(0.,.05-p.z)*-.25,bd=S(1.668,1.652,y2)*S(1.566,1.58,p.y)*S(-.02,.0,p.z)*(1.-lp);bd*=1.-S(.0,.006,p.y-1.655)*S(.028,.02,ax);
@@ -475,12 +475,24 @@ const MSC=new Float32Array(POS.length/3);{const b=(x,c,r)=>{const u=cl(1-Math.ab
 const hs_=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507)+0x6D2B79F5|0;h^=h>>>13;return((h>>>0)%10000)/5000-1}};
 const FC0=Array(12).fill(0),fcOf=c=>{if(c.fc)return c.fc;if(c.yo||c.cs||c.al||!c.n)return FC0;const r=hs_(c.id||c.n);return FC0.map((_,i)=>+(r()*(i==11?.5:.75)).toFixed(2))};
 const anOf=c=>{if(c.an)return c.an;if(c.yo||c.cs||c.al||!c.n)return{};const r=hs_((c.id||c.n)+'+'),o={};for(const k of['de','la','tr','pe','ab','bi','ti','fo','pi','nk'])o[k]=+(r()*.45).toFixed(2);return o};
-function sculp(c,b,P,ao){const A={de:0,la:0,tr:0,pe:0,ab:0,bi:0,ti:0,fo:0,pi:0,nk:0,df:0,ci:0,...anOf(c)},F_=fcOf(c),H=NVX/2,
+// costado y pliegue de la axila: zona que se alisa (difusión sobre la malla) para que las costillas no formen un bulto
+const RIB=(()=>{const H=POS.length/6,w=new Float32Array(H),E=[],ids=[];for(let i=0;i<H;i++){if(AO[i]>1.5)continue;const X=RP[i*3],y=RP[i*3+1],z=RP[i*3+2],t=(X-.2)*q-(y-1.44)*q;w[i]=ss(.080,.118,X)*ss(1.09,1.16,y)*ss(1.47,1.40,y)*ss(-.075,-.03,z)*ss(.035,-.015,t);if(w[i]>0)ids.push(i)}
+ for(let i=0;i<IDX.length/2;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){const u=IDX[i+a],v=IDX[i+b];if(u<H&&v<H&&PTS[u]==PTS[v]&&(w[u]>0||w[v]>0))E.push(u,v)}return{w,E:new Uint32Array(E),ids}})();
+function sculp(c,b,P,ao,fl){
+ {const{w,E,ids}=RIB,H=NVX/2,A=new Float32Array(H*3),n=new Uint16Array(H);for(let e=0;e<E.length;e++)n[E[e]]++;for(let k=0;k<24;k++){for(const i of ids)A[i*3]=A[i*3+1]=A[i*3+2]=0;for(let e=0;e<E.length;e+=2){const a=E[e]*3,d=E[e+1]*3;for(let c=0;c<3;c++){A[a+c]+=P[d+c];A[d+c]+=P[a+c]}}for(const i of ids)if(n[i]){const m=.7*w[i];for(let c=0;c<3;c++)P[i*3+c]+=(A[i*3+c]/n[i]-P[i*3+c])*m}}
+  for(const i of ids){const a=i*3,d=(i+H)*3;P[d]=-P[a];P[d+1]=P[a+1];P[d+2]=P[a+2];fl[i]=fl[i+H]=w[i]}}
+const A={de:0,la:0,tr:0,pe:0,ab:0,bi:0,ti:0,fo:0,pi:0,nk:0,df:0,ci:0,...anOf(c)},F_=fcOf(c),H=NVX/2,
  B=(x,c,r)=>{const u=1-Math.abs(x-c)/r;return u<=0?0:u*u*(3-2*u)},sm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)},gg=(d,r)=>Math.exp(-d*d/(r*r)),
  sg=(x,y,z,a,e)=>{const u=e[0]-a[0],v=e[1]-a[1],w=e[2]-a[2],X=x-a[0],Y=y-a[1],Z=z-a[2],t=cl((X*u+Y*v+Z*w)/(u*u+v*v+w*w));return Math.hypot(X-u*t,Y-v*t,Z-w*t)},pt=(x,y,z,a,r)=>{const X=x-a[0],Y=y-a[1],Z=z-a[2];return Math.exp(-(X*X+Y*Y+Z*Z)/(r*r))},
  fat=cl(Math.max(0,b[2]+.1)*.75+b[4]*.35),df=cl(1-fat+A.df*.5,.12,1.35),vol=(g,k)=>cl((.62+.38*g)*(1+(A[k]||0)),.25,2),aM=vol(b[0],''),
  de=vol(b[0],'de'),bi=vol(b[0],'bi'),ti=vol(b[0],'ti'),fo=vol(b[0],'fo'),la=vol(b[1],'la'),tr=vol(b[1],'tr'),pe=vol(b[1],'pe'),ab=vol(.4,'ab'),pi=vol(b[3],'pi');
- for(let i=0;i<H;i++){if(AO[i]>1.5)continue;const j=i*3,X=RP[j],y=RP[j+1],z=RP[j+2];let d=0,g=0,vx=0,vy=0,vz=0;
+ // caja torácica continua: radio del tronco por ángulo y altura, suavizado; del dorsal a la cintura baja en línea limpia (sin globos en el pecho ni caja en las costillas); el músculo va encima
+ const GX=27,GY=60,gz=new Float32Array(GX*GY),gw=new Float32Array(GX*GY),gh=new Float32Array(GX*GY),AS=12;
+ for(let i=0;i<H;i++){if(AO[i]>1.5)continue;const X=RP[i*3],y=RP[i*3+1],z=RP[i*3+2];if(y<1||y>1.59||X>.2||(X-.2)*q-(y-1.44)*q>.02)continue;const u=Math.round(Math.atan2(X,z)*AS);if(u>=GX)continue;const k=Math.round(y*100-100)*GX+u;gz[k]+=Math.hypot(P[i*3],P[i*3+2]);gw[k]++}
+ for(let v=0;v<GY;v++)for(let u=0;u<GX;u++){let a=0,w=0;for(let e=-10;e<=10;e++)for(let r=-3;r<=3;r++){const U=Math.abs(u+r),V_=v+e;if(U>=GX||V_<0||V_>=GY||!gw[V_*GX+U])continue;const k=V_*GX+U,W=Math.exp(-e*e/26-r*r/2.2);a+=gz[k]/gw[k]*W;w+=W}gh[v*GX+u]=w?a/w:0}
+ for(let u=0;u<GX;u++){const k=.82*sm(.45,.85,u/AS),r0=gh[9*GX+u],r1=gh[37*GX+u];if(k>0&&r0&&r1)for(let v=9;v<=37;v++){const x=(v-9)/28;gh[v*GX+u]+=(r0+(r1-r0)*(x*x*.35+x*.65)-gh[v*GX+u])*k*sm(0,.12,x)*sm(1,.88,x)}}
+ const hgt=(th,y)=>{const a=cl(th*AS,0,GX-1.001),b=cl(y*100-100,0,GY-1.001),u=a|0,v=b|0,m=a-u,n=b-v,k=v*GX+u;return(gh[k]*(1-m)+gh[k+1]*m)*(1-n)+(gh[k+GX]*(1-m)+gh[k+GX+1]*m)*n};
+ for(let i=0;i<H;i++){if(AO[i]>1.5)continue;const j=i*3,X=RP[j],y=RP[j+1],z=RP[j+2];let d=0,g=0,vx=0,vy=0,vz=0,ab_=0;
   const t=(X-.2)*q-(y-1.44)*q,o=(X-.2)*q+(y-1.44)*q,arm=X>.19&&y>.9&&t<.52;
   if(X>.13&&y>.9&&t>-.06&&t<.52){const on=sm(-.05,.0,t),F=sm(-.004,.026,z),K=sm(.004,-.026,z),U=sm(-.01,.03,o),Dn=sm(.01,-.03,o);
    // deltoides: tres cabezas con su inserción en punta
@@ -495,29 +507,31 @@ function sculp(c,b,P,ao){const A={de:0,la:0,tr:0,pe:0,ab:0,bi:0,ti:0,fo:0,pi:0,n
    d+=fo*.0065*B(t,.345,.075)*sm(-.015,.02,z)*U+fo*.0060*B(t,.36,.095)*Dn+fo*.0040*B(t,.375,.10)*K;{const e=B(t,.375,.095)*(gg(o-.003,.0065)*F+gg(o-.012,.0065)*K*.8)*df;d-=.0020*e;g+=e*.45}
    {const e=B(t,.292,.022)*F*gg(o,.022);d-=.0018*e;g+=e*.35}d+=.0022*gg(t-.295,.018)*gg(o+.020,.016)*K;d-=.0015*B(t,.47,.05)}
   if(X<.215&&y>.98&&y<1.62&&!(t>.05)){const F=sm(.01,.05,z),K=sm(.0,-.04,z),nX=X;
-   // pecho: volumen alto y bajo, borde inferior, esternón y línea con el hombro
-   d+=pe*(.0055*B(y,1.375,.075)*B(X,.085,.085)*F+.0032*B(y,1.435,.045)*B(X,.075,.075)*F);
-   {const lb=1.318+.9*Math.max(0,X-.07)*Math.max(0,X-.07)*8+.012*sm(.05,.0,X),e=gg(y-lb,.0085)*B(X,.075,.085)*F*(.45+.55*df);d-=.0036*e*Math.min(1.3,pe);g+=e*.6}
-   {const e=gg(X,.0075)*sm(1.30,1.34,y)*sm(1.475,1.44,y)*F;d-=.0030*e*pe;g+=e*.55}
-   {const e=gg(sg(X,y,0,[.128,1.468,0],[.172,1.395,0]),.0085)*F*df;d-=.0032*e;g+=e*.5}
+   // pecho: placa plana y ancha pegada a la caja torácica, borde inferior suave que sube hacia la axila
+   {const th=Math.atan2(X,z),w=.88*sm(1.95,1.5,th)*sm(1.045,1.09,y)*sm(1.50-.09*sm(.7,1.2,th),1.455-.10*sm(.7,1.2,th),y)*sm(.03,-.02,t);if(w>0){const r=Math.hypot(P[j],P[j+2])||1,h=(hgt(th,y)-r)*w/r;vx+=P[j]*h;vz+=P[j+2]*h;ab_=Math.min(1,w*1.14)}}
+   const lb=1.320+7*Math.max(0,X-.075)*Math.max(0,X-.075)+.016*sm(.045,.0,X);d+=pe*.0058*sm(lb-.012,lb+.016,y)*sm(1.475,1.40,y)*sm(.004,.026,X)*sm(.165,.125,X)*F;
+   {const e=gg(y-lb+.005,.0085)*sm(.012,.04,X)*sm(.150,.115,X)*F;d-=.0010*e;g+=e*(.16+.14*df)}
+   {const e=gg(X,.0065)*sm(1.325,1.36,y)*sm(1.47,1.43,y)*F;d-=.0014*e*pe;g+=e*.26}
+   {const e=B(y,1.40,.055)*sm(.02,.045,X)*sm(.135,.10,X)*F*df,st=Math.sin((y-1.40+(X-.07)*.32)*PI/.0085+Math.sin(X*55)*.8);d+=.00045*st*e;g+=e*.05*Math.max(0,-st)}
+   {const e=gg(sg(X,y,0,[.128,1.468,0],[.172,1.395,0]),.0085)*F*df;d-=.0022*e;g+=e*.34}
    d+=.0026*gg(y-(1.476+.10*X),.0065)*B(X,.075,.08)*sm(.0,.04,z);{const e=gg(y-(1.459+.10*X),.007)*B(X,.075,.07)*F*df;d-=.0018*e;g+=e*.3}
    // recto abdominal: cuatro filas, línea alba y semilunar
    if(z>0&&y<1.32){const m=sm(.02,.06,z),e0=gg(X,.0048)*sm(1.04,1.07,y)*sm(1.315,1.29,y)*m,xl=.071+.05*(y-1.18),e1=gg(X-xl,.0085)*sm(1.05,1.08,y)*sm(1.31,1.285,y)*m;let e2=0,bu=0;for(const r of[1.108,1.176,1.243])e2=Math.max(e2,gg(y-r-.004*Math.cos(X*40),.0062));e2*=sm(xl,.050,X)*m*sm(.0,.006,X);for(const r of[1.073,1.142,1.210,1.274])bu=Math.max(bu,B(y,r,.036));bu*=B(X,.036,.036)*m;
-    d+=ab*df*.0052*bu-df*(.0026*e0+.0030*e1+.0032*e2);g+=df*(e0*.5+e1*.45+e2*.55)}
+    d+=ab*df*.0050*bu-df*(.0014*e0+.0016*e1+.0021*e2);g+=df*(e0*.24+e1*.20+e2*.32)}
    // serrato y oblicuos
    if(X>.095&&y>1.05&&y<1.35){const w=sm(.105,.128,X)*sm(-.045,-.01,z)*sm(.085,.05,z),u=y+(z-.03)*.9,k=w*sm(1.185,1.205,y)*sm(1.335,1.315,y),st=Math.sin((u-1.19)*PI/.0165);d+=df*.0021*st*k*la;g+=df*.42*k*Math.max(0,-st);
     d+=.0040*B(y,1.105,.06)*sm(.085,.12,X)*sm(-.05,.0,z)*ab;{const e=gg(sg(X,y,0,[.148,1.075,0],[.075,1.0,0]),.009)*F*df;d-=.0030*e;g+=e*.4}}
    vx-=(.004+.010*A.ci)*B(y,1.13,.10)*sm(.06,.14,X);
    // espalda: columna, erectores, trapecio, romboides, escápula, redondo y dorsal en V
    if(z<.02){const kz=K,e=gg(X,.0085)*sm(1.03,1.06,y)*sm(1.50,1.44,y)*kz;d-=.0044*e;g+=e*.6;d+=tr*.0060*B(X,.034,.027)*B(y,1.12,.13)*kz;{const h=gg(X-.066,.010)*B(y,1.12,.10)*kz*df;d-=.0020*h;g+=h*.35}
-    const ty=1.255+.0,tw=.012+.42*Math.max(0,y-ty),tm=sm(tw+.006,tw-.012,X)*sm(1.255,1.31,y)*sm(1.53,1.47,y)*kz;d+=tr*.0044*tm;{const h=gg(X-tw,.0075)*sm(1.27,1.31,y)*sm(1.455,1.42,y)*kz*df;d-=.0030*h;g+=h*.5}
+    const ty=1.255+.0,tw=.012+.42*Math.max(0,y-ty),tm=sm(tw+.006,tw-.012,X)*sm(1.255,1.31,y)*sm(1.53,1.47,y)*kz;d+=tr*.0044*tm;{const h=gg(X-tw,.0075)*sm(1.27,1.31,y)*sm(1.455,1.42,y)*kz*df;d-=.0019*h;g+=h*.26}
     d+=la*.0062*pt(X,y,0,[.118,1.408,0],.034)*kz;d+=la*.0050*pt(X,y,0,[.150,1.372,0],.022)*kz;{const h=gg(sg(X,y,0,[.082,1.372,0],[.158,1.345,0]),.0085)*kz*df;d-=.0036*h;g+=h*.55}{const h=gg(sg(X,y,0,[.135,1.45,0],[.165,1.40,0]),.008)*kz*df;d-=.0026*h;g+=h*.45}
-    d+=la*.0075*B(y,1.285,.095)*B(X,.125,.062)*sm(.03,-.02,z);vx+=la*.0085*B(y,1.315,.105)*sm(.10,.16,X);{const h=gg(sg(X,y,0,[.050,1.10,0],[.125,1.215,0]),.0095)*kz*df;d-=.0026*h;g+=h*.4}}
+    d+=la*.0075*B(y,1.285,.095)*B(X,.125,.062)*sm(.03,-.02,z);vx+=la*.0050*B(y,1.325,.105)*sm(.10,.16,X);{const h=gg(sg(X,y,0,[.050,1.10,0],[.125,1.215,0]),.0095)*kz*df;d-=.0026*h;g+=h*.4}}
    // trapecio alto (acorta visualmente el cuello)
    d+=tr*.0085*gg(sg(X,y,z,[.050,1.575,-.028],[.150,1.507,-.022]),.034)}
   // cuello: esternocleidomastoideo, hueco supraesternal, nuez y grosor
   if(X<.11&&y>1.46&&y<1.66){const nb=B(y,1.55,.085)*sm(.10,.07,X);const kn_=.045+.075*cl(b[1]*.6+.2)+.11*A.nk;vx+=X*kn_*nb;vz+=(z+.01)*kn_*.7*nb;const s=sg(X,y,z,[.060,1.632,-.022],[.016,1.492,.046]);d+=.0042*gg(s,.0115)*nb*(.5+.5*df)*1.6;{const e=gg(s-.019,.006)*sm(.0,.02,z)*nb*df;d-=.0014*e;g+=e*.35}
-   {const e=pt(X,y,z,[0,1.488,.052],.013);d-=.0040*e;g+=e*.4}d+=.0028*pt(X,y,z,[0,1.552,.050],.011)}
+   {const e=pt(X,y,z,[0,1.488,.052],.013);d-=.0040*e;g+=e*.4}d+=.0012*pt(X,y,z,[0,1.552,.050],.011)}
   if(y>1.46)vy-=.014*sm(1.475,1.57,y)*(y>1.6?1:sm(.19,.07,X));
   // rostro
   if(y>1.56&&X<.105){const F=sm(.02,.06,z),[br,ck,ho,jw,cn,nw,nb,lp,sk,fh,er]=F_;
@@ -534,9 +548,9 @@ function sculp(c,b,P,ao){const A={de:0,la:0,tr:0,pe:0,ab:0,bi:0,ti:0,fo:0,pi:0,n
   // piernas: cuádriceps en lágrima, rodilla, gemelos y tibia
   if(y<.66&&X<.27&&y>.08){const F=sm(-.005,.03,z),K=sm(.0,-.03,z);d+=pi*(.0085*pt(X,y,0,[.092,.560,0],.034)*F+.0065*pt(X,y,0,[.170,.592,0],.040)*sm(-.03,.02,z)+.0050*B(y,.63,.08)*F*B(X,.13,.035)+.0060*B(y,.60,.09)*K);
    {const e=(gg(X-.108,.007)+gg(X-.152,.007))*B(y,.585,.05)*F*df;d-=.0020*e;g+=e*.35}d+=.0030*pt(X,y,0,[.130,.505,0],.022)*F;{const e=(pt(X,y,0,[.103,.488,0],.014)+pt(X,y,0,[.158,.488,0],.014))*F;d-=.0028*e;g+=e*.35}d+=.0016*gg(X-.13,.010)*B(y,.452,.03)*F;
-   d+=pi*(.0092*pt(X,y,0,[.098,.372,0],.050)*sm(.012,-.03,z)+.0082*pt(X,y,0,[.172,.392,0],.045)*sm(.012,-.03,z));{const e=gg(X-.136,.007)*B(y,.375,.08)*K*df;d-=.0030*e;g+=e*.45}{const e=gg(sg(X,y,0,[.085,.305,0],[.138,.275,0]),.009)*K*df+gg(sg(X,y,0,[.138,.275,0],[.185,.325,0]),.009)*K*df;d-=.0024*e;g+=e*.35}
+   d+=Math.min(1.15,pi)*(.0078*pt(X,y,0,[.098,.372,0],.050)*sm(.012,-.03,z)+.0068*pt(X,y,0,[.172,.392,0],.045)*sm(.012,-.03,z));{const e=gg(X-.136,.007)*B(y,.375,.08)*K*df;d-=.0030*e;g+=e*.45}{const e=gg(sg(X,y,0,[.085,.305,0],[.138,.275,0]),.009)*K*df+gg(sg(X,y,0,[.138,.275,0],[.185,.325,0]),.009)*K*df;d-=.0024*e;g+=e*.35}
    d+=pi*.0036*B(y,.34,.13)*gg(X-.158,.016)*F;{const e=gg(X-.139,.0045)*B(y,.31,.14)*F*df;d-=.0010*e;g+=e*.22}d-=.0025*B(y,.17,.07)*sm(-.0,-.03,z)*(gg(X-.12,.012)+gg(X-.172,.012))}
-  if(!d&&!vx&&!vy&&!vz)continue;const G=1-Math.min(.62,g*.8),J=(i+H)*3,cr=y>1.6?F_[11]*.0042*B(X,0,.02)*B(y,1.679,.022)*sm(.07,.09,z):0,nx=MN[j],ny=MN[j+1],nz_=MN[j+2];
+  if(!d&&!vx&&!vy&&!vz)continue;if(fl[i]>ab_)ab_=fl[i];if(ab_>0){fl[i]=fl[i+H]=ab_;const u=ao[i]+(1-ao[i])*.62*ab_;ao[i]=ao[i+H]=u}const G=1-Math.min(.62,g*.8),J=(i+H)*3,cr=y>1.6?F_[11]*.0042*B(X,0,.02)*B(y,1.679,.022)*sm(.07,.09,z):0,nx=MN[j],ny=MN[j+1],nz_=MN[j+2];
   P[j]+=nx*d+vx+cr;P[j+1]+=ny*d+vy;P[j+2]+=nz_*d+vz;P[J]-=nx*d+vx-cr;P[J+1]+=ny*d+vy;P[J+2]+=nz_*d+vz;ao[i]*=G;ao[i+H]*=G}}
 const NVX=POS.length/3,buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};gl.bindVertexArray(null);
 const bJ=buf(new Uint8Array(JN)),bW=buf(new Float32Array(WT)),IX=new Uint32Array(IDX);
@@ -549,8 +563,8 @@ const fnor=P=>{const o=new Float32Array(NVX*3);for(let i=0;i<IX.length;i+=3){con
 // cada peleador tiene su propia malla: b = [brazos, torso, barriga, piernas, suavidad], tg = pantaloneta ajustada
 const BODIES=new Map();let NB0=null;const B0=[.2,.2,0,.2,.05],kn=(v,a,m)=>v<=a?v:a+(m-a)*Math.tanh((v-a)/(m-a)),bEff=b=>[Math.max(-1.1,kn(b[0],1,1.5)),Math.max(-1.1,kn(b[1],1,1.5)),Math.max(-.8,kn(b[2],1.2,1.75)),Math.max(-1.1,kn(b[3],1,1.5)),cl(b[4],0,1)];
 const bodyOf=c=>{const b=bEff(c.b||B0),tg=c.tg||0,k=b.join()+'|'+tg+'|'+fcOf(c)+'|'+JSON.stringify(anOf(c));let m=BODIES.get(k);if(m){BODIES.delete(k);BODIES.set(k,m);return m}NB0=NB0||fnor(POS);const P=new Float32Array(POS),N=new Float32Array(NOR);
- for(let i=0;i<NVX;i++){const q=i*6,j=i*3;let d=MO[q]*b[0]+MO[q+1]*b[1]+MO[q+2]*b[2]+MO[q+3]*b[3]+MO[q+4]*b[4];if(tg&&AO[i]>1.5)d=d*(1-tg)+(MO[q+5]+d)*tg;d+=MSC[i]*(1-.55*cl(Math.max(b[0],b[1]))-.35*cl(b[2]));P[j]+=MN[j]*d;P[j+1]+=MN[j+1]*d;P[j+2]+=MN[j+2]*d}
- const Ab=new Float32Array(AO);sculp(c,b,P,Ab);const M=fnor(P),sm=cl(b[4]*.8+Math.max(0,b[2])*.2);for(let j=0;j<N.length;j+=3){const x=N[j]+(MN[j]-N[j])*sm+M[j]-NB0[j],y=N[j+1]+(MN[j+1]-N[j+1])*sm+M[j+1]-NB0[j+1],z=N[j+2]+(MN[j+2]-N[j+2])*sm+M[j+2]-NB0[j+2],l=Math.hypot(x,y,z)||1;N[j]=x/l;N[j+1]=y/l;N[j+2]=z/l}
+ for(let i=0;i<NVX;i++){const q=i*6,j=i*3;const y_=RP[j+1],tk=b[1]>0&&AO[i]<1.5&&y_>1.06&&y_<1.50?1-.62*ss(1.06,1.13,y_)*ss(1.50,1.44,y_)*ss(-.05,.0,RP[j+2])*ss(.21,.16,Math.abs(RP[j])):1;let d=MO[q]*b[0]+MO[q+1]*b[1]*tk+MO[q+2]*b[2]+MO[q+3]*b[3]+MO[q+4]*b[4];if(tg&&AO[i]>1.5)d=d*(1-tg)+(MO[q+5]+d)*tg;d+=MSC[i]*(1-.55*cl(Math.max(b[0],b[1]))-.35*cl(b[2]));P[j]+=MN[j]*d;P[j+1]+=MN[j+1]*d;P[j+2]+=MN[j+2]*d}
+ const Ab=new Float32Array(AO);const Fl=new Float32Array(NVX);sculp(c,b,P,Ab,Fl);const M=fnor(P),sm=cl(b[4]*.8+Math.max(0,b[2])*.2);for(let j=0;j<N.length;j+=3){const x=N[j]+(MN[j]-N[j])*sm+M[j]-NB0[j],y=N[j+1]+(MN[j+1]-N[j+1])*sm+M[j+1]-NB0[j+1],z=N[j+2]+(MN[j+2]-N[j+2])*sm+M[j+2]-NB0[j+2],l=Math.hypot(x,y,z)||1,w=Fl[j/3];N[j]=x/l;N[j+1]=y/l;N[j+2]=z/l;if(w>0){const a=N[j]+(M[j]-N[j])*w,e=N[j+1]+(M[j+1]-N[j+1])*w,h=N[j+2]+(M[j+2]-N[j+2])*w,L=Math.hypot(a,e,h)||1;N[j]=a/L;N[j+1]=e/L;N[j+2]=h/L}}
  const a=gl.createVertexArray();gl.bindVertexArray(a);const bs=[buf(P),buf(N),buf(Ab)],bR=m=>0;[[bs[0],3,gl.FLOAT],[bs[1],3,gl.FLOAT],[bJ,4,gl.UNSIGNED_BYTE],[bW,4,gl.FLOAT],[bs[2],1,gl.FLOAT],[BASEP(),3,gl.FLOAT]].forEach(([b,n,t],i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,false,0,0)});if(!BODIES.ix)BODIES.ix=buf(IXA,gl.ELEMENT_ARRAY_BUFFER);else gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,BODIES.ix);gl.bindVertexArray(null);
  m={a,n:IX.length,i:true,bs};BODIES.set(k,m);if(BODIES.size>9){const[k0,o]=BODIES.entries().next().value;gl.deleteVertexArray(o.a);o.bs.forEach(b=>gl.deleteBuffer(b));BODIES.delete(k0)}return m};
 let bP0=null;const BASEP=()=>bP0||(bP0=buf(new Float32Array(RP)));
@@ -866,20 +880,27 @@ const GD={
 const J_='jab',C_='cross',H_='hook',U_='upper';
 const CB=[[J_],[J_,C_],[J_,J_],[C_],[J_,C_,H_],[C_,H_],[H_,C_],[J_,C_,H_,U_],[U_,H_]];
 const RV=[
- {n:'Toño Ladrillo',b:[.5,.3,1.1,.4,.75],hw:0.004,hk:1.02,d:'Torpe pero terco',sk:1,sh:4,hr:0,bd:1,tat:0,pow:.75,spd:.82,chin:1.05,ai:.12,s:.98,g:'clas',f:[.10,.006,.003,.004],fg:[0,.12,-.008,0],m:[.004,.004,.016,.006]},
- {n:'Nico Relámpago',b:[-.9,-.8,-.25,-.7,.1],hw:-0.008,hk:1.01,d:'Manos veloces, poca pegada',sk:0,sh:1,hr:2,bd:0,tat:0,pow:.72,spd:1.12,chin:1.1,ai:.28,s:.97,g:'metr',f:[-.06,-.002,0,-.002],fg:[0,-.06,0,0],m:[-.004,-.005,-.006,-.004]},
- {n:'El Profe Duarte',b:[.1,.1,.4,.1,.5],hw:0,hk:1,d:'Contragolpea todo',sk:2,sh:3,hr:1,bd:1,tat:0,pow:.9,spd:.98,chin:1.3,ai:.45,s:1,g:'clas',ct:1.6,f:[.03,.004,.002,0],fg:[.003,0,0,0],m:[0,.002,.004,0]},
- {n:'Kaiser Voss',b:[1.5,1.2,.25,.7,.25],hw:0.014,hk:0.99,d:'Un gancho que apaga la luz',sk:0,sh:2,hr:3,bd:1,tat:1,pow:1.12,spd:.92,chin:1.4,ai:.5,s:1.04,g:'roca',cb:[[H_],[J_,H_],[C_,H_],[H_,H_]],f:[.12,.003,.005,.004],fg:[.006,.16,0,0],m:[.010,.011,.006,.006],hc:[.45,.26,.07]},
- {n:'Zumbi Araújo',b:[.8,.5,-.35,.6,0],hw:0.005,hk:0.99,d:'Presiona sin cansarse',sk:4,sh:5,hr:5,bd:0,tat:0,pow:.95,spd:1.06,chin:1.4,ai:.66,s:1.01,g:'pres',f:[.02,.007,0,.003],fg:[0,.06,0,0],m:[.005,.004,-.004,.004]},
- {n:'Goliat Rey',b:[1.9,1.4,.2,1.4,.1],hw:0.02,hk:0.97,d:'El campeón invicto',sk:3,sh:10,hr:0,bd:4,tat:1,pow:1.02,spd:1.03,chin:1.5,ai:.82,s:1.06,g:'clas',f:[.10,.006,.006,.003],fg:[.005,.2,.004,0],m:[.012,.014,.008,.008]},
+ {n:'Toño Ladrillo',fc:[.5,-.3,-.7,.9,.5,.9,-.3,.1,.5,-.3,.6,.9],an:{tr:.5,nk:.6,de:.1,fo:.4,pe:-.2,df:-.4,ci:-.5},b:[.5,.3,1.1,.4,.75],hw:0.004,hk:1.02,d:'Torpe pero terco',sk:1,sh:4,hr:0,bd:1,tat:0,pow:.75,spd:.82,chin:1.05,ai:.12,s:.98,g:'clas',f:[.10,.006,.003,.004],fg:[0,.12,-.008,0],m:[.004,.004,.016,.006]},
+ {n:'Nico Relámpago',fc:[-.5,.5,.5,-.6,-.5,-.5,.4,-.1,-.3,.3,.3,0],an:{tr:-.3,nk:-.4,de:.1,bi:-.2,la:-.1,ab:.4,df:.8,ci:.6},b:[-.9,-.8,-.25,-.7,.1],hw:-0.008,hk:1.01,d:'Manos veloces, poca pegada',sk:0,sh:1,hr:2,bd:0,tat:0,pow:.72,spd:1.12,chin:1.1,ai:.28,s:.97,g:'metr',f:[-.06,-.002,0,-.002],fg:[0,-.06,0,0],m:[-.004,-.005,-.006,-.004]},
+ {n:'El Profe Duarte',fc:[.3,.1,.4,.1,.1,.2,.6,-.4,.1,.7,.2,.2],an:{tr:.1,nk:0,la:.2,ab:-.3,fo:.3,df:-.1},b:[.1,.1,.4,.1,.5],hw:0,hk:1,d:'Contragolpea todo',sk:2,sh:3,hr:1,bd:1,tat:0,pow:.9,spd:.98,chin:1.3,ai:.45,s:1,g:'clas',ct:1.6,f:[.03,.004,.002,0],fg:[.003,0,0,0],m:[0,.002,.004,0]},
+ {n:'Kaiser Voss',fc:[.9,.6,.3,1,.8,.1,.5,-.5,.3,-.2,-.2,-.5],an:{de:.35,tr:.6,nk:.7,pe:.1,bi:.3,ti:.4,df:.2},b:[1.5,1.2,.25,.7,.25],hw:0.014,hk:0.99,d:'Un gancho que apaga la luz',sk:0,sh:2,hr:3,bd:1,tat:1,pow:1.12,spd:.92,chin:1.4,ai:.5,s:1.04,g:'roca',cb:[[H_],[J_,H_],[C_,H_],[H_,H_]],f:[.12,.003,.005,.004],fg:[.006,.16,0,0],m:[.010,.011,.006,.006],hc:[.45,.26,.07]},
+ {n:'Zumbi Araújo',fc:[.2,.7,.2,.2,-.1,.9,-.4,.9,-.1,.2,-.4,0],an:{de:.4,la:.4,pi:.4,ab:.4,df:.7,ci:.5},b:[.8,.5,-.35,.6,0],hw:0.005,hk:0.99,d:'Presiona sin cansarse',sk:4,sh:5,hr:5,bd:0,tat:0,pow:.95,spd:1.06,chin:1.4,ai:.66,s:1.01,g:'pres',f:[.02,.007,0,.003],fg:[0,.06,0,0],m:[.005,.004,-.004,.004]},
+ {n:'Goliat Rey',fc:[.8,.5,-.2,.9,.6,.8,0,.7,.4,-.1,-.2,.2],an:{de:.35,tr:.6,nk:.8,bi:.4,ti:.4,la:.3,pi:.3,df:.35,ci:.4},b:[1.9,1.4,.2,1.4,.1],hw:0.02,hk:0.97,d:'El campeón invicto',sk:3,sh:10,hr:0,bd:4,tat:1,pow:1.02,spd:1.03,chin:1.5,ai:.82,s:1.06,g:'clas',f:[.10,.006,.006,.003],fg:[.005,.2,.004,0],m:[.012,.014,.008,.008]},
  // peleadores seleccionables
- {n:'Bruno Salazar',b:[1.2,.9,.5,1.2,.4],hw:0.007,hk:1.02,d:'Boxeador de presión. Ganchos al cuerpo y pasos cortos.',sk:1,sh:6,hr:7,bd:3,tat:0,pow:1.14,spd:1.0,chin:1.42,ai:.6,s:.965,g:'pres',bdy:.42,vol:1.1,x:{hook:1.15},cb:[[J_,H_],[H_,H_],[J_,C_,H_],[H_,U_],[C_,H_,H_]],st:[4,3,5,3],f:[.13,.007,.005,.003],fg:[-.002,.18,-.004,0],m:[.009,.010,.004,.009],hc:[.02,.015,.012],ey:[.13,.07,.03],pat:0},
- {n:'Dante Ferro',b:[-.5,-.4,-.5,-.5,0],hw:0.002,hk:0.97,d:'Zurdo y largo. Te frena con el jab y castiga con la izquierda.',sk:0,sh:8,hr:6,bd:5,tat:0,pow:1.05,spd:1.06,chin:1.25,ai:.6,s:1.055,g:'larg',rg:1.16,rch:1.08,x:{cross:1.14},cb:[[J_],[J_,C_],[J_,J_,C_],[C_],[J_,J_]],st:[3,4,2,4],f:[-.10,.010,.004,.003],fg:[.008,-.05,.006,0],m:[-.003,-.001,-.009,-.005],hc:[.22,.055,.015],ey:[.10,.22,.28],pat:1},
- {n:'Iker Luna',b:[-.4,-.6,-.5,-.3,0],hw:-0.006,hk:1.01,sw:.1,d:'Puro ritmo. Combinaciones largas que no paran.',sk:2,sh:7,hr:4,bd:0,tat:2,pow:.88,spd:1.16,chin:1.32,ai:.6,s:1,g:'metr',vol:1.4,car:1.35,x:{jab:1.15},cb:[[J_,C_],[J_,J_,C_],[J_,C_,H_,C_],[J_,C_,J_,C_],[C_,H_,C_]],st:[2,5,3,5],f:[-.03,.0,-.002,.005],fg:[.0,-.03,0,0],m:[-.001,-.002,-.006,0],hc:[.05,.028,.015],ey:[.10,.05,.02],pat:2},
- {n:'Viktor Dragan',b:[1.8,1.4,.7,1.7,.45],hw:0.018,hk:0.98,d:'Una roca. Espera, aguanta y responde con un solo golpe.',sk:0,sh:2,hr:0,bd:4,tat:1,pow:1.3,spd:.88,chin:1.62,ai:.58,s:1.03,g:'roca',ct:2.2,vol:.7,car:.9,x:{upper:1.1,cross:1.06},cb:[[C_],[H_],[U_],[J_,C_]],st:[5,2,5,2],f:[.10,.008,.008,.006],fg:[.004,.22,-.002,0],m:[.014,.017,.016,.012],hc:[.30,.29,.28],ey:[.16,.2,.2],pat:0},
- {n:'Kofi Asante',b:[.3,.3,-.6,.5,0],hw:0.007,hk:0.98,sw:.1,d:'Manos bajas y cintura de goma. Esquiva y contragolpea.',sk:4,sh:9,hr:3,bd:0,tat:0,pow:.98,spd:1.12,chin:1.15,ai:.62,s:1.02,g:'suel',ct:2.4,hm:1.8,x:{upper:1.1,hook:1.06},cb:[[J_],[C_,H_],[J_,U_],[H_,C_],[U_,H_]],st:[3,5,2,4],f:[-.04,.009,0,.006],fg:[.004,-.02,.004,0],m:[.001,.004,-.011,-.002],hc:[.62,.5,.26],ey:[.06,.03,.015],pat:1},
- {n:'El Jaguar',b:[.7,.8,-.45,.2,0],hw:0.011,hk:0.98,sw:.1,d:'Ataca de cerca. Ganchos y uppercuts rápidos, uno tras otro.',sk:2,sh:2,hr:0,bd:2,tat:4,pow:1.06,spd:1.1,chin:1.24,ai:.62,s:1.03,g:'jagu',rg:.98,vol:1.2,bdy:.28,x:{upper:1.12,hook:1.08},cb:[[J_,H_,U_],[U_,H_],[J_,C_,U_],[H_,U_],[J_,J_,H_]],st:[4,4,3,4],f:[-.05,.004,.006,.006],fg:[.004,-.02,.005,0],m:[.005,.009,-.010,.001],hc:[.03,.022,.018],ey:[.14,.08,.03],pat:4,gl:[.014,.014,.016]},
- {n:'El Navaja',b:[.9,.9,-.45,.5,0],hw:0.012,hk:0.99,d:'Tatuado de pies a cabeza. Paciente y con una derecha que apaga la luz.',sk:2,sh:1,hr:8,bd:1,tat:5,pat:5,tg:1,pow:1.12,spd:1.08,chin:1.35,ai:.62,s:1,g:'clas',ct:1.6,x:{cross:1.12,hook:1.08},cb:[[J_,C_],[C_,H_],[J_,C_,H_],[H_,C_],[J_,U_,H_]],st:[5,4,3,3],f:[0,.0035,.005,.001],fg:[.004,.02,.004,0],m:[.008,.012,-.011,.003],hc:[.02,.015,.012],ey:[.12,.07,.03],gl:[.5,.015,.02]}];
+ {n:'Bruno Salazar',fc:[.4,-.2,-.6,.8,.1,.7,-.2,.3,.5,-.5,.3,-.7],an:{tr:.6,nk:.6,fo:.5,pi:.5,de:.1,df:-.2,ci:-.3},b:[1.2,.9,.5,1.2,.4],hw:0.007,hk:1.02,d:'Boxeador de presión. Ganchos al cuerpo y pasos cortos.',sk:1,sh:6,hr:7,bd:3,tat:0,pow:1.14,spd:1.0,chin:1.42,ai:.6,s:.965,g:'pres',bdy:.42,vol:1.1,x:{hook:1.15},cb:[[J_,H_],[H_,H_],[J_,C_,H_],[H_,U_],[C_,H_,H_]],st:[4,3,5,3],f:[.13,.007,.005,.003],fg:[-.002,.18,-.004,0],m:[.009,.010,.004,.009],hc:[.02,.015,.012],ey:[.13,.07,.03],pat:0},
+ {n:'Dante Ferro',fc:[.1,.7,.9,-.3,.6,-.4,.9,-.5,-.4,.6,.4,.3],an:{nk:-.1,tr:-.2,la:.3,fo:.2,ab:.3,df:.6,ci:.5},b:[-.5,-.4,-.5,-.5,0],hw:0.002,hk:0.97,d:'Zurdo y largo. Te frena con el jab y castiga con la izquierda.',sk:0,sh:8,hr:6,bd:5,tat:0,pow:1.05,spd:1.06,chin:1.25,ai:.6,s:1.055,g:'larg',rg:1.16,rch:1.08,x:{cross:1.14},cb:[[J_],[J_,C_],[J_,J_,C_],[C_],[J_,J_]],st:[3,4,2,4],f:[-.10,.010,.004,.003],fg:[.008,-.05,.006,0],m:[-.003,-.001,-.009,-.005],hc:[.22,.055,.015],ey:[.10,.22,.28],pat:1},
+ {n:'Iker Luna',fc:[-.4,.4,.1,-.3,-.3,.1,.1,.4,-.1,.2,.5,0],an:{de:.2,tr:-.3,nk:-.2,ab:.5,bi:.1,df:.7,ci:.6},b:[-.4,-.6,-.5,-.3,0],hw:-0.006,hk:1.01,sw:.1,d:'Puro ritmo. Combinaciones largas que no paran.',sk:2,sh:7,hr:4,bd:0,tat:2,pow:.88,spd:1.16,chin:1.32,ai:.6,s:1,g:'metr',vol:1.4,car:1.35,x:{jab:1.15},cb:[[J_,C_],[J_,J_,C_],[J_,C_,H_,C_],[J_,C_,J_,C_],[C_,H_,C_]],st:[2,5,3,5],f:[-.03,.0,-.002,.005],fg:[.0,-.03,0,0],m:[-.001,-.002,-.006,0],hc:[.05,.028,.015],ey:[.10,.05,.02],pat:2},
+ {n:'Viktor Dragan',fc:[1,.3,-.3,1,.9,.5,.3,-.4,.6,-.4,.1,.8],an:{tr:.7,nk:.9,fo:.6,de:.2,pi:.4,df:-.1,ci:-.3},b:[1.8,1.4,.7,1.7,.45],hw:0.018,hk:0.98,d:'Una roca. Espera, aguanta y responde con un solo golpe.',sk:0,sh:2,hr:0,bd:4,tat:1,pow:1.3,spd:.88,chin:1.62,ai:.58,s:1.03,g:'roca',ct:2.2,vol:.7,car:.9,x:{upper:1.1,cross:1.06},cb:[[C_],[H_],[U_],[J_,C_]],st:[5,2,5,2],f:[.10,.008,.008,.006],fg:[.004,.22,-.002,0],m:[.014,.017,.016,.012],hc:[.30,.29,.28],ey:[.16,.2,.2],pat:0},
+ {n:'Kofi Asante',fc:[0,.9,.4,-.1,.1,.6,-.1,.8,-.2,.4,-.3,0],an:{de:.4,la:.4,ab:.5,bi:.2,pi:.2,df:.9,ci:.6},b:[.3,.3,-.6,.5,0],hw:0.007,hk:0.98,sw:.1,d:'Manos bajas y cintura de goma. Esquiva y contragolpea.',sk:4,sh:9,hr:3,bd:0,tat:0,pow:.98,spd:1.12,chin:1.15,ai:.62,s:1.02,g:'suel',ct:2.4,hm:1.8,x:{upper:1.1,hook:1.06},cb:[[J_],[C_,H_],[J_,U_],[H_,C_],[U_,H_]],st:[3,5,2,4],f:[-.04,.009,0,.006],fg:[.004,-.02,.004,0],m:[.001,.004,-.011,-.002],hc:[.62,.5,.26],ey:[.06,.03,.015],pat:1},
+ {n:'El Jaguar',fc:[.5,.8,.5,.5,.3,.2,.3,.2,0,0,-.1,.2],an:{de:.4,la:.5,bi:.3,ab:.5,df:.9,ci:.6},b:[.7,.8,-.45,.2,0],hw:0.011,hk:0.98,sw:.1,d:'Ataca de cerca. Ganchos y uppercuts rápidos, uno tras otro.',sk:2,sh:2,hr:0,bd:2,tat:4,pow:1.06,spd:1.1,chin:1.24,ai:.62,s:1.03,g:'jagu',rg:.98,vol:1.2,bdy:.28,x:{upper:1.12,hook:1.08},cb:[[J_,H_,U_],[U_,H_],[J_,C_,U_],[H_,U_],[J_,J_,H_]],st:[4,4,3,4],f:[-.05,.004,.006,.006],fg:[.004,-.02,.005,0],m:[.005,.009,-.010,.001],hc:[.03,.022,.018],ey:[.14,.08,.03],pat:4,gl:[.014,.014,.016]},
+ {n:'El Navaja',fc:[.3,.5,.5,.4,.3,0,.4,0,0,.1,0,-.2],an:{de:.3,bi:.3,fo:.3,ab:.5,df:.8,ci:.5},b:[.9,.9,-.45,.5,0],hw:0.012,hk:0.99,d:'Tatuado de pies a cabeza. Paciente y con una derecha que apaga la luz.',sk:2,sh:1,hr:8,bd:1,tat:5,pat:5,tg:1,pow:1.12,spd:1.08,chin:1.35,ai:.62,s:1,g:'clas',ct:1.6,x:{cross:1.12,hook:1.08},cb:[[J_,C_],[C_,H_],[J_,C_,H_],[H_,C_],[J_,U_,H_]],st:[5,4,3,3],f:[0,.0035,.005,.001],fg:[.004,.02,.004,0],m:[.008,.012,-.011,.003],hc:[.02,.015,.012],ey:[.12,.07,.03],gl:[.5,.015,.02]},
+ // nuevos peleadores: cada uno con estatura, complexión y rostro propios
+ {n:'Yunque Quiroga',fc:[.9,-.2,-.8,.9,.2,1,-.6,.1,.7,-.6,.8,-1],an:{tr:.9,nk:1,fo:.7,de:.3,pe:.1,pi:.7,df:-.3,ci:-.6},b:[1.3,1.1,.9,1.5,.35],hw:.012,hk:1.03,d:'Bajito y macizo. Se mete debajo de tu guardia y suelta ganchos.',sk:2,sh:0,hr:0,bd:3,tat:0,pow:1.18,spd:.95,chin:1.5,ai:.6,s:.94,g:'pres',bdy:.38,x:{hook:1.12},cb:[[H_],[J_,H_],[H_,U_],[C_,H_]],st:[5,2,5,3],f:[.12,.004,.007,.005],fg:[-.004,.24,-.007,0],m:[.010,.013,.008,.010],hc:[.02,.015,.012],ey:[.10,.05,.02],pat:0},
+ {n:'Idrissa Ndoye',fc:[-.1,1,.7,-.4,.2,.7,-.2,.9,-.4,.7,-.4,0],an:{nk:-.1,tr:-.2,de:.5,la:.5,ab:.6,bi:.1,fo:.1,pi:-.1,df:1,ci:.8},b:[-.3,-.1,-.7,-.4,0],hw:.008,hk:.96,d:'Altísimo y de brazos largos. Te mide con el jab y no te deja entrar.',sk:4,sh:7,hr:1,bd:0,tat:0,pow:1,spd:1.04,chin:1.22,ai:.6,s:1.075,g:'larg',rg:1.16,rch:1.08,x:{jab:1.12},cb:[[J_],[J_,J_],[J_,C_],[J_,C_,J_]],st:[3,4,2,4],f:[-.07,.004,-.001,.006],fg:[.004,-.06,.007,0],m:[0,.003,-.010,-.004],hc:[.012,.010,.010],ey:[.05,.03,.015],pat:1},
+ {n:'Boris Zelenko',fc:[.6,-.5,-1,.6,-.3,.6,0,-.3,.8,-.2,.4,.4],an:{tr:.5,nk:.7,fo:.6,pe:-.3,la:-.2,ab:-.7,pi:.4,df:-.8,ci:-.8},b:[1.2,.9,1.7,1.3,.8],hw:.016,hk:1.01,d:'Panza de oso y manos de piedra. Lento, pero cada golpe pesa.',sk:0,sh:9,hr:7,bd:1,tat:0,pow:1.26,spd:.86,chin:1.6,ai:.55,s:1.045,g:'roca',vol:.75,x:{cross:1.1},cb:[[C_],[J_,C_],[H_],[C_,H_]],st:[5,1,5,2],f:[.14,.007,.006,.005],fg:[-.002,.22,-.004,0],m:[.012,.013,.018,.012],hc:[.22,.10,.035],ey:[.10,.2,.3],pat:0},
+ {n:'Ren Takeda',fc:[-.3,.8,.2,.3,-.1,.2,-.6,.1,.2,.1,0,0],an:{de:.2,tr:.3,la:.5,ab:.9,fo:.4,bi:.2,pi:.3,nk:.2,df:1.1,ci:.6},b:[.3,.2,-.6,.5,0],hw:.001,hk:1.02,d:'Compacto y marcado como piedra tallada. Entra, conecta y sale.',sk:1,sh:2,hr:2,bd:0,tat:0,pow:.98,spd:1.14,chin:1.3,ai:.62,s:.96,g:'metr',vol:1.25,car:1.2,x:{cross:1.08},cb:[[J_,C_],[C_,H_],[J_,C_,H_],[J_,J_,C_]],st:[3,5,3,4],f:[.05,-.003,-.004,0],fg:[0,.05,0,0],m:[.001,.004,-.009,.002],hc:[.012,.010,.010],ey:[.05,.03,.015],pat:0},
+ {n:'Mateo Sarmiento',fc:[.1,.2,.3,.2,.4,-.3,.5,.2,-.2,.4,.3,.4],an:{de:.1,la:.2,tr:.1,ab:.1,bi:.4,ti:.3,df:.3,ci:.3},b:[.4,.1,-.2,-.2,.1],hw:.004,hk:1,d:'Técnico y paciente. Trabaja de afuera hacia adentro.',sk:1,sh:5,hr:4,bd:2,tat:2,pow:1.02,spd:1.05,chin:1.32,ai:.62,s:1.01,g:'clas',ct:1.5,x:{jab:1.06,cross:1.05},cb:[[J_],[J_,C_],[J_,C_,H_],[J_,U_]],st:[3,4,3,4],f:[-.02,.007,.004,.001],fg:[.005,0,.002,0],m:[.002,.002,-.004,-.002],hc:[.07,.03,.012],ey:[.07,.2,.08],pat:2},
+ {n:'Tyrone Blaze',fc:[.6,.4,0,.7,.7,.8,.1,.7,.2,-.1,-.3,.5],an:{de:.8,tr:.6,bi:.6,ti:.5,pe:.2,la:.6,nk:.5,pi:.1,df:.8,ci:.9},b:[1.4,1.1,-.4,.4,0],hw:.017,hk:.98,d:'Hombros enormes y cintura fina. Explota en ráfagas y luego respira.',sk:3,sh:3,hr:5,bd:5,tat:1,pow:1.16,spd:1.08,chin:1.26,ai:.62,s:1.025,g:'jagu',car:.88,x:{upper:1.1,hook:1.06},cb:[[C_,H_],[J_,C_,U_],[H_,H_],[J_,H_]],st:[5,4,3,2],f:[.05,.006,.004,.006],fg:[.005,.14,.003,0],m:[.012,.014,-.006,.002],hc:[.014,.011,.010],ey:[.08,.045,.02],pat:1}];
 const NC=6,rv=i=>{const c=RV[i];return skinOn({...c,id:c.n,n:sv.nm&&sv.nm[c.n]||c.n})},esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),PK=()=>[me(),...RV.slice(NC).map((c,i)=>rv(NC+i))];
 // almacenamiento seguro: localStorage si el visor lo permite, y siempre una copia en memoria para la nube
 var MEM_={};function lsG(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}return k in MEM_?MEM_[k]:null}function lsS(k,v){MEM_[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}function lsR(k){delete MEM_[k];try{localStorage.removeItem(k)}catch(e){}}
@@ -1070,11 +1091,19 @@ function ragOn(f,a,k,gx,body){const sc=f.c.s,X=f.jp.slice(),v=new Float32Array(N
   const C=gp(X,0),w=[0,-gx*2.6,0];for(const i of UPB){const d=V.s(gp(X,i),C),t=V.x(w,d);v[i*3]+=t[0]*.6;v[i*3+2]+=t[2]*.6}}
  else if(k=='upper'){plan=r0<.45?'tree':'buckle';add(HD,1.2,0,1.6);add(NK,.8,0,.6);add(SHL,.5,0,.2);add(CH,.3,0,0)}
  else{plan=r0<.32?'tree':'buckle';const p=k=='jab'?.75:1;add(HD,1.9*p,.15*gx,.15);add(NK,1.1*p,0,0);add(SHL,.65*p,0,0);add(CH,.35*p,0,0)}
- f.rpo=null;f.rag={X,v,o:X.slice(),t:0,ko:!body,awake:!f.fin,plan,kf,ef,B0:f.B.slice(),BR:new Float32Array(256),snd:0,slp:0,still:0,s0:plan=='twist'?(gx>0?0:1):R()<.5?0:1,gx,j0:null,cv:null};
+ // variantes: sentado hacia atrás, de rodillas y al frente, o de costado; salen del mismo sorteo
+ {const w=r0*97.31%1;if(k=='upper'&&plan=='tree')plan='buckle';if(plan=='buckle')plan=k=='upper'?(w<.5?'buckle':'sit'):w<.28?'buckle':w<.54?'sit':w<.78?'knee':'side';else if(plan=='twist'&&w>.62)plan='side';
+  if(plan=='sit'){add([0,10,13],.75,0,0);add(HD,-.5,0,0);add(CH,.1,0,0)}
+  else if(plan=='knee'){add(HD,-1.5,0,-.1);add(NK,-.9,0,0);add(SHL,-.7,0,0);add(CH,-.3,0,0)}
+  else if(plan=='side'){add(HD,-.4,k=='hook'?-.3:1.3,0);add(NK,-.2,.7,0);add(SHL,-.1,.65,0);add(CH,0,.5,0);add([0],0,.3,0)}}
+ f.rpo=null;f.rag={X,v,o:X.slice(),t:0,ko:!body,awake:!f.fin,plan,kf,ef,B0:f.B.slice(),BR:new Float32Array(256),snd:0,slp:0,still:0,s0:plan=='twist'||plan=='side'?(k!='hook'&&R(),gx>0?0:1):R()<.5?0:1,gx,j0:null,cv:null};
  // pose de partida: proyecta las distancias de los huesos (los hombros y la columna de la animación no son rígidos)
  // la postura de partida se ajusta a los límites anatómicos antes de simular: así ninguna corrección se convierte en velocidad
  {const r=f.rag;r.j0=jang(X,r);const d0=drives(f,r),c=new Uint8Array(NJ);for(const k in d0)if(k[0]=='k')d0[k]=0;for(let n=0;n<12;n++){joints(f,X,d0,.008,false);rigid(X,sc,1);bounds(X,sc,c)}for(let n=0;n<4;n++)rigid(X,sc,1);r.o.set(X);r.j0=jang(X,r)}f.p=f.q=null;f.dg=0;f.ev=null;f.rx.length=0}
 function rigid(X,sc,st){for(const[a,b,l]of RG){const A=a*3,B=b*3,x=X[A]-X[B],y=X[A+1]-X[B+1],z=X[A+2]-X[B+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6,wa=IM[a],wb=IM[b],k=(l*sc-d)/d*st/(wa+wb);X[A]+=x*k*wa;X[A+1]+=y*k*wa;X[A+2]+=z*k*wa;X[B]-=x*k*wb;X[B+1]-=y*k*wb;X[B+2]-=z*k*wb}}
+// tope de flexión: talón-glúteo y puño-hombro nunca más cerca de lo que permite la articulación (rodilla ~141°, codo ~146°)
+const FLX=[[10,12,.29],[13,15,.29],[4,6,.165],[7,9,.165]];
+function flex(X,sc){for(const[a,b,l]of FLX){const A=a*3,B=b*3,x=X[A]-X[B],y=X[A+1]-X[B+1],z=X[A+2]-X[B+2],d=Math.sqrt(x*x+y*y+z*z)||1e-6;if(d>=l*sc)continue;const k=(l*sc-d)/d/(IM[a]+IM[b]),u=k*IM[a],w=k*IM[b];X[A]+=x*u;X[A+1]+=y*u;X[A+2]+=z*u;X[B]-=x*w;X[B+1]-=y*w;X[B+2]-=z*w}}
 // suelo y reja: esfera de cada partícula contra el piso y los 8 lados de la jaula
 // talón: el tobillo del modelo está 9 cm sobre la planta; si el talón (calculado con el pie y la tibia) baja del piso, sube el tobillo
 const HEEL=[[11,12,17],[14,15,18]],FIST=[[5,6],[8,9]];
@@ -1131,6 +1160,12 @@ function drives(f,r){const t=r.t,j=r.j0,o={spF:j.spF,spL:j.spL,spT:j.spT,nk:j.nk
  else if(P=='buckle'||P=='twist'||P=='face'){// se apaga: las rodillas ceden primero (una más que otra) y el tronco cae encima
   const b=ss(.02,.35,t),s0=r.s0;o.kKn=7*dec(.4,.85);o.knee=[mix(j.knee[0],s0?1.35:1.75,b),mix(j.knee[1],s0?1.75:1.35,b)];o.kHip=4*dec(.25,.7);o.hip=o.hip.map((a,i)=>[mix(a[0],P=='face'?1.1:.7+.25*(i==s0),b),a[1]]);
   o.kSp=4*dec(.2,.6);if(P=='face'){o.spF=.5}if(P=='twist'){const b2=ss(.05,.4,t);o.spL=mix(j.spL,.4*Math.sign(r.gx||1),b2);o.spT=mix(j.spT,-.35*Math.sign(r.gx||1),b2);o.kSp=5*dec(.3,.75);o.hip[r.s0][1]=mix(j.hip[r.s0][1],-.15,b2);o.hip[1-r.s0][1]=mix(j.hip[1-r.s0][1],.35,b2)}o.kNk=1;o.kEl=3*dec(.2,.9);o.kAn=3*dec(.2,.6)}
+ else if(P=='sit'){// se le van las piernas: la cadera baja y atrás, cae sentado y luego la espalda se tiende
+  const b=ss(.0,.38,t);o.hip=o.hip.map((a,i)=>[mix(a[0],1.15+.15*(i==r.s0),b),mix(a[1],.18,b)]);o.knee=o.knee.map((a,i)=>mix(a,1.15+.3*(i==r.s0),b));o.kHip=6*dec(.5,.9);o.kKn=6*dec(.45,.9);o.spF=mix(j.spF,.42,b);o.kSp=5*dec(.55,1.0);o.nk=.3;o.kNk=1.6;o.kEl=2.5*dec(.3,.9);o.kAn=2*dec(.2,.6)}
+ else if(P=='knee'){// cae de rodillas con el tronco casi derecho y desde ahí se va al frente
+  const b=ss(.0,.34,t),c=ss(.5,.95,t);o.knee=[mix(j.knee[0],1.85,b),mix(j.knee[1],1.75,b)];o.kKn=8*dec(.55,1.0);o.hip=o.hip.map(a=>[mix(a[0],mix(.18,.45,c),b),mix(a[1],.1,b)]);o.kHip=7*dec(.5,.95);o.spF=mix(j.spF,.3,b);o.kSp=5*dec(.45,.9);o.nk=.35;o.kNk=1.2;o.kEl=3*dec(.2,.9);o.kAn=2*dec(.2,.6)}
+ else if(P=='side'){// cede la pierna de un lado y el cuerpo se tumba hacia ella
+  const b=ss(.02,.36,t),a=r.s0,g=Math.sign(r.gx||1);o.knee[a]=mix(j.knee[a],1.7,b);o.knee[1-a]=mix(j.knee[1-a],.75,b);o.kKn=7*dec(.4,.85);o.hip[a]=[mix(j.hip[a][0],.85,b),mix(j.hip[a][1],-.05,b)];o.hip[1-a]=[mix(j.hip[1-a][0],.45,b),mix(j.hip[1-a][1],.35,b)];o.kHip=5*dec(.35,.8);o.spL=mix(j.spL,.3*g,b);o.spF=mix(j.spF,.25,b);o.kSp=4.5*dec(.3,.8);o.kNk=1;o.kEl=3*dec(.25,.9);o.kAn=2.5*dec(.2,.6)}
  else if(P=='fold'){// golpe al cuerpo: consciente, se dobla, cae de rodillas y se encoge cubriendo el abdomen
   // 1) cadera extendida y rodillas al frente: cae de rodillas (el centro de masa queda sobre las rodillas, no detrás de los pies)
   // 2) con las rodillas en el piso se dobla hacia adelante y se encoge
@@ -1166,8 +1201,8 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
    // el rival empuja con suavidad y con un tope por paso (no lanza el cuerpo); sus brazos no cuentan mientras golpea
    if(oc.length){Y.set(X);for(let c=0;c<oc.length;c++){if(c>6&&(r.t<.45||op.p))continue;const[A,B,R]=oc[c];for(const k in CAP){const q=CAP[k];segC(X,q[0],q[1],A,B,R+q[2]*sc,IM[q[0]],q[1]<0?0:IM[q[1]],0,0)}}
     const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
-   rigid(X,sc,1);bounds(X,sc,con)}
-  for(let it=0;it<3;it++){rigid(X,sc,1);bounds(X,sc,con)}
+   flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
+  for(let it=0;it<3;it++){flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   // ya en el piso, ninguna corrección mueve una parte más rápido de lo que venía (o de un tope bajo): si dos límites se pelean
   // (cabeza contra la reja, pierna contra el piso) el cuerpo no tiembla ni levanta las piernas solo
     // inconsciente: a partir de un segundo en el piso el cuerpo se va quedando quieto del todo (pose final estable, sin deslizarse ni treparse a la reja)
@@ -1175,8 +1210,9 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
   if(!r.up&&!(r.cv>0&&r.land!=null)){const L0=r.land==null,L_=r.lz??r.land,fz=L0||r.awake?1:1-ss(L_+1,L_+2.3,r.t),g0=(L0?3.4:r.awake?2.4:1.4)*h*fz;let cut=0;for(let i=0;i<NJ;i++){const A=i*3,dx=X[A]-o[A],dy=X[A+1]-o[A+1],dz=X[A+2]-o[A+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),m=Math.max(Math.hypot(VP[A],VP[A+1],VP[A+2])*h*fz,g0);
     if(d>m){const k=m/d;X[A]=o[A]+dx*k;X[A+1]=o[A+1]+dy*k;X[A+2]=o[A+2]+dz*k;cut=1}}if(cut){rigid(X,sc,.5);bounds(X,sc,con)}}
   // un cuerpo sin fuerzas no acelera su propio centro de masa: las correcciones internas no lo arrastran por la lona ni lo levantan
-  if(!r.up&&!r.awake&&r.land!=null){let M=0,dx=0,dy=0,dz=0,ux=0,uy=0,uz=0;for(let i=0;i<NJ;i++){const w=1/IM[i],A=i*3;M+=w;dx+=w*(X[A]-o[A]);dy+=w*(X[A+1]-o[A+1]);dz+=w*(X[A+2]-o[A+2]);ux+=w*VP[A];uy+=w*VP[A+1];uz+=w*VP[A+2]}
-   dx/=M;dy/=M;dz/=M;ux*=h/M;uy*=h/M;uz*=h/M;const l=Math.hypot(dx,dz),m=Math.min(Math.hypot(ux,uz),1.5*h)*.985,k=l>m?m/l-1:0,ey=Math.max(0,dy-Math.max(0,uy)*.9);if(l>1e-9&&k<0||ey>0){for(let i=0;i<NJ;i++){X[i*3]+=dx*k;X[i*3+2]+=dz*k;X[i*3+1]-=ey}bounds(X,sc,con);rigid(X,sc,1)}}
+  // (vale también en plena caída: el cuerpo nunca gana altura ni sale lanzado; solo la fricción de los pies lo frena o lo empuja un poco)
+  if(!r.up&&(r.land==null||!r.awake)){let M=0,dx=0,dy=0,dz=0,ux=0,uy=0,uz=0;for(let i=0;i<NJ;i++){const w=1/IM[i],A=i*3;M+=w;dx+=w*(X[A]-o[A]);dy+=w*(X[A+1]-o[A+1]);dz+=w*(X[A+2]-o[A+2]);ux+=w*VP[A];uy+=w*VP[A+1];uz+=w*VP[A+2]}
+   dx/=M;dy/=M;dz/=M;ux*=h/M;uy*=h/M;uz*=h/M;const l=Math.hypot(dx,dz),m=r.land==null?Math.hypot(ux,uz)+7*h*h:Math.min(Math.hypot(ux,uz),1.5*h)*.985,k=l>m?m/l-1:0,ey=Math.max(0,dy-Math.max(0,uy)*.9);if(l>1e-9&&k<0||ey>0){for(let i=0;i<NJ;i++){X[i*3]+=dx*k;X[i*3+2]+=dz*k;X[i*3+1]-=ey}bounds(X,sc,con);rigid(X,sc,1)}}
   // velocidades: sin rebote contra el piso ni la reja, fricción en el contacto, y amortiguación de las articulaciones
   const rel=1-Math.exp(-(r.up?14:(r.ko?5:7)*(1-.75*(r.lf||0)))*h);for(let i=0;i<NJ;i++){for(let j=0;j<3;j++)v[i*3+j]=(X[i*3+j]-o[i*3+j])/h;
    if(con[i]){const fr=Math.exp(-((i==12||i==15||i>16)&&r.t<.5&&!r.up?40:16)*h);v[i*3]*=fr;v[i*3+2]*=fr;if(v[i*3+1]>.15)v[i*3+1]=.15}}
@@ -1191,7 +1227,7 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
     if(s2>mx*mx){const k=mx/Math.sqrt(s2);v[A]*=k;v[A+1]*=k;v[A+2]*=k}if(v[A+1]>.6)v[A+1]=.6;if(st>0){v[A]*=dk;v[A+1]*=v[A+1]>0?dk:1;v[A+2]*=dk}}}
   for(let i=0;i<NJ*3;i++)v[i]=cl(v[i],-7,7);
   if(r.up)r.up.t+=h}
- if(r.land==null&&(X[1]<RR[0]*sc+.03||X[4]<RR[1]*sc+.03||X[10]<RR[3]*sc+.03))r.land=r.t;
+ if(r.land==null&&(X[1]<RR[0]*sc+.03||X[4]<RR[1]*sc+.03||X[10]<RR[3]*sc+.03||r.t>1.05&&X[1]<.62*sc))r.land=r.t;
  // el asentamiento espera (hasta 1,8 s) a que las piernas y la cadera terminen de bajar
  if(r.land!=null&&!r.awake&&r.t<r.land+1.8&&(X[37]>.15||X[46]>.15||X[1]>.24))r.lz=r.t;
  let mv=0;for(let i=0;i<NJ*3;i++)mv=Math.max(mv,Math.abs(v[i]));
