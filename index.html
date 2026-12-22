@@ -602,37 +602,22 @@ const GEN={
  madera:[2,R=>{const B=sBuf(.75);for(const at of[0,.19,.38]){[[1120,.018],[1790,.012],[2680,.008]].forEach(([f,t],i)=>sTn(B,{at,a:.0005,t,g:[1,.6,.35][i],f0:f*(1+R()*.02),f1:f}));sNz(B,R,{at,t:.004,g:.8,f:2400,q:.8})}return sEnd(B,1.3)}],
  foto:[4,R=>{const B=sBuf(.12);for(const at of[0,.045+R()*.015])for(const f of[3200,5400])sNz(B,R,{at,t:.004,g:.7,f:f*(1+R()*.1),q:2.5});return sEnd(B,1,.7)}],
  fuego:[2,R=>{const B=sBuf(1.5);sNz(B,R,{a:.05,t:.3,g:2.2,f:2200,f1:500,q:.6,m:0,am:.35});sTn(B,{a:.01,t:.16,g:.7,f0:85,f1:46,s:.06});sNz(B,R,{at:.05,a:.05,t:.22,g:.22,f:3400,q:.6,am:.7});return sEnd(B,1.4)}],
- // combo especial: aire que carga y golpe de energía, sin tonos de videojuego viejo
- carga:[2,R=>{const n=.62*A_R|0,B=sBuf(.62),F=sFil(300,1.6,A_R);let p=0;for(let i=0;i<n;i++){const u=i/n,e=Math.pow(u,1.7)*(1-ss(.86,1,u));if(!(i&31))F.set(260+2300*u*u);p+=2*PI*(62+70*u*u)/A_R;B[i]=F(R()*2-1,1)*e*1.3+Math.sin(p)*e*.6}return sEnd(B,1.3,.8)}],
- listo:[1,R=>{const B=sBuf(.9);[[523,0],[784,.07],[1047,.14]].forEach(([f,at])=>{sTn(B,{at,a:.004,t:.12,g:1,f0:f,f1:f});sTn(B,{at,a:.002,t:.05,g:.35,f0:f*2.76,f1:f*2.76})});return sEnd(B,1,.7)}],
- toque:[2,R=>{const B=sBuf(.07);sTn(B,{a:.001,t:.009,g:1,f0:900+R()*60,f1:640,s:.008});sNz(B,R,{t:.003,g:.3,f:2600,q:1});return sEnd(B,1,.6)}],
- silbo:[3,R=>{const n=1.1*A_R|0,B=sBuf(1.1),T=[.3+R()*.1,.62+R()*.2];let p=0;for(let i=0;i<n;i++){const u=i/A_R,f=u<T[0]?1750+1500*ss(0,T[0],u):3250-1500*ss(T[0],T[1]+.2,u);p+=2*PI*f*(1+.004*Math.sin(u*38))/A_R;B[i]=Math.sin(p)*ss(0,.04,u)*(1-ss(T[1],T[1]+.3,u))*(.9+.1*(R()*2-1))}return sEnd(B,1,.5)}]};
+ toque:[2,R=>{const B=sBuf(.07);sTn(B,{a:.001,t:.009,g:1,f0:900+R()*60,f1:640,s:.008});sNz(B,R,{t:.003,g:.3,f:2600,q:1});return sEnd(B,1,.6)}]};
 // aire en movimiento
 function sAir(R,len,f0,f1,q){const n=len*A_R|0,B=sBuf(len),F=sFil(f0,q,A_R),pk=.5+R()*.12,k=.88+R()*.24;for(let i=0;i<n;i++){const u=i/n,e=Math.pow(Math.sin(PI*Math.pow(u,Math.log(.5)/Math.log(pk))),1.6);if(!(i&31))F.set((f0+(f1-f0)*e)*k);B[i]=F(R()*2-1,1)*e}return sEnd(B,1,.8)}
-// ---------- público: decenas de voces humanas sintetizadas (cuerdas vocales + formantes de las vocales), en estéreo
-const VOC={a:[760,1280,2600],e:[520,1800,2500],o:[500,920,2500],u:[350,800,2300]};
-function sVoz(L,Rr,R,{t0,dur,f,v0,v1,env,pan,br,g,gl=0}){const r=A_C,i0=t0*r|0,n=Math.min(L.length,i0+dur*r|0),A=[0,1,2].map(i=>sFil(VOC[v0][i],[5,7,8][i],r)),sc=.92+R()*.2,l=Math.cos((pan+1)*PI/4)*g,q=Math.sin((pan+1)*PI/4)*g,w=R()*6,vb=4+R()*3;let p=R(),lp=0,f_=f,e=0,e1=0;
- for(let i=i0;i<n;i++){const u=(i-i0)/r;if(!((i-i0)&63)){const x=u/dur;f_=f*(1+gl*Math.sin(x*PI))*(1+.018*Math.sin(u*vb*6.28+w)+.012*(R()-.5));for(let j=0;j<3;j++)A[j].set((VOC[v0][j]+(VOC[v1][j]-VOC[v0][j])*x)*sc);e1=env(u)}e+=(e1-e)*.02;p+=f_/r;if(p>=1)p-=1;const s=(1-2*p)*(1-br)+(R()*2-1)*br*1.5;lp+=(s-lp)*.42;const y=(A[0](lp,1)+A[1](lp,1)*.62+A[2](lp,1)*.3)*e;L[i]+=y*l;Rr[i]+=y*q}}
-const sSex=(R,k=1)=>R()<.62?(105+R()*70)*k:(190+R()*80)*k;
-// trabajos en trozos pequeños para no congelar el juego: [segundos, normaliza, lista de pasos, bucle]
-const CGEN={
- // murmullo de fondo
- bajo:[7.2,R=>Array.from({length:26},()=>(L,Q)=>{let t=R()*.5;const f=sSex(R),pan=R()*1.8-.9,g=.35+R()*.65;while(t<7){const d=.11+R()*.2,V=Object.keys(VOC);sVoz(L,Q,R,{t0:t,dur:d,f:f*(.9+R()*.25),v0:V[R()*4|0],v1:V[R()*4|0],env:u=>Math.sin(PI*u/d),pan,br:.35,g});t+=d+(R()<.2?.3+R()*.7:R()*.06)}}),.7],
- // ambiente encendido: gritos sueltos, palmas
- alto:[7.2,R=>[...Array.from({length:30},()=>(L,Q)=>{let t=R()*1.2;const f=sSex(R,1.75),pan=R()*1.8-.9,g=.3+R()*.7;while(t<6.8){const d=.25+R()*.75,V='aeoa';sVoz(L,Q,R,{t0:t,dur:d,f:f*(.88+R()*.3),v0:V[R()*4|0],v1:V[R()*4|0],env:u=>ss(0,.06,u)*(1-ss(d*.6,d,u)),pan,br:.3,g,gl:.12});t+=d+R()*.8}}),(L,Q)=>{for(let i=0;i<420;i++){sClap(i&1?L:Q,R,R()*7,.5+R()*.5,A_C)}}],.7],
- ooh:[1.7,R=>Array.from({length:30},()=>(L,Q)=>{const d=.75+R()*.6;sVoz(L,Q,R,{t0:R()*.13,dur:d+.2,f:sSex(R,1.45),v0:'o',v1:'u',env:u=>ss(0,.07,u)*(1-ss(d*.4,d,u)),pan:R()*1.8-.9,br:.28,g:.5+R()*.5,gl:.22})})],
- susto:[1,R=>Array.from({length:26},()=>(L,Q)=>{const d=.3+R()*.3;sVoz(L,Q,R,{t0:R()*.07,dur:d+.1,f:sSex(R,1.7),v0:'a',v1:'o',env:u=>ss(0,.03,u)*(1-ss(d*.25,d,u)),pan:R()*1.8-.9,br:.5,g:.5+R()*.5,gl:.1})})],
- rugido:[4.6,R=>[...Array.from({length:42},()=>(L,Q)=>{const d=2+R()*2;sVoz(L,Q,R,{t0:R()*.28,dur:d+.3,f:sSex(R,2),v0:'aeea'[R()*4|0],v1:'aeoa'[R()*4|0],env:u=>ss(0,.12,u)*(1-ss(d*.45,d,u))*(.82+.18*Math.sin(u*9+pan0(d))),pan:R()*1.8-.9,br:.32,g:.4+R()*.6,gl:.1})}),(L,Q)=>{for(const[C,k]of[[L,0],[Q,1]]){const F=sFil(1000,.6,A_C);for(let i=0;i<C.length;i++){const u=i/A_C;C[i]+=F(R()*2-1,1)*2.2*ss(0,.25,u)*(1-ss(1.6,4.4,u))}}},(L,Q)=>{for(let i=0;i<380;i++){const t=.3+R()*4;sClap(i&1?L:Q,R,t,(.7+R()*.7)*(1-ss(2.6,4.4,t)),A_C)}}]],
- palmas:[4.4,R=>[(L,Q)=>{for(let i=0;i<950;i++){const t=Math.pow(R(),.85)*4.1;sClap(R()<.5?L:Q,R,t,(.35+R()*.65)*ss(0,.25,t)*(1-ss(2.2,4.2,t)),A_C)}},...Array.from({length:10},()=>(L,Q)=>{const d=.5+R()*.6;sVoz(L,Q,R,{t0:R()*2,dur:d,f:sSex(R,1.7),v0:'e',v1:'a',env:u=>ss(0,.08,u)*(1-ss(d*.5,d,u)),pan:R()*1.8-.9,br:.3,g:.35,gl:.15})})]],
- abuc:[2.7,R=>Array.from({length:24},()=>(L,Q)=>{const d=1.2+R()*1;sVoz(L,Q,R,{t0:R()*.35,dur:d+.2,f:sSex(R,.95),v0:'u',v1:'u',env:u=>ss(0,.15,u)*(1-ss(d*.6,d,u)),pan:R()*1.8-.9,br:.18,g:.5+R()*.5,gl:-.1})})]};
-const pan0=d=>d*7;
-const CRW={};let sJobs=null,sJt=0;
+// ---------- grabaciones reales (carpeta snd, dominio público; ver snd/CREDITOS.md): golpes de boxeo, campana de pelea, caídas y público de combates.
+// Lo generado por código queda solo para detalles (pasos, aire, cámaras) y como respaldo si la descarga falla.
+const RIX={"jab":[[0.15,0.17],[0.47,0.17],[0.79,0.17],[1.11,0.17],[1.43,0.17]],"cross":[[1.75,0.27],[2.17,0.27],[2.59,0.27],[3.01,0.27],[3.43,0.27]],"hook":[[3.85,0.33],[4.33,0.33],[4.81,0.33],[5.29,0.33],[5.77,0.33]],"upper":[[6.25,0.32],[6.72,0.32],[7.19,0.32],[7.66,0.32]],"body":[[8.13,0.32],[8.6,0.32],[9.07,0.32],[9.54,0.32]],"kick":[[10.01,0.36],[10.52,0.36],[11.03,0.36]],"peso":[[11.54,0.38],[12.07,0.38]],"seco":[[12.6,0.09],[12.84,0.09],[13.08,0.09]],"guan":[[13.32,0.16],[13.63,0.16],[13.94,0.16],[14.25,0.16],[14.56,0.16]],"brazo":[[14.87,0.2],[15.22,0.2],[15.57,0.2],[15.92,0.2]],"codo":[[16.27,0.22],[16.64,0.22],[17.01,0.22]],"para":[[17.38,0.15],[17.68,0.15],[17.98,0.15]],"caida":[[18.28,0.9],[19.33,0.9]],"lona":[[20.38,0.3],[20.83,0.3]],"koG":[[21.28,0.62],[22.05,0.62]],"koS":[[22.82,0.16],[23.13,0.16]],"bell":[[23.44,3.2]]},RCR=['bajo','alto','rugido','rugido2','reac','reac2','palmas','abuc'],BNK={},CRW={},RAW={};let sJobs=null,sJt=0;
+const sBaja=()=>{for(const n of['golpes',...RCR])if(!RAW[n])RAW[n]=fetch('snd/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{RAW[n]=null;return null})};
+// los que se repiten se unen consigo mismos con un fundido de un segundo; el canal derecho va desfasado media vuelta para dar amplitud
+const sLazo=b=>{const r=b.sampleRate,d=b.getChannelData(0),a=.15*r|0,x=r|0,m=d.length-2*a-x,o=new Float32Array(m);for(let i=0;i<m;i++){const u=i/x;o[i]=u<1?d[a+i]*Math.sin(u*PI/2)+d[a+m+i]*Math.cos(u*PI/2):d[a+i]}const q=new Float32Array(m),h=m>>1;q.set(o.subarray(h));q.set(o.subarray(0,h),m-h);return sPack([o,q],r)};
+function sCarga(){sBaja();for(const n of['golpes',...RCR]){if(n=='golpes'?BNK.jab:CRW[n])continue;const p=RAW[n];p&&p.then(B=>B&&AC&&new Promise((ok,no)=>{const q=AC.decodeAudioData(B.slice(0),ok,no);q&&q.catch&&q.catch(no)}).then(b=>{if(n!='golpes'){CRW[n]={b:n=='bajo'||n=='alto'?sLazo(b):b};return}
+  // cada navegador añade un retraso distinto al decodificar: se mide con el primer golpe y se corrige en todos
+  const d=b.getChannelData(0),r=b.sampleRate;let k=0;while(k<d.length&&Math.abs(d[k])<.12)k++;const sh=k/r-RIX.jab[0][0]-.0008;for(const e in RIX)BNK[e]=RIX[e].map(([t,l])=>{const i=Math.max(0,(t+sh)*r|0);return sPack([d.slice(i,i+(l*r|0))],r)})})).catch(()=>{})}}
 const sPack=(Ch,r)=>{const b=AC.createBuffer(Ch.length,Ch[0].length,r);Ch.forEach((c,i)=>b.getChannelData(i).set(c));return b};
 // una versión de un efecto: se genera la primera vez que hace falta (o antes, en ratos libres)
 const sGet=(n,i)=>{const L=SND[n]||(SND[n]=[]);return L[i]||(L[i]=GEN[n][1](sRng(hshS(n)*31+i*977+5)))},hshS=t=>{let h=7;for(const c of t)h=h*31+c.charCodeAt(0)|0;return h>>>0};
-function sWork(){if(!sJobs){sJobs=[];for(const n of['jab','cross','hook','upper','guan','body'])sJobs.push(()=>sGet(n,0));for(const n in CGEN){const[T,mk_,xf]=CGEN[n],R=sRng(hshS(n)),L=sBuf(T,A_C),Q=sBuf(T,A_C);for(const j of mk_(R))sJobs.push(()=>j(L,Q));
-   sJobs.push(()=>{let A=L,B=Q;if(xf){const x=xf*A_C|0,m=L.length-x,lp=C=>{const o=C.slice(0,m);for(let i=0;i<x;i++){const u=i/x;o[i]=C[i]*Math.sin(u*PI/2)+C[m+i]*Math.cos(u*PI/2)}return o};A=lp(L);B=lp(Q)}let pk=0,e=0;for(const C of[A,B])for(let i=0;i<C.length;i++){pk=Math.max(pk,Math.abs(C[i]));e+=C[i]*C[i]}const g=Math.min(.16/Math.sqrt(e/A.length/2),1.3/pk);for(const C of[A,B]){for(let i=0;i<C.length;i++)C[i]=Math.tanh(C[i]*g);if(!xf)for(let i=0;i<480;i++)C[C.length-1-i]*=i/480}CRW[n]=[A,B]})}
-  for(const n in GEN)for(let i=0;i<GEN[n][0];i++)sJobs.push(()=>sGet(n,i));sJobs.reverse()}
+function sWork(){if(!sJobs){sBaja();sJobs=[];for(const n in GEN)if(!RIX[n])for(let i=0;i<GEN[n][0];i++)sJobs.push(()=>sGet(n,i));sJobs.reverse()}
  const t0=performance.now();while(sJobs.length&&performance.now()-t0<7)sJobs.pop()();sJt=sJobs.length?setTimeout(sWork,mode=='fight'?34:12):-1}
 const audio=()=>{if(AC){if(AC.state!='running'&&!document.hidden)AC.resume();return}try{if(snd&&navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}AC=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});if(AC.state!='running')AC.resume();mas=AC.createGain();mas.gain.value=snd?.8:0;
  const cp=AC.createDynamicsCompressor(),po=AC.createGain(),sh=AC.createWaveShaper(),cu=new Float32Array(1025);cp.threshold.value=-15;cp.knee.value=12;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.16;po.gain.value=.95;
@@ -640,41 +625,43 @@ const audio=()=>{if(AC){if(AC.state!='running'&&!document.hidden)AC.resume();ret
  for(const n of['fx','pub','mus'])(BUS[n]=AC.createGain()).connect(mas);
  // eco del recinto
  const n=(CFG.q==2?.8:1.5)*AC.sampleRate|0,ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c),R=sRng(91+c);let lp=0;for(let i=0;i<n;i++){const u=i/AC.sampleRate;lp+=((R()*2-1)-lp)*(.12+.5*Math.exp(-u*5));d[i]=u<.011?0:lp*Math.exp(-u*4.6)}}
- const cv=AC.createConvolver();cv.buffer=ir;BUS.eco=AC.createGain();BUS.eco.gain.value=.55;BUS.eco.connect(cv).connect(mas);sVol();clearTimeout(sJt);if(sJt!=-1)sWork()}catch(e){AC=null}};
+ const cv=AC.createConvolver();cv.buffer=ir;BUS.eco=AC.createGain();BUS.eco.gain.value=.55;BUS.eco.connect(cv).connect(mas);sVol();sCarga();clearTimeout(sJt);if(sJt!=-1)sWork()}catch(e){AC=null}};
 const sVol=()=>{if(!AC)return;const t=AC.currentTime,k=paused?.25:1;BUS.fx.gain.setTargetAtTime(VOLN[CFG.vf]*.95,t,.03);BUS.pub.gain.setTargetAtTime(VOLN[CFG.vc]*k*(t<S_.dk?.32:1),t,t<S_.dk?.02:.22);BUS.mus.gain.setTargetAtTime(VOLN[CFG.vm]*(paused?0:1)*(t<S_.vz?.5:1),t,.12)};
 const S_={dk:0,vz:0,rx:-9,rv:0,hy:0,af:0,bed:null,mus:null,tk:0};
 // reproduce un efecto. No repite la misma versión dos veces seguidas, varía tono y volumen, y no deja que el mismo efecto se encime
 const SGAP={paso:.09,foto:.05,aireR:.05,aireM:.05,aireG:.05,peso:.09,caida:.4,lona:.12,koG:.8,koS:.8,fuego:.12,toque:.03};
 function play(n,o={}){if(!AC||!snd||AC.state!='running')return null;const t=AC.currentTime,C=GEN[n]?0:1,v=o.v==null?1:o.v;if(v<.01||t+(o.d||0)-(STIME[n]??-9)<(o.gap??SGAP[n]??.03))return null;if(sVoc>18&&v<.6)return null;let src;
- if(C){const W=CRW[n];if(!W)return null;src=W.b||(W.b=sPack(W,A_C))}else{const N=GEN[n][0];let i=Math.random()*N|0;if(N>1&&i==SLAST[n])i=(i+1)%N;SLAST[n]=i;const W=sGet(n,i);src=W.b||(W.b=sPack(W,A_R))}
+ if(C){const W=CRW[n];if(!W)return null;src=W.b}else{const K=BNK[n],N=K?K.length:GEN[n][0];let i=Math.random()*N|0;if(N>1&&i==SLAST[n])i=(i+1)%N;SLAST[n]=i;if(K)src=K[i];else{const W=sGet(n,i);src=W.b||(W.b=sPack(W,A_R))}}
  STIME[n]=t+(o.d||0);const s=AC.createBufferSource(),g=AC.createGain(),j=o.j??.045;s.buffer=src;s.playbackRate.value=(o.r||1)*(1+(Math.random()*2-1)*j);g.gain.value=v*(1-Math.random()*.1);s.connect(g);let e=g;if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=cl(o.pan,-.6,.6);g.connect(p);e=p}
  e.connect(BUS[o.bus||(C?'pub':'fx')]);if(o.eco){const w=AC.createGain();w.gain.value=o.eco;e.connect(w).connect(BUS.eco)}sVoc++;s.onended=()=>{sVoc--;try{e.disconnect()}catch(x){}};s.start(t+(o.d||0));return s}
 // de dónde viene el golpe en la pantalla
 const sPan=p=>{if(!p||!VPL)return 0;const w=VPL[3]*p[0]+VPL[7]*p[1]+VPL[11]*p[2]+VPL[15];return w<.1?0:cl((VPL[0]*p[0]+VPL[4]*p[1]+VPL[8]*p[2]+VPL[12])/w,-1,1)*.45},
  // cuánta gente hay en la sede: en el gimnasio y en los entrenamientos no hay público
  sGen=()=>{const d=VEN[venN][2];return MG||RFX||train?0:mode=='menu'?.3:d?.4+.6*d:0},sEco=()=>.1+.22*(VEN[venN][2]||0);
+// estallido de la gente: alterna dos grabaciones
+const sGri=(v,eco,gap)=>play(S_.g1=S_.g1=='rugido'?'rugido2':'rugido',{v,eco,j:.02,gap});
 const S={
  // p potencia, b al cuerpo, k técnica, z zona, pa rozó el brazo, at punto de contacto
  hit:(p,b,k,z,pa,at)=>{const pan=sPan(at),eco=sEco()*(.4+p),v=(.4+.6*Math.pow(p,.7))*(pa?.62:1),n=b&&k!='kick'?'body':k=='gnp'?'cross':GEN[k]?k:'cross',r=(1.05-.12*p)*(z=='frente'?1.1:z=='higado'?.9:z=='sien'?1.05:1)*(k=='gnp'?.88:b?({jab:1.18,cross:1.04,hook:.94,upper:.9}[k]||1):1);
   play(n,{v,r,pan,eco});if(p>.42)play('peso',{v:cl((p-.42)*1.25+.12)*.85,pan,eco});if(!b&&z=='menton'&&p>.35)play('seco',{v:.22+.3*p,pan});if(pa)play('brazo',{v:.4,pan})},
  // t: guante, brazo, codo (al cuerpo) o parada perfecta
  blk:(t='guan',p=.4,at)=>play({guante:'guan',brazo:'brazo',codo:'codo',parada:'para'}[t]||'guan',{v:(t=='parada'?.8:.42)+.35*p,r:1.05-.14*p,pan:sPan(at),eco:.08}),
- sw:(p=.5,k)=>play(k=='jab'?'aireR':k=='hook'||k=='upper'||k=='kick'||k=='gnp'?'aireG':'aireM',{v:.13+.14*p,r:k=='upper'?1.15:1,j:.08}),
- dod:k=>play('esq',{v:.24,r:k=='weave'?.85:k=='back'?1.12:1,j:.08}),miss:()=>play('aireM',{v:.2,r:.9,gap:.12}),
- step:(v=.13)=>play('paso',{v,j:.1}),fall:f=>{play('caida',{v:1,eco:sEco()*1.6,j:.03});if(f)S.crowdKO()},fall2:()=>play('lona',{v:.42,eco:.1}),
+ sw:(p=.5,k)=>play(k=='jab'?'aireR':k=='hook'||k=='upper'||k=='kick'||k=='gnp'?'aireG':'aireM',{v:.05+.07*p,r:k=='upper'?1.15:1,j:.08}),
+ dod:k=>play('esq',{v:.12,r:k=='weave'?.85:k=='back'?1.12:1,j:.08}),miss:()=>play('aireM',{v:.09,r:.9,gap:.12}),
+ step:(v=.13)=>play('paso',{v:v*.7,j:.1}),fall:f=>{play('caida',{v:1,eco:sEco()*1.6,j:.03});if(f)S.crowdKO()},fall2:()=>play('lona',{v:.42,eco:.1}),
  bell:(n=1)=>{for(let i=0;i<n;i++)play('bell',{v:.62,d:i*.36,j:.002,gap:.2,eco:.2+sEco()})},clap10:()=>play('madera',{v:.5,j:.01,eco:.25}),cnt:()=>play('lona',{v:.55,r:1.15,eco:.15}),
  // reacción del público según la intensidad real de lo que pasa; las reacciones no se pisan entre sí
- cheer:v=>{if(!AC)return;const D=sGen(),t=AC.currentTime;S_.hy=Math.max(S_.hy,v);if(!D||mode=='menu')return;const w=t-S_.rx;if(w<(S_.rv>=.75?2.6:1.1)&&!(v>S_.rv+.3&&w>.25))return;if(v>=.75){play('rugido',{v:.62*v*D,eco:.2,j:.05,gap:1.5});S.whis()}else if(v>=.4)play('ooh',{v:(.2+.5*v)*D,eco:.15,j:.07,r:v>.55?1.05:.97,gap:.8});else return;S_.rx=t;S_.rv=v},
- clap:v=>{const D=sGen();if(D)play('palmas',{v:v*D,eco:.12,j:.05,gap:2})},boo:()=>{const D=sGen();if(D)play('abuc',{v:.6*D,eco:.2,j:.04,gap:3})},whis:()=>{const D=sGen();if(D)play('silbo',{v:.09*D,bus:'pub',pan:rnd(.6,-.6),eco:.3,gap:.6})},
+ cheer:v=>{if(!AC)return;const D=sGen(),t=AC.currentTime;S_.hy=Math.max(S_.hy,v);if(!D||mode=='menu')return;const w=t-S_.rx;if(w<(S_.rv>=.75?2.6:1.1)&&!(v>S_.rv+.3&&w>.25))return;if(v>=.75){sGri(.62*v*D,.2,1.5)}else if(v>=.4)play(S_.g2=S_.g2=='reac'?'reac2':'reac',{v:(.2+.5*v)*D,eco:.1,j:.03,gap:.8});else return;S_.rx=t;S_.rv=v},
+ clap:v=>{const D=sGen();if(D)play('palmas',{v:v*D,eco:.12,j:.05,gap:2})},boo:()=>{const D=sGen();if(D)play('abuc',{v:.6*D,eco:.2,j:.04,gap:3})},
  // caída a la lona que todavía no decide la pelea
  down:at=>{play('koS',{v:.55,pan:sPan(at),eco:.2,gap:.3});play('peso',{v:.95,r:.82,gap:0,eco:.25})},
  // golpe del nocaut: grave y seco a la vez; la gente se queda sin aire y estalla cuando el cuerpo toca la lona (crowdKO)
- ko:at=>{if(!AC)return;play('koG',{v:1,j:.02,eco:.35});play('koS',{v:.75,j:.03,pan:sPan(at),eco:.3});S_.dk=AC.currentTime+.42;S_.kw=1;sVol();const D=sGen();if(D){play('susto',{v:.8*D,d:.07,bus:'fx',eco:.25,gap:1});S_.rx=AC.currentTime;S_.rv=.6}},
- crowdKO:()=>{if(!AC||!S_.kw)return;S_.kw=0;const D=sGen(),t=AC.currentTime;S_.dk=0;S_.hy=1;S_.af=t+9;if(D){play('rugido',{v:.95*D,eco:.3,j:.03,gap:0});play('palmas',{v:.45*D,d:.9,gap:0});S.whis();S_.rx=t;S_.rv=1}},
+ ko:at=>{if(!AC)return;play('koG',{v:1,j:.02,eco:.35});play('koS',{v:.75,j:.03,pan:sPan(at),eco:.3});S_.dk=AC.currentTime+.42;S_.kw=1;sVol();const D=sGen();if(D){play('reac',{v:.6*D,d:.1,bus:'fx',eco:.15,gap:1});S_.rx=AC.currentTime;S_.rv=.6}},
+ crowdKO:()=>{if(!AC||!S_.kw)return;S_.kw=0;const D=sGen(),t=AC.currentTime;S_.dk=0;S_.hy=1;S_.af=t+9;if(D){sGri(.95*D,.2,0);play('palmas',{v:.45*D,d:.9,gap:0});S_.rx=t;S_.rv=1}},
  // final de la pelea: el ambiente cambia y tarda en calmarse
  over:ko=>{if(!AC)return;if(ko){if(AC.currentTime-S_.rx>3||S_.rv<.9)S_.kw=1;S.crowdKO()}else S.clap(.7);S_.kw=0;S_.dk=0;S_.af=AC.currentTime+(ko?12:7);S_.hy=1},
  shut:()=>play('foto',{v:.1,j:.1,pan:rnd(.6,-.6)}),pyro:(v=.5)=>play('fuego',{v,j:.08,eco:.3}),
- ready:()=>play('listo',{v:.3}),cx:()=>play('carga',{v:.42,eco:.1}),fin:()=>play('koG',{v:.5,r:1.35,gap:.4}),ui:(v=.12,r=1)=>play('toque',{v,r,j:.02})};
+ ready:()=>play('toque',{v:.3}),cx:()=>play('peso',{v:.5,eco:.15}),fin:()=>play('koG',{v:.5,r:1.35,gap:.4}),ui:(v=.12,r=1)=>play('toque',{v,r,j:.02})};
 // ---------- música de entrada: se compone y se graba fuera de línea; tres temas (rival, jugador, campeonato)
 const MUS={},MTH={
  riv:{b:84,ch:[[38,50,53,57],[38,50,53,57],[34,46,50,53],[36,48,52,55]],k:[0,.75,2,2.5],s:[1,3],h:.5,ml:[[0,62,1.5],[1.5,65,.5],[2,64,1],[3,57,1],[8,62,1.5],[9.5,65,.5],[10,69,1],[11,67,1],[12,67,2],[14,64,2]],dr:1},
@@ -704,7 +691,7 @@ function musOn(k,v=1){musOff(.25);if(!AC)return;const m=S_.mus={k};musGet(k).the
 function musOff(f=.8){const m=S_.mus;S_.mus=null;if(!m||!m.s)return;const t=AC.currentTime;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,f/3);m.s.stop(t+f*1.6)}
 // ambiente del público: dos capas que siempre suenan y se mezclan según la emoción real del combate
 function sndTick(d){if(!AC||AC.state!='running')return;S_.hy=Math.max(0,S_.hy-d*.35);if((S_.tk-=d)>0)return;S_.tk=.1;const t=AC.currentTime;sVol();if(S_.mus&&!PRE)musOff(1.1);
- if(!S_.bed&&CRW.bajo&&CRW.alto)S_.bed=['bajo','alto'].map((n,i)=>{const s=AC.createBufferSource(),g=AC.createGain(),W=CRW[n];s.buffer=W.b||(W.b=sPack(W,A_C));s.loop=true;g.gain.value=0;s.connect(g).connect(BUS.pub);s.start(t,i*2);return g});if(!S_.bed)return;
+ if(!S_.bed&&CRW.bajo&&CRW.alto)S_.bed=['bajo','alto'].map((n,i)=>{const s=AC.createBufferSource(),g=AC.createGain(),W=CRW[n];s.buffer=W.b;s.loop=true;g.gain.value=0;s.connect(g).connect(BUS.pub);s.start(t,i*2);return g});if(!S_.bed)return;
  const D=sGen(),af=t<S_.af?Math.min(1,(S_.af-t)/4):0,wk=PRE&&PRE.wk?.62:0,e=mode=='menu'?0:cl(Math.max(ex*.7,S_.hy*.85,af*.85,wk)*(rep?.6:1)*(cxSel?.5:1));
  S_.bed[0].gain.setTargetAtTime(D*(.2+.16*e),t,.3);S_.bed[1].gain.setTargetAtTime(D*.75*Math.pow(e,1.25),t,e>(S_.e0||0)?.12:.7);S_.e0=e;}
 // en el celular el sistema puede suspender el audio (llamada, pantalla apagada): el siguiente toque lo recupera
