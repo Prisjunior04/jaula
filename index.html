@@ -2511,11 +2511,15 @@ const wcV=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],wcD=(a,b)=>a[0]*b[0]+a[1]*b[1]+
 function wcAxes(c){return c?c.ax:{L:[1,0,0],U:[0,1,0],F:[0,0,1]}}
 function wcLoc(p,ax){return[wcD(p,ax.L),wcD(p,ax.U),wcD(p,ax.F)]}
 // mide el cuerpo: devuelve todo en coordenadas del cuerpo (metros)
-function wcMeasure(P,I0,ax){const g=i=>P[i],S0=g(11),S1=g(12),H0=g(23),H1=g(24),sm=wcM(S0,S1),hm=wcM(H0,H1),sp=wcV(sm,hm),spl=wcLoc(sp,ax),sv=wcLoc(wcV(S0,S1),ax),hv=wcLoc(wcV(H0,H1),ax);
+// la cámara aplasta la distancia hacia la pantalla: un brazo estirado de frente parece doblado. El largo de tus huesos no cambia, así que
+// lo que le falta al hueso es profundidad (como mucho 1,9 veces la medida, para no inventar cuando casi no la hay)
+function wcBone(v,ax,L){const l=wcLoc(v,ax),n=wcL(l);if(!L||n>=L)return l;const a=Math.abs(l[2]),z=Math.min(Math.sqrt(Math.max(0,L*L-l[0]*l[0]-l[1]*l[1])),a*1.9);if(z>a)l[2]=Math.sign(l[2])*z;return l}
+// bl: largos de brazo y antebrazo vistos hasta ahora (los dos lados miden lo mismo)
+function wcMeasure(P,I0,ax,bl){const g=i=>P[i],S0=g(11),S1=g(12),H0=g(23),H1=g(24),sm=wcM(S0,S1),hm=wcM(H0,H1),sp=wcV(sm,hm),spl=wcLoc(sp,ax),sv=wcLoc(wcV(S0,S1),ax),hv=wcLoc(wcV(H0,H1),ax);
  const m={sm,hm,ln:Math.atan2(spl[2],spl[1]),sd:Math.atan2(spl[0],spl[1]),tw:Math.atan2(sv[2],sv[0])-Math.atan2(hv[2],hv[0])*.5,nose:wcLoc(wcV(g(0),hm),ax),head:null,sh:spl,hand:[],img:null};
  // centro de la cabeza con las dos orejas: mirar a un lado mueve la nariz, pero no este punto
  m.head=I0.v[7]>.3&&I0.v[8]>.3?wcLoc(wcV(wcM(g(7),g(8)),hm),ax):WC.cal?m.nose.map((v,i)=>v-WC.cal.m.nose[i]+WC.cal.m.head[i]):[...m.nose];
- for(const s of[0,1]){const S=g(11+s),E=g(13+s),W=g(15+s),r=wcLoc(wcV(W,sm),ax),rs=wcLoc(wcV(W,S),ax),e=wcLoc(wcV(E,S),ax);m.hand.push({r,rs,e,fd:wcNz(wcLoc(wcV(W,E),ax)),len:wcL(wcV(S,E))+wcL(wcV(E,W)),ext:wcL(wcV(W,S))})}
+ for(const s of[0,1]){const S=g(11+s),E=g(13+s),W=g(15+s),r=wcLoc(wcV(W,sm),ax),e=wcBone(wcV(E,S),ax,bl&&bl[0]),fa=wcBone(wcV(W,E),ax,bl&&bl[1]),rs=[0,1,2].map(k=>e[k]+fa[k]);m.hand.push({r,rs,e,fd:wcNz(fa),len:wcL(wcV(S,E))+wcL(wcV(E,W)),ext:wcL(rs)})}
  const ank=(I0.v[27]>.5&&I0.v[28]>.5)?wcM(g(27),g(28)):(I0.v[25]>.5&&I0.v[26]>.5)?wcM(g(25),g(26)):null;m.leg=ank?-wcD(wcV(ank,hm),ax.U)+(I0.v[27]>.5?0:.45):null;
  const ix=I0.v[23]>.4&&I0.v[24]>.4?(I0.x[23]+I0.x[24])/2:(I0.x[11]+I0.x[12])/2;const ar=WC.ar||.75,hx=(I0.x[23]+I0.x[24])/2,hy=(I0.y[23]+I0.y[24])/2,sx=(I0.x[11]+I0.x[12])/2,sy=(I0.y[11]+I0.y[12])/2;const hd=[7,8].every(i=>I0.v[i]>.3)?[7,8]:[0];
  m.img={hx:hd.reduce((a,i)=>a+I0.x[i],0)/hd.length,hy:hd.reduce((a,i)=>a+I0.y[i],0)/hd.length*ar,sx,sy:sy*ar,x:ix,w:Math.hypot(I0.x[11]-I0.x[12],I0.y[11]-I0.y[12]),tl:Math.hypot(hx-sx,(hy-sy)*ar)};return m}
@@ -2544,7 +2548,9 @@ function wcResult(d,ts){const t=ts/1000;if(WC.lr){const g=t-WC.lr;if(g>0&&g<.5)W
  const ix=[],iy=[];for(let i=0;i<WCN;i++){ix.push(wcF.img[i*2](x[i],t));iy.push(wcF.img[i*2+1](y[i],t))}WC.pv={x:ix,y:iy,v};
  const I0={v,x:ix,y:iy};
  if(WC.calN>0){wcCalStep(S,I0,t);return}
- const c=WC.cal;if(!c)return;const ax=c.ax,ms=wcMeasure(S,I0,ax),mq=wcMeasure(Q,I0,ax);
+ const c=WC.cal;if(!c)return;const ax=c.ax,ms=wcMeasure(S,I0,ax),bl=c.bl||(c.bl=[.2,.17]);
+ for(const s_ of[0,1])if(v[13+s_]>.6&&v[15+s_]>.6)for(const[k,a,b]of[[0,11,13],[1,13,15]]){const l=wcL(wcV(Q[a+s_],Q[b+s_]));if(l<.42)bl[k]+=(l-bl[k])*(l>bl[k]?.06:.004)}
+ const mq=wcMeasure(Q,I0,ax,bl);
  WC.sm={ms,t};if(WC.onMs)WC.onMs(mq,t);if(WC.feat)WC.feat.push({t,h:mq.hand.map(h=>[...h.rs,...h.r,h.ext]),n:mq.nose,leg:mq.leg,img:mq.img,ln:mq.ln,sd:mq.sd,tw:mq.tw});wcDetect(mq,t);WC.last=t}
 // calibración: 1 segundo quieto en guardia
 function wcCalStart(){if(WC.te)wcTeachEnd();WC.calN=24;WC.calBuf=[];WC.cal0=WC.cal;wcStatus()}
@@ -2566,7 +2572,8 @@ function wcCalStep(P_,I0,t){const b=WC.calBuf,v=I0.v,y=I0.y;
 // ---------- perfil del jugador: cómo haces TÚ cada golpe y cada esquiva (solo números, guardados con la partida) ----------
 // Cada golpe se resume en su forma: cruce, salida hacia fuera, subida, bajada previa, estirón, brazo, codo y dirección del antebrazo
 const WPS=[.08,.06,.1,.08,.12,.09,.1,.28,.28],WPK=['recto','hook','upper'];
-const wcProf=()=>sv.wcp&&sv.wcp.v==1?sv.wcp:sv.wcp={v:1,h:[{},{}],d:{}};
+// perfiles guardados antes de corregir la profundidad: el recto se medía menos estirado de lo que era; se pasa a la medida nueva sin borrar nada
+const wcProf=()=>{let P=sv.wcp;if(!P||P.v!=1)P=sv.wcp={v:1,c:1,h:[{},{}],d:{}};if(!P.c){P.c=1;for(const h of P.h)if(h.recto)h.recto.m[5]=Math.max(h.recto.m[5],.93)}return P};
 function wcProfReset(){delete sv.wcp;WC.pfD=0;save()}
 const wcPd=(a,b)=>Math.sqrt(a.reduce((q,v,i)=>q+((v-b[i])/WPS[i])**2,0)/a.length);
 // aprende: media móvil. Lo que enseñas a propósito pesa más que lo que se aprende jugando
@@ -2606,7 +2613,9 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  // recorrido de cada puño (metros, relativo a su hombro y escalado al largo del brazo):
  // recto = el brazo se estira de golpe; uppercut = baja primero y sube; gancho = sale hacia fuera y cruza hacia dentro
  let fire=null;
- for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/A,x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u,eh=q.e[1]/u,fx=-q.fd[0]*o,fy=q.fd[1];
+ for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/(c.bl[0]+c.bl[1]),x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u,eh=q.e[1]/u,fx=-q.fd[0]*o,fy=q.fd[1];
+  // brazo tapado (ni codo ni muñeca se ven bien) más de 0,15 s: lo que el detector imagina mientras tanto no cuenta, y al reaparecer se empieza de cero
+  {const v_=WC.pv.v,hid=v_[13+sd]<.5&&v_[15+sd]<.5;if(!hid){if(h.hd&&t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[];h.hd=0}else if(!h.hd)h.hd=t;else if(t-h.hd>.15&&h.hs)h.hs.length=0,h.vs=[]}
   const H_=h.hs||(h.hs=[]);H_.push({t,x,y,z,st});while(H_.length&&t-H_[0].t>.42)H_.shift();
   // un fotograma suelto fuera de sitio (la mano salta y vuelve al mismo punto) se corrige: ninguna mano real va y viene tan deprisa
   {const n=H_.length;if(n>2){const a=H_[n-3],b=H_[n-2],c_=H_[n-1],D=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),ab=D(a,b);if(ab>.07&&D(b,c_)>.06&&D(a,c_)<ab*(c_.t-a.t<.09?.45:c_.t-a.t<.16?.25:0))for(const k of['x','y','z','st'])b[k]=(a[k]+c_[k])/2}}
@@ -2626,24 +2635,24 @@ function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
   // lo que se acaba de aprender de este golpe: su forma en el punto más lejano
   if(h.le){const e=h.le,m_=e.k=='hook'?gx:e.k=='upper'?gy:st;if(!h.cd||t-h.ft>.16){if(e.ok&&!WC.te)wcLearn(sd,e.k,e.f,e.vm);h.le=null}else if(m_>e.m){e.m=m_;e.f=ph;e.vm=Math.max(e.vm,h.vm)}}
   if(WC.te||h.cd||H_.length<2||t-(WC.lf||0)<.045||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
-  const PF=wcProf().h[sd],pR=PF.recto,pH=PF.hook,pU=PF.upper,tS=wcTh(pR,pR&&pR.m[5],.93,.79)+(s-1)*.2,lf=wcVf(),tH=wcTh(pH,pH&&pH.m[0],.6,.125)*s*lf,tU=wcTh(pU,pU&&pU.m[2],.6,.19)*s*lf,tD=wcTh(pU,pU&&pU.m[3],.5,.085)*s;
+  const PF=wcProf().h[sd],pR=PF.recto,pH=PF.hook,pU=PF.upper,tS=wcTh(pR,pR&&pR.m[5],.93,WC.tst??.82)+(s-1)*.2,lf=wcVf(),tH=wcTh(pH,pH&&pH.m[0],.6,.125)*s*lf,tU=wcTh(pU,pU&&pU.m[2],.6,.19)*s*lf,tD=wcTh(pU,pU&&pU.m[3],.5,.085)*s;
   // hacia dónde va el puño ahora mismo (parte del recorrido reciente que va hacia dentro o hacia arriba)
   const dv=h.dv,dl_=Math.hypot(...dv)||1,din=-dv[0]/dl_,dup=dv[1]/dl_;
   // cuánto se parece a cada golpe (1 = justo lo necesario). Gancho: cruza con el codo arriba; uppercut: baja y sube con el antebrazo
   // vertical; recto: el brazo se estira hacia delante
   // recto que sale desde abajo (bajas la mano al cargar) o uppercut: los dos bajan y suben, pero el recto avanza hacia la cámara y su
   // antebrazo apunta hacia delante; el del uppercut apunta arriba. Si aún no está claro se espera un instante a ver hacia dónde va
-  let zy=z;for(const e of H_)if(e.t==tY)zy=e.z;const zg=z-zy,fz=q.fd[2],fwd=zg>.6*gy&&fz>fy*.45||fz>fy*.85&&zg>.3*gy;
+  let zy=z;for(const e of H_)if(e.t==tY)zy=e.z;const zg=z-zy,fz=q.fd[2],fwd=zg>.95*gy&&fz>fy*.6||fz>fy*1.1&&zg>.4*gy;
   let sH=tX<t&&er>.075&&fy<.3&&wind>.02&&din>.35&&x<.22?gx/tH:gx>.34*s&&x<-.08&&wind>.1&&tX<t?1.2:0,
    sU=tY<t&&fy>.45&&y>gy0-.06&&dup>.45&&wind<.17?Math.min(gy/tU,dip/tD):dip>.16*s&&gy>.4*s&&y>gy0+.12&&tY<t&&wind<.17?1.2:0,
    sR=st>tS&&gs>.2*s&&(gz>.07*s||gy>.2*s&&y-gy0>.25*s)&&(dip<.07||fz>fy*.68&&(dip<.14||fwd))&&wind<.17&&!(er>.1&&fy<.22)?1+(st-tS)*3+Math.max(0,gs-.2):0;
   // la bajada del uppercut se ve en más de un fotograma (salvo con muy pocos por segundo): un punto suelto mal colocado no cuenta
   if(sU>0&&WC.fps>22){let c_=0;for(const e of H_)if(e.y<yn+Math.max(.03,dip*.5))c_++;if(c_<2)sU=0}
-  if(sU>=1){if(fwd)sU=0;else if(zg>.35*gy){if(!h.ut||t-h.ut>.3)h.ut=t;if(t-h.ut<.07)sU=0}}
+  if(sU>=1){if(fwd)sU=0;else if(zg>.55*gy){if(!h.ut||t-h.ut>.3)h.ut=t;if(t-h.ut<.07)sU=0}}
   let sc=Math.max(sH,sU,sR);if(sc>=1)k=sc==sH?'hook':sc==sU?'upper':'recto';
   // tu perfil: si has enseñado (o el juego ya aprendió) varios golpes con esta mano, decide el que más se parece a los tuyos
   {let d1=9,d2=9,k1=null,dk=9;const near=sc>=1||h.v>1.2&&Math.max(gx/tH,Math.min(gy/tU,dip/tD),(st-.5)/(tS-.5))>.85;if(near){for(const n of WPK)if(PF[n]&&PF[n].n>=3){const d=wcPd(ph,PF[n].m);if(n==k)dk=d;if(d<d1){d2=d1;d1=d;k1=n}else if(d<d2)d2=d}
-   if(d2<9&&k1!=k&&!(k1=='upper'&&(fwd||zg>.35*gy)||k=='upper'&&k1=='recto'&&!fwd)&&(k?dk<9&&d1<dk*.55&&d1<1.1:d1<.75&&d2>d1*1.7)){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'perfil',k||'nada','=>'+k1,d1.toFixed(2)].join(' '));k=k1;sc=1.05}}}
+   if(d2<9&&k1!=k&&!(k1=='upper'&&(fwd||zg>.55*gy)||k=='upper'&&k1=='recto'&&!fwd)&&(k?dk<9&&d1<dk*.55&&d1<1.1:d1<.75&&d2>d1*1.7)){if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'perfil',k||'nada','=>'+k1,d1.toFixed(2)].join(' '));k=k1;sc=1.05}}}
   // un salto suelto de un fotograma (el detector colocó mal la mano) no es un golpe: el puño tiene que venir de camino
   if(k&&H_.length>2){const a=H_[H_.length-1],b=H_[H_.length-2],c_=H_[H_.length-3];if(a.t-c_.t<.075&&Math.hypot(b.x-c_.x,b.y-c_.y,b.z-c_.z)<.1*Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z))k=null}
   v=sc+h.vm*.12;const kk=k=='recto'?wcHand(f,sd)?'cross':'jab':k;
