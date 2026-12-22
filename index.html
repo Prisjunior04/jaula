@@ -1228,38 +1228,78 @@ function drives(f,r){const t=r.t,j=r.j0,o={spF:j.spF,spL:j.spL,spT:j.spT,nk:j.nk
  if(!r.awake&&r.land!=null){const X_=r.X,k=ss(r.land+.12,r.land+.6,t),up=[12,15].map(i=>ss(.13,.24,Math.max(X_[i*3+1],X_[(i==12?17:18)*3+1]))),pv=ss(.2,.3,X_[1]);r.lf=k*Math.max(up[0],up[1],pv)*(1-ss(r.land+2.6,r.land+3.4,t));if(r.lf>.01){const c=jang(X_,r),fy=frs(X_).f0[1],pr=ss(.15,.6,-fy),su=ss(.15,.6,fy);
   // boca abajo la tibia baja estirando la rodilla; boca arriba baja la cadera; de costado basta el peso
   let kk=0,kh=0;for(let i=0;i<2;i++){const a=Math.max(up[i],pv)*pr,b=Math.max(up[i]*su,pv*pr);o.knee[i]=mix(c.knee[i],.22,a);o.hip[i]=[mix(c.hip[i][0],.12,b),mix(c.hip[i][1],.14,b)];kk=Math.max(kk,a);kh=Math.max(kh,b)}o.kKn=mix(o.kKn,5*kk,k);o.kHip=mix(o.kHip,4*kh,k);o.spF=mix(o.spF,.15,pv*pr);o.kSp=mix(o.kSp,3*pr,k*pv)}}else r.lf=0;
+ if(r.lie&&r.land!=null){r.lf=0;o.kSp=o.kNk=o.kHip=o.kKn=o.kEl=o.kAn=0;o.arm=null;return o}
  // en el suelo y consciente: busca aire, recoge una pierna y levanta un poco la cabeza
  if(r.awake&&t>1.4&&!r.up){const k=ss(1.4,2.4,t);o.kHip=Math.max(o.kHip,1.6*k);o.kKn=Math.max(o.kKn,1.6*k);o.hip[r.s0]=[1.1,.15];o.knee[r.s0]=1.7;o.kNk=Math.max(o.kNk,1.2*k);o.nk=.3;o.kEl=Math.max(o.kEl,1*k)}
  return o}
+// ya en la lona las piernas y la cadera bajan por su peso y no vuelven a subir: cada parte tiene una altura máxima que desciende
+// desde donde estaba al caer hasta la de un cuerpo tendido (la rodilla puede quedar doblada con el pie en el piso)
+const LOW=[[0,.23],[10,.27],[13,.27],[1,.27],[11,.50],[14,.50],[12,.19],[15,.19],[17,.22],[18,.22]];
+function lowGo(r,sc,h){const X=r.X,c=r.cy||(r.cy=LOW.map(([i])=>Math.max(X[i*3+1],.1)));r.cs=Math.min(2.6,(r.cs||.5)+7*h);const kn=r.plan=='fold'&&r.awake;for(let j=0;j<LOW.length;j++){const g=(kn&&(j<3?.46:j==3?.62:0)||(r.awake||j<4||j>5?LOW[j][1]:.34))*sc;c[j]=Math.max(g,Math.min(c[j],Math.max(g,X[LOW[j][0]*3+1])+.02)-r.cs*h)}}
+const lowDo=r=>{const X=r.X,c=r.cy;for(let j=0;j<LOW.length;j++){const y=LOW[j][0]*3+1;if(X[y]>c[j])X[y]=c[j]}};
+// postura de descanso: ya caído, el cuerpo termina tendido como una persona, boca arriba o boca abajo según cómo venía,
+// con brazos y piernas donde quedaron pero apoyados en la lona (consciente y boca arriba: rodillas dobladas, pies en el piso)
+const LBN=[[2,3,[3,16]],[4,5,[5,6]],[5,6,[6]],[7,8,[8,9]],[8,9,[9]],[10,11,[11,12,17]],[11,12,[12,17]],[12,17,[17]],[13,14,[14,15,18]],[14,15,[15,18]],[15,18,[18]]];
+function lieGo(f,r,h){const X=r.X,sc=f.c.s,Q=frs(X),aw=r.awake;let L=r.lie;
+ if(!L||L.aw!=aw){const v=r.v,fv=v[9]*Q.f2[0]+v[11]*Q.f2[2],y=Q.f2[1]+Q.f0[1]*.5-(Q.u2[1]>.4?fv*.15:0),up=L?L.up:y>0,g=(X[0]+X[4]+X[8])*37%1;L=r.lie={aw,up,t0:r.t,g:Math.abs(g)};
+  L.nx=(V.d(Q.f2,[0,1,0])>=0?1:-1)*(r.gx>0?1:-1);
+  // ángulo de cada brazo y pierna sobre el piso, tomado de cómo cayó y llevado a un rango natural
+  const u=Q.u2,an=(a,b,rr,g)=>{const d=V.s(gp(X,b),gp(X,a));return Math.atan2(V.d(d,rr)*g,-V.d(d,u))};
+  L.a=ARMS.map(([a,e,w,g])=>{const q=cl(an(a,e,Q.r2,g),.38,up?1.75:2.05);return[q,q+(q>1.15?.75:-.12)]});
+  L.l=LEGS.map(([hp,k,a,,g],i)=>[cl(an(hp,k,Q.r0,g),.1,.34),up?(aw?(i==r.s0?1.6:1.3):(i==r.s0?.42:.14)):(i==r.s0?.16:.08)])}
+ const u=V.n(V.s(gp(X,2),gp(X,0))),sg=L.up?-1:1,q=1-Math.abs(u[1]);let F0=V.n([sg*u[0]*q+Q.f0[0]*u[1],0,sg*u[2]*q+Q.f0[2]*u[1]]);
+ L.F=L.F?nz(V.mix(L.F,F0,1-Math.exp(-3*h)),F0):F0;const F=V.n([L.F[0],0,L.F[2]]);
+ const T=rig({x:0,z:0,yaw:Math.atan2(F[0],F[2]),pitch:sg*PI/2,sp:L.up?.03:-.03,nk:L.up?.06:-.12,L:[L.l[0][1]*(L.up?.5:.1),L.l[0][0],L.l[0][1],L.up?0:-.62],R:[L.l[1][1]*(L.up?.5:.1),L.l[1][0],L.l[1][1],L.up?0:-.62],A:[0,.5,.1],B:[0,.5,.1]},sc);
+ const hd=V.m(F,sg),rt=V.n(V.s(gp(T,4),gp(T,7))),dir=(a,g)=>V.a(V.m(hd,-Math.cos(a)),V.m(rt,g*Math.sin(a)));
+ ARMS.forEach(([a,e,w,g],i)=>{const el=V.a(gp(T,a),V.m(dir(L.a[i][0],g),.29*sc));spt(T,e,el);spt(T,w,V.a(el,V.m(dir(L.a[i][1],g),.26*sc)))});
+ // la cabeza cae de lado: boca abajo apoya la mejilla
+ {const c=gp(T,3),k=V.n(V.s(c,gp(T,2)));spt(T,16,V.a(c,rotv(V.s(gp(T,16),c),k,L.nx*(L.up?.45:1.0))))}
+ const y0=T[1]-RR[0]*sc;let M=0,mx=0,mz=0;for(let i=0;i<NJ;i++){const w=1/IM[i];M+=w;mx+=w*(X[i*3]-T[i*3]);mz+=w*(X[i*3+2]-T[i*3+2])}mx/=M;mz/=M;
+ for(let i=0;i<NJ;i++){T[i*3]+=mx;T[i*3+2]+=mz;T[i*3+1]=Math.max(RR[i]*sc,T[i*3+1]-y0)}
+ // junto a la reja el cuerpo se tiende hacia adentro
+ L.in=0;for(let j=0;j<8;j++){const a=j*PI/4,cx=Math.cos(a),cz=Math.sin(a);let e=0;for(let i=0;i<NJ;i++)e=Math.max(e,T[i*3]*cx+T[i*3+2]*cz-(AP-.02-RR[i]*sc));if(e>0){L.in=Math.max(L.in,e);for(let i=0;i<NJ;i++){T[i*3]-=cx*e;T[i*3+2]-=cz*e}}}
+ let er=0;for(let i=0;i<16;i++)if(!(r.cv>0&&(i>4&&i<7||i>7&&i<10)))er=Math.max(er,Math.hypot(X[i*3]-T[i*3],X[i*3+1]-T[i*3+1],X[i*3+2]-T[i*3+2]));L.er=er;
+ L.k=ss(0,.45,r.t-L.t0)*6.5;L.T=T;
+ // tronco y pelvis giran juntos hasta quedar los dos boca arriba (o abajo), y el tronco que quedó sentado se tiende
+ {const w=ss(0,.35,r.t-L.t0),n=[0,-sg,0],ro=f=>{const q=nz(prj(f,hd),n);return Math.atan2(V.d(V.x(n,q),hd),V.d(n,q))},b=V.x(Q.u2,hd),an=Math.acos(cl(V.d(Q.u2,hd),-1,1)),flat=ss(1.2,.5,an);
+  if(an>.12&&V.l(b)>1e-3)rotP(X,UPB,gp(X,1),V.n(b),Math.min(an-.1,3.2*h)*w);
+  let a2=ro(Q.f2),a0=ro(Q.f0);if(Math.abs(a0)>1.9&&a0*a2<0)a0+=a2>0?2*PI:-2*PI;const g=(ix,a,c)=>{if(Math.abs(a)>.06)rotP(X,ix,gp(X,c),hd,-cl(a*.2,-4.2*h,4.2*h)*w*flat)};g(UPB,a2,1);g(LOB,a0,0);
+  // cadera doblada: se estira; y cada hueso gira hacia su dirección de reposo (así no queda una pierna o un brazo atrapado debajo)
+  const c=V.x(Q.u0,hd),a1=Math.acos(cl(V.d(Q.u0,hd),-1,1));if(a1>.12&&V.l(c)>1e-3)rotP(X,LOB,gp(X,1),V.n(c),Math.min(a1-.1,3*h)*w);
+  const kb=1-Math.exp(-7*h);for(const[p,q,ix]of LBN){if(r.cv>0&&(p>3&&p<9))continue;const P=gp(X,p),[k,a]=arc(V.n(V.s(gp(X,q),P)),V.n(V.s(gp(T,q),gp(T,p))));if(a>.03)rotP(X,ix,P,k,Math.min(a*kb,4.5*h)*w)}
+  L.fr=r.t>L.t0+.5&&er>.22}
+ return T}
 function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Math.max(dt,1/240);if(r.cv>0||r.up)r.slp=0;if(r.slp||dt<1e-4)return;
  const Y=r.Y||(r.Y=new Float32Array(NJ*3)),n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n,op=F[f===F[0]?1:0],oc=!op.rag&&Math.hypot(op.x-X[0],op.z-X[2])<2.4?OCAP.map(([a,b,R])=>[gp(op.jp,a),b<0?null:gp(op.jp,b),R*op.c.s]):[],con=r.con||(r.con=new Uint8Array(NJ)),Z=new Float32Array(NJ*3);
- for(let st=0;st<n;st++){const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
+ for(let st=0;st<n;st++){const lw=r.land!=null&&!r.up;if(lw)lowGo(r,sc,h);const li=lw&&!(r.awake&&r.plan=='fold')?lieGo(f,r,h):null;if(!li&&r.lie)r.lie=null;const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
   const air=Math.exp(-.25*h);for(let i=0;i<NJ;i++){v[i*3+1]-=9.8*h;for(let j=0;j<3;j++){v[i*3+j]*=air;X[i*3+j]+=v[i*3+j]*h}}
   // velocidad que trae cada partícula antes de las restricciones: las correcciones (piso, reja, límites, choques) solo pueden frenarla, no dispararla
   const VP=r.VP||(r.VP=new Float32Array(NJ*3));VP.set(v);
   // levantarse: músculos fuertes llevan el cuerpo por poses válidas; la física sigue cuidando suelo, límites y choques
   let T=null,kU=0;if(r.up){const u=r.up;T=u.pose(u.t);kU=1-Math.exp(-u.k(u.t)*h)}
+  const kL=li?1-Math.exp(-r.lie.k*h):0;
   for(let it=0;it<8;it++){
    if(T)for(let i=0;i<NJ;i++)for(let j=0;j<3;j++)X[i*3+j]+=(T[i*3+j]-X[i*3+j])*kU*(i==0||i==1?1.2:1)/8*2.2;
+   if(li)for(let i=0;i<NJ;i++){if(r.cv>0&&(i==5||i==6||i==8||i==9))continue;for(let j=0;j<3;j++)X[i*3+j]+=(li[i*3+j]-X[i*3+j])*kL/8}
    joints(f,X,dr,h,it==0);
    // brazos cubriendo la cara cuando lo rematan (consciente)
    if(r.cv>0&&r.t>.4){const hd=gp(X,3),nv=V.n(V.s(gp(X,16),hd)),k=Math.min(1,h*60)*r.cv*.12;for(const[w0,sh]of[[6,4],[9,7]]){const S=gp(X,sh),tg=V.a(hd,V.a(V.m(nv,.13*sc),V.m(V.n(V.s(S,hd)),.07*sc)));for(let j=0;j<3;j++)X[w0*3+j]+=(tg[j]-X[w0*3+j])*k}}
-   const cr=r.cr||(r.cr=capR(f));for(const[a,b]of SELF){const A=CAP[a],B=CAP[b];segC(X,A[0],A[1],B[0],B[1]<0?null:B[1],(cr[a]+cr[b])*sc,IM[A[0]],A[1]<0?0:IM[A[1]],IM[B[0]],B[1]<0?0:IM[B[1]])}
+   const cr=r.cr||(r.cr=capR(f));for(const[a,b]of SELF){if(li&&r.lie.fr)break;const A=CAP[a],B=CAP[b];segC(X,A[0],A[1],B[0],B[1]<0?null:B[1],(cr[a]+cr[b])*sc,IM[A[0]],A[1]<0?0:IM[A[1]],IM[B[0]],B[1]<0?0:IM[B[1]])}
    // el rival empuja con suavidad y con un tope por paso (no lanza el cuerpo); sus brazos no cuentan mientras golpea
    if(oc.length){Y.set(X);for(let c=0;c<oc.length;c++){if(c>6&&(r.t<.45||op.p))continue;const[A,B,R]=oc[c];for(const k in CAP){const q=CAP[k];segC(X,q[0],q[1],A,B,R+q[2]*sc,IM[q[0]],q[1]<0?0:IM[q[1]],0,0)}}
     const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
-   flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
-  for(let it=0;it<3;it++){flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
+   if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
+  for(let it=0;it<3;it++){if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   // ya en el piso, ninguna corrección mueve una parte más rápido de lo que venía (o de un tope bajo): si dos límites se pelean
   // (cabeza contra la reja, pierna contra el piso) el cuerpo no tiembla ni levanta las piernas solo
     // inconsciente: a partir de un segundo en el piso el cuerpo se va quedando quieto del todo (pose final estable, sin deslizarse ni treparse a la reja)
   // durante la caída el tope es más alto: el primer apoyo de rodillas y pies no da tirones
-  if(!r.up&&!(r.cv>0&&r.land!=null)){const L0=r.land==null,L_=r.lz??r.land,fz=L0||r.awake?1:1-ss(L_+1,L_+2.3,r.t),g0=(L0?3.4:r.awake?2.4:1.4)*h*fz;let cut=0;for(let i=0;i<NJ;i++){const A=i*3,dx=X[A]-o[A],dy=X[A+1]-o[A+1],dz=X[A+2]-o[A+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),m=Math.max(Math.hypot(VP[A],VP[A+1],VP[A+2])*h*fz,g0);
+  if(!r.up&&(li||!(r.cv>0&&r.land!=null))){const L0=r.land==null,L_=r.lz??r.land,fz=L0||r.awake?1:1-ss(L_+1,L_+2.3,r.t),g0=(L0?3.4:r.awake?2.4:1.4)*h*fz;let cut=0;for(let i=0;i<NJ;i++){const A=i*3,dx=X[A]-o[A],dy=X[A+1]-o[A+1],dz=X[A+2]-o[A+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz),m=Math.max(Math.hypot(VP[A],VP[A+1],VP[A+2])*h*fz,r.cv>0&&(i==5||i==6||i==8||i==9)?5.5*h:g0);
     if(d>m){const k=m/d;X[A]=o[A]+dx*k;X[A+1]=o[A+1]+dy*k;X[A+2]=o[A+2]+dz*k;cut=1}}if(cut){rigid(X,sc,.5);bounds(X,sc,con)}}
   // un cuerpo sin fuerzas no acelera su propio centro de masa: las correcciones internas no lo arrastran por la lona ni lo levantan
   // (vale también en plena caída: el cuerpo nunca gana altura ni sale lanzado; solo la fricción de los pies lo frena o lo empuja un poco)
-  if(!r.up&&(r.land==null||!r.awake)){let M=0,dx=0,dy=0,dz=0,ux=0,uy=0,uz=0;for(let i=0;i<NJ;i++){const w=1/IM[i],A=i*3;M+=w;dx+=w*(X[A]-o[A]);dy+=w*(X[A+1]-o[A+1]);dz+=w*(X[A+2]-o[A+2]);ux+=w*VP[A];uy+=w*VP[A+1];uz+=w*VP[A+2]}
-   dx/=M;dy/=M;dz/=M;ux*=h/M;uy*=h/M;uz*=h/M;const l=Math.hypot(dx,dz),m=r.land==null?Math.hypot(ux,uz)+7*h*h:Math.min(Math.hypot(ux,uz),1.5*h)*.985,k=l>m?m/l-1:0,ey=Math.max(0,dy-Math.max(0,uy)*.9);if(l>1e-9&&k<0||ey>0){for(let i=0;i<NJ;i++){X[i*3]+=dx*k;X[i*3+2]+=dz*k;X[i*3+1]-=ey}bounds(X,sc,con);rigid(X,sc,1)}}
+  if(!r.up){let M=0,dx=0,dy=0,dz=0,ux=0,uy=0,uz=0;for(let i=0;i<NJ;i++){const w=1/IM[i],A=i*3;M+=w;dx+=w*(X[A]-o[A]);dy+=w*(X[A+1]-o[A+1]);dz+=w*(X[A+2]-o[A+2]);ux+=w*VP[A];uy+=w*VP[A+1];uz+=w*VP[A+2]}
+   dx/=M;dy/=M;dz/=M;ux*=h/M;uy*=h/M;uz*=h/M;const l=Math.hypot(dx,dz),m=r.land==null?Math.hypot(ux,uz)+7*h*h:Math.max(Math.min(Math.hypot(ux,uz),1.5*h)*.985,r.awake?.22*h:0,li&&r.lie.in>.02?.55*h:0),k=l>m?m/l-1:0,ey=Math.max(0,dy-Math.max(0,uy)*.9);if(l>1e-9&&k<0||ey>0){for(let i=0;i<NJ;i++){X[i*3]+=dx*k;X[i*3+2]+=dz*k;X[i*3+1]-=ey}bounds(X,sc,con);rigid(X,sc,1)}}
   // velocidades: sin rebote contra el piso ni la reja, fricción en el contacto, y amortiguación de las articulaciones
   const rel=1-Math.exp(-(r.up?14:(r.ko?5:7)*(1-.75*(r.lf||0)))*h);for(let i=0;i<NJ;i++){for(let j=0;j<3;j++)v[i*3+j]=(X[i*3+j]-o[i*3+j])/h;
    if(con[i]){const fr=Math.exp(-((i==12||i==15||i>16)&&r.t<.5&&!r.up?40:16)*h);v[i*3]*=fr;v[i*3+2]*=fr;if(v[i*3+1]>.15)v[i*3+1]=.15}}
@@ -1272,11 +1312,13 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
   if(!r.up&&r.land!=null){const g0=r.awake?2.2:1.2,L_=r.lz??r.land,st=r.awake?0:ss(L_+.35,L_+1.9,r.t),dk=Math.exp(-(st*5+(f.fin?st*3:0))*h);
    for(let i=0;i<NJ;i++){const A=i*3,s2=v[A]*v[A]+v[A+1]*v[A+1]+v[A+2]*v[A+2],p2=VP[A]*VP[A]+VP[A+1]*VP[A+1]+VP[A+2]*VP[A+2],mx=Math.max(Math.sqrt(p2),g0);
     if(s2>mx*mx){const k=mx/Math.sqrt(s2);v[A]*=k;v[A+1]*=k;v[A+2]*=k}if(v[A+1]>.6)v[A+1]=.6;if(st>0){v[A]*=dk;v[A+1]*=v[A+1]>0?dk:1;v[A+2]*=dk}}}
+  // el peso del cuerpo roza contra la lona: un golpe en el piso lo sacude, pero no lo arrastra por la jaula
+  if(lw){let M=0,cx=0,cz=0;for(let i=0;i<NJ;i++){const w=1/IM[i];M+=w;cx+=w*v[i*3];cz+=w*v[i*3+2]}cx/=M;cz/=M;const q=1-Math.exp(-5*h);for(let i=0;i<NJ;i++){v[i*3]-=cx*q;v[i*3+2]-=cz*q}}
   for(let i=0;i<NJ*3;i++)v[i]=cl(v[i],-7,7);
   if(r.up)r.up.t+=h}
  if(r.land==null&&(X[1]<RR[0]*sc+.03||X[4]<RR[1]*sc+.03||X[10]<RR[3]*sc+.03||r.t>1.05&&X[1]<.62*sc))r.land=r.t;
  // el asentamiento espera (hasta 1,8 s) a que las piernas y la cadera terminen de bajar
- if(r.land!=null&&!r.awake&&r.t<r.land+1.8&&(X[37]>.15||X[46]>.15||X[1]>.24))r.lz=r.t;
+ if(r.lie&&!r.awake){if(r.lie.er>.1&&r.t<r.lie.t0+2.2)r.lz=r.t}else if(r.land!=null&&!r.awake&&r.t<r.land+1.8&&(X[37]>.15||X[46]>.15||X[1]>.24))r.lz=r.t;
  let mv=0;for(let i=0;i<NJ*3;i++)mv=Math.max(mv,Math.abs(v[i]));
  if(r.snd<1&&(X[1]<.2*sc||X[4]<.2*sc)){r.snd=1;huFall(f);S.fall(f.fin);shake=Math.max(shake,.026)}if(r.snd<2&&X[10]<.12*sc){r.snd=2;S.fall2()}
  r.still=mv<(r.awake?.06:.12)?r.still+dt:0;if(!r.up&&!(r.cv>0)&&(r.t>2.5&&r.still>.6||!r.awake&&r.land!=null&&r.t>(r.lz??r.land)+1.6&&r.still>.35))r.slp=1}
@@ -1338,7 +1380,7 @@ function pose(f,o,dt){f.t+=dt;f.vok=0;const sc=f.c.s;
  if(f.tb>0){const k=cl(f.tb/f.tbT),t=f.t,w=Math.sin(t*8.5+1)*f.tbs;G[I.sd]+=w*.3*k;G[I.hx]+=w*.07*k;G[I.ln]+=.12*k;G[I.hy]-=.035*k;G[I.Ly]-=.16*k;G[I.Ry]-=.12*k;G[I.Lz]-=.05*k;G[I.hp]+=.12*k*Math.sin(t*6);G[I.hw]+=w*.15*k;wB=Math.min(wB,9);wA=Math.min(wA,9)}
  if(f.win){const t=f.t,b=Math.abs(Math.sin(t*4));set('tw',wob(t,f.sd)*.12,'ln',-.07,'hp',-.2,'hy',.92+b*.025,'sd',wob(t*1.6,f.sd)*.1,'hw',wob(t*1.2,f.sd+3)*.3,'Lx',.4,'Ly',1.7+b*.06,'Lz',.16,'eL',.9);if(f.win>1)set('Rx',-.4,'Ry',1.69+Math.abs(Math.sin(t*4+.5))*.06,'Rz',.16,'eR',.9);else set('Rx',-.2,'Ry',1.0,'Rz',.12);if(f.c.al||f.c.tat>3)set('Lx',.36,'Ly',1.52+b*.05,'Lz',.3,'eL',.45,...(f.win>1?['Rx',-.36,'Ry',1.5+b*.05,'Rz',.3,'eR',.45]:[]));wB=7;wA=8}
  f.gk+=((f.gp&&f.gp.ph||f.ref&&f.rd_?1:0)-f.gk)*Math.min(1,dt*(f.gp||f.ref?7.5:3.6));const gk=f.gk;
- if(gk>.002){const b=f.ref?{hy:.5,hx:0,hz:-.05,tw:.05,ln:.6,sd:0,hp:.05,hw:0,Lx:.3,Ly:1.02,Lz:.62,Rx:-.22,Ry:1.0,Rz:.66,eL:.5,eR:.5,sL:.03,sR:.03}:{hy:.455+Math.sin(f.t*7)*.008,hx:0,hz:-.1,tw:-.12,ln:.7,sd:wob(f.t*2,f.sd)*.05,hp:-.12,hw:0,Lx:.13,Ly:1.5,Lz:.3,Rx:-.13,Ry:1.5,Rz:.28,eL:.35,eR:.35,sL:.03,sR:.03};for(let i=0;i<NP;i++)G[i]=mix(G[i],b[PN[i]],gk);wB=mix(wB,14,gk);wA=mix(wA,15,gk)}
+ if(gk>.002){const b=f.ref?{hy:.5,hx:0,hz:-.05,tw:.05,ln:.62,sd:0,hp:.2,hw:0,Lx:.16,Ly:.62,Lz:.62,Rx:-.2,Ry:.66,Rz:.42,eL:.3,eR:.45,sL:.03,sR:.03}:{hy:.455+Math.sin(f.t*7)*.008,hx:0,hz:-.1,tw:-.12,ln:.7,sd:wob(f.t*2,f.sd)*.05,hp:-.12,hw:0,Lx:.13,Ly:1.5,Lz:.3,Rx:-.13,Ry:1.5,Rz:.28,eL:.35,eR:.35,sL:.03,sR:.03};for(let i=0;i<NP;i++)G[i]=mix(G[i],b[PN[i]],gk);wB=mix(wB,14,gk);wA=mix(wA,15,gk)}
  if(f.gp&&!f.gp.ph){G[I.ln]+=.14;G[I.Ly]-=.12;G[I.Ry]-=.02}
  const fa=f.fall;
  // levantarse: apoya manos, una rodilla, y se para
@@ -1485,15 +1527,15 @@ const goA=new Float32Array((GOM+120)*9),MAN=1536,goLow=()=>CFG.q==2||q0<.7||WC.o
 // trayectoria con freno del aire: depende solo del tiempo, así la repetición muestra las mismas gotas
 const goAt=(g,t)=>{const e=(1-Math.exp(-GK*t))/GK;return[g.p[0]+g.v[0]*e,g.p[1]+g.v[1]*e-9/GK*(t-e),g.p[2]+g.v[2]*e]},
  goNew=(L,p,v,s,k,T)=>{const g={p,v,s,k,T,t:HT};L.push(g);return g};
-function goBurst(L,at,c,dir,pw,wet,bl,q){const up=[0,1,0],sd=V.n(V.x(dir,up)),n=Math.round((14+pw*95)*(.4+.6*wet)*q),m=Math.round(bl*(6+pw*34)*q),B=[];
+function goBurst(L,at,c,dir,pw,wet,bl,q){const up=[0,1,0],sd=V.n(V.x(dir,up)),n=Math.round((4+pw*46)*(.25+.75*wet)*q),m=Math.round(bl*Math.max(0,pw-.15)*17*q),B=[];
  for(let i=0;i<n+m;i++){const b=i>=n,far=!b&&i%5<2,a=hr(PI*2),w=Math.sqrt(hR())*(b?.55:.95),sp=(b?1.3:1.5)+hr(1)*(1.2+pw*4.2),v=V.a(V.m(dir,far?1.05:.85),V.a(V.m(sd,Math.cos(a)*w),[0,Math.sin(a)*w*.8+.34,0])),
-   p=far?V.a(c,V.a(V.m(dir,.07),[sd[0]*Math.cos(a)*.08,Math.abs(Math.sin(a))*.09,sd[2]*Math.cos(a)*.08])):V.a(at,[hr(.02,-.02),hr(.02,-.02),hr(.02,-.02)]);B.push(goNew(L,p,V.m(v,sp),b?hr(.0095,.0034)*(.6+.4*hR()):hr(.0100,.0030)*(.5+.5*hR()),b?1:0,hr(1.6,.9)))}
+   p=far?V.a(c,V.a(V.m(dir,.07),[sd[0]*Math.cos(a)*.08,Math.abs(Math.sin(a))*.09,sd[2]*Math.cos(a)*.08])):V.a(at,[hr(.02,-.02),hr(.02,-.02),hr(.02,-.02)]);B.push(goNew(L,p,V.m(v,sp),b?hr(.0075,.0030)*(.6+.4*hR()):hr(.0082,.0028)*(.5+.5*hR()),b?1:0,hr(1.6,.9)))}
  if(pw>.28)for(let i=0,z=q<1?2:4;i<z;i++)B.push(goNew(L,V.a(at,V.m(dir,.05)),V.a(V.m(dir,.7+i*.6),[hr(.5,-.5),hr(.8,.1),hr(.5,-.5)]),.055+pw*.06,2,.36+pw*.24));
  return B}
 const goTrim=()=>{if(GO.length>GOM)GO.splice(0,GO.length-GOM)};
 // golpe limpio: gotas en el aire y marca en la zona exacta donde entró el puño
 function huHit(a,d,body,k,hand,z,m,pw,at,dir){const H=huOf(d),A=huOf(a),q=goLow()?.5:1;let bl=0;
- if(!body){const u=V.n(V.s(gp(d.jp,3),gp(d.jp,2))),nv=V.s(gp(d.jp,16),d.hd),fw=V.n(V.s(nv,V.m(u,V.d(nv,u)))),nn=V.n(V.s(at,d.hd)),x=V.d(nn,V.x(u,fw)),s=x>0?0:1,o=1-s,sd=cl(Math.abs(x)*1.5),D=m/(d.c.chin||1);
+ if(!body){const u=V.n(V.s(gp(d.jp,3),gp(d.jp,2))),nv=V.s(gp(d.jp,16),d.hd),fw=V.n(V.s(nv,V.m(u,V.d(nv,u)))),nn=V.n(V.s(at,d.hd)),x=V.d(nn,V.x(u,fw)),s=x>0?0:1,o=1-s,sd=cl(Math.abs(x)*1.5),D=m*.62/(d.c.chin||1);
   const add=(o,k,v)=>o[k]=cl(o[k]+v);
   if(z=='menton'||k=='upper'){add(H,'li',D*.022);add(H.ck,s,D*.010);add(H,'no',D*.008)}
   else if(z=='sien'||k=='hook'){add(H.sw,s,D*.021);add(H.ck,s,D*.021)}
@@ -1501,22 +1543,22 @@ function huHit(a,d,body,k,hand,z,m,pw,at,dir){const H=huOf(d),A=huOf(a),q=goLow(
   else{add(H,'no',D*.016);add(H.sw,s,D*(.008+.010*sd));add(H.sw,o,D*.004);add(H.ck,s,D*.010);add(H,'li',D*.008)}
   // el corte se abre con el mismo umbral de sangrado que ya usa la pelea
   if(d.br>.55){if(!H.cu[0]&&!H.cu[1]){const i=H.sw[0]>=H.sw[1]?0:1;H.cu[i]=.5;H.ab[i]=1}else for(const i of[0,1])if(H.cu[i]&&(i==s||H.ab[i])||i==s&&d.br>.92&&H.sw[i]>.6){add(H.cu,i,D*.03);H.ab[i]=1}if(H.no>.35&&!H.fl[2])H.fl[2]=.004}
-  bl=huBl(H);if(bl>.15){const g=(hand?-1:1)*a.m>0?0:1;A.gb[g]=cl(A.gb[g]+bl*(.05+pw*.12));H.cb=cl(H.cb+bl*pw*.10)}
+  bl=huBl(H);if(bl>.15){const g=(hand?-1:1)*a.m>0?0:1;A.gb[g]=Math.min(.5,A.gb[g]+bl*(.02+pw*.06));H.cb=Math.min(.45,H.cb+bl*pw*.05)}
  }
  goL={t:HT,at:[...at],c:[...(body?d.bd:d.hd)],dir:[...dir],pw,wt:H.wt,bl,x:null,b:goBurst(GO,at,body?d.bd:d.hd,dir,body?pw*.7:pw,.3+.7*H.wt,bl,q)};goTrim()}
 // el nocaut guarda su propio chorro para la repetición, aunque después haya remate o el golpe haya pasado por la guardia
 const huKO=(d,a,at,body)=>{const c=body?d.bd:d.hd,H=huOf(d);if(goL&&goL.t===HT)goK=goL;else{const l=Math.hypot(d.x-a.x,d.z-a.z)||1;goK={t:HT,at:[...(at||c)],c:[...c],dir:[(d.x-a.x)/l,0,(d.z-a.z)/l],pw:.6,wt:H.wt,bl:huBl(H),x:null,b:[]}}};
 const huBl=H=>Math.min(1,Math.max(H.cu[0]*(H.fl[0]>.01),H.cu[1]*(H.fl[1]>.01))*.8+(H.fl[2]>.01?.35:0)+H.li*.12);
 // caída: la cabeza o la espalda golpea la lona, salta sudor y queda la marca
-function huFall(f){const H=huOf(f),h=f.hd,q=goLow()?.5:1,b=huBl(H);for(let i=0;i<22*q;i++){const a=hr(PI*2),s=hr(2.2,.7);goNew(GO,[h[0]+Math.cos(a)*.08,.04,h[2]+Math.sin(a)*.08],[Math.cos(a)*s,hr(1.9,.5),Math.sin(a)*s],hr(.005,.002),hR()<b*.5?1:0,1.2)}
+function huFall(f){const H=huOf(f),h=f.hd,q=goLow()?.5:1,b=huBl(H);for(let i=0;i<9*q;i++){const a=hr(PI*2),s=hr(2.2,.7);goNew(GO,[h[0]+Math.cos(a)*.08,.04,h[2]+Math.sin(a)*.08],[Math.cos(a)*s,hr(1.9,.5),Math.sin(a)*s],hr(.005,.002),hR()<b*.5?1:0,1.2)}
  for(let i=0;i<4*q;i++){const a=i*PI/2+hr(1);goNew(GO,[f.bd[0]*.5+h[0]*.5,.07,f.bd[2]*.5+h[2]*.5],[Math.cos(a)*1.1,.25,Math.sin(a)*1.1],.10,2,.6)}
- for(let i=0;i<5;i++)maQ.push([h[0]+hr(.10,-.10),h[2]+hr(.10,-.10),hr(.12,.05),0]);if(b>.2)for(let i=0;i<4+b*6;i++)maQ.push([h[0]+hr(.07,-.07),h[2]+hr(.07,-.07),hr(.055,.015)*(.5+b*.5),1]);goTrim()}
+ for(let i=0;i<5;i++)maQ.push([h[0]+hr(.10,-.10),h[2]+hr(.10,-.10),hr(.12,.05),0]);if(b>.2)for(let i=0;i<1+b*3;i++)maQ.push([h[0]+hr(.07,-.07),h[2]+hr(.07,-.07),hr(.055,.015)*(.5+b*.5),1]);goTrim()}
 // cada paso de la pelea: el sudor sube con el esfuerzo, la sangre baja por la cara y gotea
-function huSim(f,dt){const H=huOf(f);if(mode=='fight')H.wt=cl(H.wt+dt*(.0065+(f.p?.016:0)+.014*(1-f.st/100)));
- for(const i of[0,1])if(H.ab[i]){H.cu[i]=Math.min(1,H.cu[i]+dt*.25*(H.cu[i]<.6));H.fl[i]=Math.min(.035+.085*H.cu[i],H.fl[i]+dt*.016*H.cu[i])}
- if(H.fl[2])H.fl[2]=Math.min(.02+.05*H.no,H.fl[2]+dt*.008);if(H.li>.55)H.fl[3]=Math.min(.012+.03*(H.li-.4),H.fl[3]+dt*.005);
- const b=huBl(H);if(b>.25){H.cb=cl(H.cb+dt*b*.006);if(hR()<dt*b*1.5&&GO.length<200){const n=V.s(gp(f.jp,16),f.hd);goNew(GO,[f.hd[0]+n[0]*.8,f.hd[1]-.09,f.hd[2]+n[2]*.8],[f.vx+hr(.15,-.15),0,f.vz+hr(.15,-.15)],hr(.0045,.003),1,1.6)}}}
-function goSim(){for(let i=GO.length-1;i>=0;i--){const g=GO[i],t=HT-g.t;if(t>g.T){GO.splice(i,1);continue}if(g.k>1.5)continue;const p=goAt(g,t);if(p[1]<.004&&t>.02){if(maQ.length<160)maQ.push([p[0],p[2],g.s*(g.k?hr(9,4.5):hr(6.5,4)),g.k]);GO.splice(i,1)}}}
+function huSim(f,dt){const H=huOf(f);if(mode=='fight')H.wt=Math.min(.7,H.wt+dt*(.004+(f.p?.009:0)+.008*(1-f.st/100)));
+ for(const i of[0,1])if(H.ab[i]){H.cu[i]=Math.min(1,H.cu[i]+dt*.25*(H.cu[i]<.6));H.fl[i]=Math.min(.022+.045*H.cu[i],H.fl[i]+dt*.009*H.cu[i])}
+ if(H.fl[2])H.fl[2]=Math.min(.012+.018*H.no,H.fl[2]+dt*.005);if(H.li>.55)H.fl[3]=Math.min(.012+.03*(H.li-.4),H.fl[3]+dt*.005);
+ const b=huBl(H);if(b>.25){H.cb=Math.min(.45,H.cb+dt*b*.002);if(hR()<dt*b*.45&&GO.length<200){const n=V.s(gp(f.jp,16),f.hd);goNew(GO,[f.hd[0]+n[0]*.8,f.hd[1]-.09,f.hd[2]+n[2]*.8],[f.vx+hr(.15,-.15),0,f.vz+hr(.15,-.15)],hr(.0045,.003),1,1.6)}}}
+function goSim(){for(let i=GO.length-1;i>=0;i--){const g=GO[i],t=HT-g.t;if(t>g.T){GO.splice(i,1);continue}if(g.k>1.5)continue;const p=goAt(g,t);if(p[1]<.004&&t>.02){if(maQ.length<160&&(!g.k||hR()<.5))maQ.push([p[0],p[2],g.s*(g.k?hr(6,3):hr(5,3)),g.k]);GO.splice(i,1)}}}
 // descanso entre asaltos: la esquina limpia la sangre, baja la hinchazón y seca el sudor
 function huRest(){for(const f of F){const H=huOf(f);for(const i of[0,1]){H.sw[i]*=.88;H.ck[i]*=.88;H.cu[i]*=.45;H.ab[i]=H.fl[i]=0;H.gb[i]*=.5}H.no*=.8;H.li*=.75;H.fl[2]=H.fl[3]=0;H.wt*=.62;H.cb*=.25}}
 function huStart(){GO.length=0;maQ.length=0;goL=goK=null;maC=true;maOn=false}
@@ -1527,10 +1569,10 @@ function maDraw(){if(!maQ.length&&!maC)return;if(!maT){if(!maQ.length){maC=false
  gl.bindFramebuffer(gl.FRAMEBUFFER,maF);gl.viewport(0,0,MAN,MAN);if(maC){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);maC=false}
  const n=Math.min(200,maQ.length);if(n){const A=new Float32Array(n*4);for(let i=0;i<n;i++)A.set(maQ[i],i*4);maQ.length=0;gl.useProgram(pMa.p);gl.uniform1f(pMa.u.uN,MAN);gl.bindVertexArray(maV);gl.bindBuffer(gl.ARRAY_BUFFER,maB);gl.bufferSubData(gl.ARRAY_BUFFER,0,A);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,n);gl.blendEquation(gl.FUNC_ADD);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);maOn=true}}
 // gotas en vuelo; en la repetición del nocaut vuelven a salir, a la velocidad de la cámara lenta
-function goDraw(use){let L=GO,T=HT;if(rep){if(rep.k==null||!goK||Math.abs(goK.t-RT[rep.k%RN])>.06)return;if(!goK.x){goK.x=[];const h=HT;HT=goK.t;goBurst(goK.x,goK.at,goK.c,goK.dir,Math.max(.8,goK.pw),.55+.45*goK.wt,goK.bl,goLow()?.7:1.3);HT=h}
+function goDraw(use){let L=GO,T=HT;if(rep){if(rep.k==null||!goK||Math.abs(goK.t-RT[rep.k%RN])>.06)return;if(!goK.x){goK.x=[];const h=HT;HT=goK.t;goBurst(goK.x,goK.at,goK.c,goK.dir,Math.max(.8,goK.pw),.55+.45*goK.wt,goK.bl,goLow()?.7:.7);HT=h}
   L=goK.b.concat(goK.x);const f=repF(rep,1),i=Math.floor(f),e=Math.min(rep.e,i+1);T=mix(RT[i%RN],RT[e%RN],f-i);if(T<goK.t)return}
  let n=0;for(let z=2;z>=0;z--)for(const g of L){const t=T-g.t;if(g.k!=z||t<0||t>g.T||n>=GOM+120)continue;const p=goAt(g,t);if(p[1]<0)continue;const u=t/g.T,o=n*9,e=Math.exp(-GK*t)*.013;goA[o]=p[0];goA[o+1]=p[1];goA[o+2]=p[2];
-  if(z==2){goA[o+3]=g.s*(1+4.2*Math.sqrt(u));goA[o+4]=goA[o+5]=goA[o+6]=0;goA[o+7]=.8*(1-u)*(1-u)*cl(u*9)}else{goA[o+3]=g.s;goA[o+4]=g.v[0]*e;goA[o+5]=g.v[1]*e-.013*9/GK*(1-e/.013);goA[o+6]=g.v[2]*e;goA[o+7]=cl((1-u)*4)}goA[o+8]=z;n++}
+  if(z==2){goA[o+3]=g.s*(1+4.2*Math.sqrt(u));goA[o+4]=goA[o+5]=goA[o+6]=0;goA[o+7]=.42*(1-u)*(1-u)*cl(u*9)}else{goA[o+3]=g.s;goA[o+4]=g.v[0]*e;goA[o+5]=g.v[1]*e-.013*9/GK*(1-e/.013);goA[o+6]=g.v[2]*e;goA[o+7]=cl((1-u)*4)}goA[o+8]=z;n++}
  if(!n)return;if(!goV){goV=gl.createVertexArray();gl.bindVertexArray(goV);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);goB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,goB);gl.bufferData(gl.ARRAY_BUFFER,goA.byteLength,gl.DYNAMIC_DRAW);for(const[i,c,s]of[[1,4,0],[2,4,16],[3,1,32]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,gl.FLOAT,false,36,s);gl.vertexAttribDivisor(i,1)}}
  const u=use(pGo);gl.uniform2f(u.uVs,W,H);gl.bindVertexArray(goV);gl.bindBuffer(gl.ARRAY_BUFFER,goB);gl.bufferSubData(gl.ARRAY_BUFFER,0,goA.subarray(0,n*9));gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.bindVertexArray(null)}
 const rejaD=f=>{let e=-9;for(let j=0;j<8;j++){const t=j*PI/4;e=Math.max(e,f.x*Math.cos(t)+f.z*Math.sin(t))}return e};
@@ -1714,14 +1756,23 @@ $('cxX').onclick=cxClose;$('cxS').addEventListener('pointerdown',e=>{if(e.target
 let REF=null,gcam=null,VPL=null;
 const onScr=(x,z)=>{if(!VPL)return false;for(const y of[.1,1.7]){const w=VPL[3]*x+VPL[7]*y+VPL[11]*z+VPL[15];if(w<.1)continue;const X=(VPL[0]*x+VPL[4]*y+VPL[8]*z+VPL[12])/w,Y=(VPL[1]*x+VPL[5]*y+VPL[9]*z+VPL[13])/w;if(Math.abs(X)<1.25&&Math.abs(Y)<1.25)return true}return false};
 function refIn(d){if(REF){REF.out=0;return}let b=null,bd=99;for(let i=0;i<16;i++){const a=i/16*2*PI,x=Math.cos(a)*3.75,z=Math.sin(a)*3.75,q=Math.hypot(x-d.x,z-d.z)+(onScr(x,z)?20:0)+(Math.hypot(x-F[0].x,z-F[0].z)<1?9:0);if(q<bd){bd=q;b=[x,z]}}REF=mk({n:'',b:[-.2,-.2,.4,0,1],sk:1,sh:0,hr:1,bd:2,tat:0,pat:9,pow:1,spd:1,chin:1,ai:0,s:1.01,g:'refe',f:[0,0,.003,0],fg:[0,.04,0,0],m:[.004,.006,.01,.004],gl:[.02,.02,.02]},b[0],b[1],Math.atan2(d.x-b[0],d.z-b[1]));REF.ref=1;REF.rd_=0;REF.out=0}
+// nadie pisa al caído: aparta a quien camina de la línea del cuerpo (tronco, piernas y brazos)
+const BLN=[[0,2,1],[2,3,.9],[0,-1,.75],[4,5,.62],[5,6,.62],[7,8,.62],[8,9,.62]];
+function offB(f,P,R,dt){let mx=dt*4.5;for(const[a,b,w]of BLN){const ax=P[a*3],az=P[a*3+2],bx=(b<0?(P[36]+P[45])/2:P[b*3])-ax,bz=(b<0?(P[38]+P[47])/2:P[b*3+2])-az,sp=b<0?Math.hypot(P[36]-P[45],P[38]-P[47])/2:0,q=cl(((f.x-ax)*bx+(f.z-az)*bz)/(bx*bx+bz*bz+1e-6)),dx=f.x-ax-bx*q,dz=f.z-az-bz*q,l=Math.hypot(dx,dz),m=R*w+sp*q;if(l<m&&l>1e-4){const e=Math.min(m-l,mx);mx-=e;f.x+=dx/l*e;f.z+=dz/l*e}}}
 function refStep(dt){const f=REF;if(!f)return;let tx,tz,v=2.2;const d=dn&&(dn.down||mode=='end'&&dn.rag)?dn:null,a=d?F[d===F[0]?1:0]:null;
- if(d&&!f.out){const h=[d.hd[0]*.65+d.x*.35,d.hd[2]*.65+d.z*.35];let nx,nz;if(gcam){const n=gcam.n,u=gcam.u,w=f.rd_?[-.75,-.45]:[-1,.45];nx=u[0]*w[0]+n[0]*w[1];nz=u[1]*w[0]+n[1]*w[1];const l=Math.hypot(nx,nz);nx/=l;nz/=l}else if(f.sd_){[nx,nz]=f.sd_}else{const l=Math.hypot(f.x-h[0],f.z-h[1])||1;nx=(f.x-h[0])/l;nz=(f.z-h[1])/l}f.sd_=[nx,nz];const R=f.rd_?.62:1.7;tx=h[0]+nx*R;tz=h[1]+nz*R;v=f.rd_?3.9:3;{const lim=AP-.45;for(let j=0;j<8;j++){const t=j*PI/4,c=Math.cos(t),sn=Math.sin(t),e=tx*c+tz*sn-lim;if(e>0){tx-=c*e;tz-=sn*e}}}}
+ if(d&&!f.out){const h=[d.hd[0]*.65+d.x*.35,d.hd[2]*.65+d.z*.35];let nx,nz;if(gcam){const n=gcam.n,u=gcam.u,w=f.rd_?[-.75,-.45]:[-.75,.85];nx=u[0]*w[0]+n[0]*w[1];nz=u[1]*w[0]+n[1]*w[1];const l=Math.hypot(nx,nz);nx/=l;nz/=l}else if(f.sd_){[nx,nz]=f.sd_}else{const l=Math.hypot(f.x-h[0],f.z-h[1])||1;nx=(f.x-h[0])/l;nz=(f.z-h[1])/l}f.sd_=[nx,nz];const R=1.7;tx=h[0]+nx*R;tz=h[1]+nz*R;
+  // para atenderlo se arrodilla al costado del pecho (o junto a la cabeza si la reja no deja), nunca encima
+  if(f.rd_&&d.rag){const P=d.rag.X,ux=P[6]-P[0],uz=P[8]-P[2],ul=Math.hypot(ux,uz)||1,U=[ux/ul,uz/ul],C=[P[3]*.6+P[6]*.4,P[5]*.6+P[8]*.4],at=([p,q])=>[C[0]-U[1]*p+U[0]*q,C[1]+U[0]*p+U[1]*q];
+   if(!f.rs_){let b=99;for(const c of[[1,.1],[-1,.1],[0,1.3]]){const g=at(c);let e=0;for(let j=0;j<8;j++)e=Math.max(e,g[0]*Math.cos(j*PI/4)+g[1]*Math.sin(j*PI/4)-(AP-.45));const q=Math.hypot(g[0]-f.x,g[1]-f.z)+(e>0?6+e*9:0)+(a&&Math.hypot(g[0]-a.x,g[1]-a.z)<.75?4:0)+(c[0]?0:.8);if(q<b){b=q;f.rs_=c}}}
+   [tx,tz]=at(f.rs_)}else f.rs_=0;v=f.rd_?3.9:3;{const lim=AP-.45;for(let j=0;j<8;j++){const t=j*PI/4,c=Math.cos(t),sn=Math.sin(t),e=tx*c+tz*sn-lim;if(e>0){tx-=c*e;tz-=sn*e}}}}
  else{f.rd_=0;f.out+=dt;const l=Math.hypot(f.x,f.z)||1;tx=f.x/l*3.8;tz=f.z/l*3.8;v=2;if(f.out>.6&&!onScr(f.x,f.z)||f.out>7){REF=null;return}}
- const X=tx-f.x,Z=tz-f.z,l=Math.hypot(X,Z),s=Math.min(v,l*6),k=1-Math.exp(-9*dt);f.vx+=((l>.02?X/l*s:0)-f.vx)*k;f.vz+=((l>.02?Z/l*s:0)-f.vz)*k;f.x+=f.vx*dt;f.z+=f.vz*dt;if(d&&d.rag){const P=d.rag.X;for(const i of[0,1,3,11,12,14,15,6,9]){const dx=f.x-P[i*3],dz=f.z-P[i*3+2],l=Math.hypot(dx,dz),m=i==6||i==9?.26:.36;if(l<m&&l>1e-4){f.x+=dx/l*(m-l);f.z+=dz/l*(m-l)}}}const o=d||F[1],w=l>.9&&!f.rd_?Math.atan2(X,Z):Math.atan2((d?d.hd[0]*.6+d.x*.4:0)-f.x,(d?d.hd[2]*.6+d.z*.4:0)-f.z);let e=(w-f.yaw+PI)%(2*PI);if(e<0)e+=2*PI;f.yaw+=(e-PI)*(1-Math.exp(-8*dt));f.st=100;pose(f,o,dt)}
+ const X=tx-f.x,Z=tz-f.z,l=Math.hypot(X,Z),s=Math.min(v,l*6),k=1-Math.exp(-9*dt);f.vx+=((l>.02?X/l*s:0)-f.vx)*k;f.vz+=((l>.02?Z/l*s:0)-f.vz)*k;f.x+=f.vx*dt;f.z+=f.vz*dt;if(d&&d.rag&&d.rag.t>.5)offB(f,d.rag.X,f.rd_?.6:.48,dt);const o=d||F[1],w=l>.9&&!f.rd_?Math.atan2(X,Z):Math.atan2((d?d.hd[0]*.6+d.x*.4:0)-f.x,(d?d.hd[2]*.6+d.z*.4:0)-f.z);let e=(w-f.yaw+PI)%(2*PI);if(e<0)e+=2*PI;f.yaw+=(e-PI)*(1-Math.exp(-8*dt));f.st=100;pose(f,o,dt)}
 function gpGo(a,d){if(a.gp||!d.down||!d.rag||mode!='down'||a.down)return;a.p=a.q=null;a.block=false;const c=1-d.cap/100;a.gp={ph:0,t:0,s:0,ha:1,qd:a===F[0]?1:0,nx:.1,m:0,need:d.fin?2:a===F[0]?Math.round(12.4-c*7-Math.max(0,d.kd-1)*1.6):7,esc:d.fin?99:rnd(3.5,2.5)+c*1.3+(d.kd-1)*.5-d.c.ai*.5,tr:.4};if(d.rag)d.rag.slp=0;if(d===F[0]){$('up').hidden=false;msg('¡Cúbrete!')}ex=cl(ex+.4);S.cheer(.8)}
 // corre hacia el caido, se arrodilla al lado de la cabeza y golpea
 function gpMove(f,o,dt){const g=f.gp;if(!o.rag){f.gp=null;return}const X=o.rag.X,h=o.hd;let ux=h[0]-X[0],uz=h[2]-X[2];const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;const px=-uz,pz=ux;if(!g.s){g.s=(f.x-h[0])*px+(f.z-h[2])*pz>=0?1:-1;if(Math.hypot(h[0]+px*g.s*.6,h[2]+pz*g.s*.6)>3.7)g.s*=-1}g.n=[px*g.s,pz*g.s];
  const tx=h[0]+px*g.s*.5-ux*.1,tz=h[2]+pz*g.s*.5-uz*.1,dx=tx-f.x,dz=tz-f.z,l=Math.hypot(dx,dz),sp=Math.min(g.ph?1.2:3.5,l*(g.ph?5:9)+(g.ph?0:.25)),k=1-Math.exp(-(g.ph?14:8)*dt);f.vx+=((l>.01?dx/l*sp:0)-f.vx)*k;f.vz+=((l>.01?dz/l*sp:0)-f.vz)*k;g.t+=dt;
+ // llega por el costado, sin pasar por encima de las piernas ni del tronco
+ if(!g.ph){const al=(f.x-h[0])*ux+(f.z-h[2])*uz,la=(f.x-h[0])*g.n[0]+(f.z-h[2])*g.n[1];if(al<.15&&al>-1.75&&la<.5){const e=Math.min(.5-la,dt*3.2);f.x+=g.n[0]*e;f.z+=g.n[1]*e}}
  const w=Math.atan2(h[0]-f.x,h[2]-f.z);let e=(w-f.yaw+PI)%(2*PI);if(e<0)e+=2*PI;f.yaw+=(e-PI)*(1-Math.exp(-(l>.5?7:12)*dt));
  if(!g.ph){if(l<.16||g.t>1.6){g.ph=1;g.t=0;S.step();shake=Math.max(shake,.01);gcam={n:g.n,u:[ux,uz],s:1};if(o.rag.awake)o.rag.cv=1}return}
  if(gcam){const a=Math.min(1,dt*2.2),L=(v,w)=>{const x=mix(v[0],w[0],a),z=mix(v[1],w[1],a),l=Math.hypot(x,z)||1;return[x/l,z/l]};gcam.n=L(gcam.n,g.n);gcam.u=L(gcam.u,[ux,uz])}
@@ -1732,12 +1783,12 @@ function gpMove(f,o,dt){const g=f.gp;if(!o.rag){f.gp=null;return}const X=o.rag.X
 function gpOut(f,o){f.gp=null;f.p=null;f.bk=.9;gcam=null;if(o.rag)o.rag.cv=0}
 function gland(a,d){const g=a.gp;if(!g||!d.rag)return;const R=d.rag,mine=a===F[0],pb=d.fin?0:mine?.2+d.c.ai*.28:.12+.68*g.tr,bl=Math.random()<pb,m=PU.gnp.d*a.c.pow*(.6+.4*cl(a.st/55))*rnd(1.15,.85)*.74/d.c.chin*(bl?.2:1),pw=bl?.25:cl(.55+m/22),sx=(a.p.a?-1:1)*a.m,lx=Math.cos(a.yaw)*sx,lz=-Math.sin(a.yaw)*sx,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw);a.p.con=1;
  g.m+=bl?.25:1;a.lan+=bl?0:1;a.dm+=m;a.rd+=m;d.hp=Math.max(0,d.hp-m);d.cap=Math.max(14,d.cap-m*.4);if(!bl)d.br=cl(d.br+.05);R.slp=0;
- for(const i of bl?[6,9]:[3,16]){const k=bl?.5:.55;R.v[i*3]+=(fx*.5-lx*.7)*k;R.v[i*3+1]-=bl?.5:.7;R.v[i*3+2]+=(fz*.5-lz*.7)*k}if(!bl){for(const i of[1,2]){R.v[i*3]+=(fx*.2-lx*.25)*.5;R.v[i*3+1]-=.15;R.v[i*3+2]+=(fz*.2-lz*.25)*.5}for(const i of[11,14])R.v[i*3+1]+=.25}
+ for(const i of bl?[6,9]:[3,16]){const k=bl?.5:.55;R.v[i*3]+=(fx*.5-lx*.7)*k;R.v[i*3+1]-=bl?.5:.7;R.v[i*3+2]+=(fz*.5-lz*.7)*k}if(!bl){for(const i of[1,2]){R.v[i*3]+=(fx*.2-lx*.25)*.5;R.v[i*3+1]-=.15;R.v[i*3+2]+=(fz*.2-lz*.25)*.5}}
  d.ho={t:0,b:false,o:[fx*-.05+lx*.04,.04,fz*-.05+lz*.04],a:(bl?.3:1)*.022,d:V.n([fx*.6,-.8,fz*.6])};const at=V.a(d.hd,[-fx*.05,.07,-fz*.05]);
  if(bl){S.blk('brazo',.5,at);spray(at,3,[fx,0,fz])}else{S.hit(pw,false,'gnp',0,0,at);huHit(a,d,false,'gnp',a.p.a,'cara',m,pw*.8,at,[fx,0,fz]);shake=Math.max(shake,.03+pw*.025);kick=1;ts=.16;tsT=.06;ex=cl(ex+.3);S.cheer(.6);if(mine)tip(['¡Remate!','¡Otro!','¡Dale!','¡No pares!'][Math.min(3,g.m-1|0)]||'¡Dale!');else $('hurt').style.opacity=.6}
  if(g.m>=g.need&&!bl)gpStop(a,d)}
 // golpe final: camara lenta y el arbitro se tira a parar la pelea
-function gpStop(a,d){if(a.gp.done)return;a.gp.done=1;d.fin=true;d.rag.awake=false;d.rag.cv=0;d.upAt=99;$('up').hidden=true;$('pad').hidden=true;ts=.1;tsT=.85;shake=.06;if(d.koS)S.down(d.hd);else{d.koS=1;S.ko(d.hd);later(.45,S.crowdKO)}ex=1;refIn(d);REF.rd_=1;later(.95,()=>{a.p=null;later(.35,()=>{a.gp=null;a.bk=1.2});finish(a,'Nocaut técnico')})}
+function gpStop(a,d){if(a.gp.done)return;a.gp.done=1;d.fin=true;d.rag.awake=false;d.rag.lz=d.rag.t;d.rag.slp=0;d.rag.cv=0;d.upAt=99;$('up').hidden=true;$('pad').hidden=true;ts=.1;tsT=.85;shake=.06;if(d.koS)S.down(d.hd);else{d.koS=1;S.ko(d.hd);later(.45,S.crowdKO)}ex=1;refIn(d);REF.rd_=1;later(.95,()=>{a.p=null;later(.35,()=>{a.gp=null;a.bk=1.2});finish(a,'Nocaut técnico')})}
 function knock(d,a,p0,at0){huKO(d,a,at0,p0&&p0.body);KOI={i:ri,v:d===F[0]?0:1};const pk=p0?p0.k:'cross',gx=((p0&&p0.a!=null?p0.a:PU[pk].a)?-1:1)*a.m;
  ragOn(d,a,pk,p0&&p0.a!=null?(p0.a?-1:1)*a.m:gx,!!(p0&&p0.body));
  d.dg=0;d.stun=0;d.down=true;d.p=d.q=null;d.kd++;d.rk++;d.hp=Math.max(0,d.hp);a.p&&(a.p.ko=1);mode='down';dn=d;cnt=0;cntT=-1.1;taps=0;ts=.3;tsT=.7;ex=1;$('pad').hidden=d===F[0];d.block=false;gcam=null;
