@@ -128,17 +128,47 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}
-#top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 74px 1fr;gap:10px;align-items:start}
-.nm{font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
-.hp,.st{position:relative;background:#0009;overflow:hidden;margin-top:5px;height:15px;border-radius:2px}.st{height:6px;margin-top:3px}
-.hp i,.hp u,.st i{position:absolute;inset:0;transform-origin:0 0}.hp u{background:#fff6}.hp i{background:var(--red)}.st i{background:#f2e6da}
-.r{text-align:right}.r .hp i{background:var(--blue)}.r i,.r u{transform-origin:100% 0!important}
-.kd{height:16px;font-size:13px;font-weight:700;margin-top:3px;text-shadow:0 1px 3px #000}
-#clk{background:#f6efe9;color:#14090a;text-align:center;border-radius:4px;padding:4px 0 3px}#clk b{display:block;font:900 27px/1 "Big Shoulders Display",Impact,sans-serif}#clk span{font-size:13px;font-weight:700}
+/* ===== marcador del combate: todo arriba. Rojo a la izquierda, azul a la derecha y el reloj octagonal al centro ===== */
+#top{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));max-width:1080px;margin:auto;display:grid;grid-template-columns:1fr 70px 1fr;gap:5px;align-items:start;font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.fh{--c1:#f0313b;--c2:#8d0c15;--c3:#ff8a8a;--o:0 0}
+.fh.az{--c1:#3b8bff;--c2:#103f96;--c3:#9cc8ff;--o:100% 0}
+/* placa: bandera y nombre, con el corte inclinado hacia el reloj */
+.fhP{display:flex;align-items:center;gap:7px;height:29px;padding:0 16px 0 7px;background:linear-gradient(90deg,var(--c1),var(--c2));clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.az .fhP{flex-direction:row-reverse;padding:0 7px 0 16px;background:linear-gradient(270deg,var(--c1),var(--c2));clip-path:polygon(0 0,100% 0,100% 100%,10px 100%)}
+.fhG{flex:none;line-height:0}.fhG:empty{display:none}.fhG .lgFlag{border-radius:1px;box-shadow:0 0 0 1px #0005}
+.fhN{flex:1;color:#fff;text-transform:uppercase;line-height:1}.fhN small,.fhN b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fhN small{font-size:10px;font-weight:700;letter-spacing:.05em;line-height:10px;color:#ffffffe0}.fhN small:empty{display:none}.fhN b{font-size:17px;font-weight:700;letter-spacing:.01em;line-height:16px}
+.az .fhN{text-align:right}
+.fhS{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* barras: vida, tope de recuperación, rastro del daño y resistencia */
+.fhB{padding:4px 5px 4px;background:#0a0c11e0;margin-right:10px}.az .fhB{margin:0 0 0 10px}
+.fhH,.fhT{position:relative;height:11px;background:#ffffff1c;overflow:hidden}.fhT{height:4px;margin-top:3px}
+.fhH i,.fhH u,.fhH s,.fhT i{position:absolute;inset:0;transform-origin:var(--o);will-change:transform}
+.fhH u{background:#ffffff38}.fhH s{background:#fff}.fhH i{background:linear-gradient(180deg,var(--c3),var(--c1) 40%)}
+.fhH::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),#0a0c11 0 25%,transparent 0 calc(50% - 1px),#0a0c11 0 50%,transparent 0 calc(75% - 1px),#0a0c11 0 75%,transparent 0)}
+.fhT i{background:#f3f5fa;transition:background-color .3s}.fh.air .fhT i{background:#ffb52e}
+.fh.low .fhH i{animation:fhLow .8s ease-in-out infinite alternate}@keyframes fhLow{to{opacity:.5}}
+/* pie: estadísticas en vivo y estados */
+.fhF{display:flex;flex-direction:column;gap:2px;margin-right:10px}.az .fhF{margin:0 0 0 10px;align-items:flex-end}
+.fhD{align-self:stretch;display:flex;justify-content:space-between;gap:8px;height:15px;padding:0 5px 1px;background:#0a0c11e0;font-size:12px;font-weight:700;line-height:14px;color:#fff;white-space:nowrap}
+.az .fhD{flex-direction:row-reverse}.fhD em{font-style:normal;font-weight:500;color:#b9bfcd;margin-right:3px}.fhD .pc{display:none}
+.fhC{display:flex;flex-wrap:wrap;gap:0 3px;height:15px;overflow:hidden}.az .fhC{flex-direction:row-reverse}
+.fhC span{height:15px;padding:0 6px;background:#0a0c11e6;color:#fff;font-size:12px;font-weight:700;line-height:14px;white-space:nowrap}.fhC span:empty{display:none}
+.fhC .e0{animation:fhIn0 .22s cubic-bezier(.2,.8,.2,1)}.fhC .e1{animation:fhIn1 .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes fhIn0{from{opacity:0;transform:translateY(-6px)}}@keyframes fhIn1{from{opacity:0;transform:translateY(-6px)}}
+.fhC .bad{background:#ffd23e;color:#14100a}.fhC .out{background:#fff;color:#0a0c11}.fhC .sp{background:#ff9d1f;color:#14100a}.fhC .cut{color:#ff8d8d}
+/* reloj: la jaula de ocho lados es la firma del juego */
+#clk{height:50px;padding-top:6px;text-align:center;color:#fff;background:#0a0c11f0;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px));position:relative}
+#clk::before{content:'';position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,#f0313b 50%,#3b8bff 0)}
+#clk b{display:block;font:700 25px/25px "Barlow Semi Condensed","Arial Narrow",sans-serif;transition:color .3s}#clk span{display:block;font-size:11px;font-weight:700;line-height:13px;color:#ced3df;white-space:nowrap}
+#clk.end b{color:#ff757c;animation:fhEnd .5s ease-in-out infinite alternate}@keyframes fhEnd{to{opacity:.75}}
+@media(max-width:359px){#top{grid-template-columns:1fr 64px 1fr;gap:3px}.fhD span+span{display:none}.fhN b{font-size:15px}#clk span{font-size:10px}.fhG .lgFlag{width:18px!important;height:12px!important}}
+@media(min-width:600px){#top{grid-template-columns:1fr 84px 1fr;gap:6px}#clk{height:54px}#clk b{font-size:31px;line-height:28px}#clk span{font-size:12px}.fhF{flex-direction:row;justify-content:space-between}.az .fhF{flex-direction:row-reverse}.fhD{align-self:auto;justify-content:flex-start;gap:14px;height:17px;line-height:16px;font-size:13px}.fhC,.fhC span{height:17px}.fhC span{line-height:16px}.fhN b{font-size:18px}}
+@media(min-width:760px){.fhD .pc{display:inline;margin-left:5px;color:#b9bfcd}}
 #msg{position:absolute;left:0;right:0;top:21%;text-align:center;font:900 clamp(50px,15vw,104px)/.9 "Big Shoulders Display",Impact,sans-serif;text-shadow:0 4px 24px #000c;opacity:0}
 #msg.on{animation:pop 1.2s both}@keyframes pop{0%{opacity:0;transform:scale(1.7)}14%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
 #msg.hold{opacity:1;animation:none}
-#tip{position:absolute;left:14px;top:108px;font-weight:700;font-size:19px;text-shadow:0 1px 5px #000;opacity:0;transition:opacity .25s}
+#tip{position:absolute;left:14px;top:132px;font-weight:700;font-size:19px;text-shadow:0 1px 5px #000;opacity:0;transition:opacity .25s}
 #pad{position:absolute;left:0;right:0;bottom:0;height:262px;padding-bottom:env(safe-area-inset-bottom)}
 #joy{position:absolute;left:10px;bottom:calc(52px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#0006;border:2px solid #fff5;pointer-events:auto;touch-action:none}
 #joy i{position:absolute;left:37px;top:37px;width:54px;height:54px;border-radius:50%;background:#f6efe9e6}
@@ -150,7 +180,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 #tools{position:absolute;right:12px;top:96px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}#tools button{width:64px;height:44px;border-radius:6px;background:#1b0c0db5;font-size:14px;font-weight:700}
 @media(max-height:560px){#tools{flex-direction:row;right:auto;left:12px;top:84px}#tip{top:136px}#msg{font-size:60px}#btns button{height:56px}#btns .w{height:48px}#joy{bottom:24px}}
 /* combos especiales del modo carrera */
-#hud.cxOn #tip{top:130px}#cxB{margin-top:5px;max-width:300px;filter:drop-shadow(0 1px 3px #000c)}
+#hud.cxOn #tip{top:146px}#hud #com{top:calc(max(8px,env(safe-area-inset-top)) + 90px)}#hud.cxOn #com{top:calc(max(8px,env(safe-area-inset-top)) + 105px)}@media(min-width:600px){#hud #com{top:calc(max(8px,env(safe-area-inset-top)) + 72px)}#hud.cxOn #com{top:calc(max(8px,env(safe-area-inset-top)) + 87px)}}
+#cxB{display:flex;align-items:center;gap:5px;height:12px;margin-top:3px}#cxB .cxL{display:contents;font-size:11px;letter-spacing:.04em}#cxB .cxL b{line-height:12px}#cxB .cxL span{order:2;font:700 12px/12px "Barlow Semi Condensed","Arial Narrow",sans-serif}#cxB .cxT{flex:1;height:6px;margin:0;border-radius:0}#cxB.full .cxL span{display:none}#cxB:not(.full) .cxL b::after{content:none}
 .cxL{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ffd45e;line-height:1}
 .cxL span{font:900 15px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em;color:#fff;font-variant-numeric:tabular-nums}
 .cxT{position:relative;height:11px;margin-top:3px;border-radius:6px;background:#000a;border:1px solid #ffd45e66;overflow:hidden}
@@ -188,9 +219,9 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 @media(min-width:900px) and (min-height:561px){#cxL{grid-template-columns:1fr 1fr}#cxS .in{max-width:900px}.cxc:last-child{grid-column:1/3}}
 </style>
 <div id="hud" hidden>
-<div id="top"><div><div class="nm" id="n0"></div><div class="hp"><u id="g0"></u><i id="h0"></i></div><div class="st"><i id="s0"></i></div><div id="cxB" hidden><div class="cxL"><b>Especial</b><span id="cxP">0%</span></div><div class="cxT"><u id="cxG"></u><i id="cxI"></i><s></s></div></div><div class="kd" id="k0"></div></div>
+<div id="top"><div class="fh" id="f0"><div class="fhP"><span class="fhG" id="fl0"></span><div class="fhN" aria-hidden="true"><small></small><b></b></div><span class="fhS" id="n0"></span></div><div class="fhB"><div class="fhH"><u id="g0"></u><s id="t0"></s><i id="h0"></i></div><div class="fhT"><i id="s0"></i></div><div id="cxB" hidden><div class="cxL"><b>Especial</b><span id="cxP">0%</span></div><div class="cxT"><u id="cxG"></u><i id="cxI"></i><s></s></div></div></div><div class="fhF"><div class="fhD"><span><em>Golpes</em><b id="gl0">0/0</b><b class="pc" id="gp0"></b></span><span><em>Daño</em><b id="dm0">0</b></span></div><div class="fhC"><span id="e0"></span><span id="k0"></span><span class="cut" id="c0"></span></div></div></div>
 <div id="clk"><b id="tm">1:30</b><span id="rd">Asalto 1</span></div>
-<div class="r"><div class="nm" id="n1"></div><div class="hp"><u id="g1"></u><i id="h1"></i></div><div class="st"><i id="s1"></i></div><div class="kd" id="k1"></div></div></div>
+<div class="fh az" id="f1"><div class="fhP"><span class="fhG" id="fl1"></span><div class="fhN" aria-hidden="true"><small></small><b></b></div><span class="fhS" id="n1"></span></div><div class="fhB"><div class="fhH"><u id="g1"></u><s id="t1"></s><i id="h1"></i></div><div class="fhT"><i id="s1"></i></div></div><div class="fhF"><div class="fhD"><span><em>Golpes</em><b id="gl1">0/0</b><b class="pc" id="gp1"></b></span><span><em>Daño</em><b id="dm1">0</b></span></div><div class="fhC"><span id="e1"></span><span id="k1"></span><span class="cut" id="c1"></span></div></div></div></div>
 <div id="tools"><button id="bPause">Pausa</button><button id="bCam">Cámara</button><button id="bSnd">Sonido</button><button id="bFs" hidden>Pantalla</button></div>
 <div id="tip"></div><div id="com"></div><div id="msg" aria-live="polite"></div>
 <div id="pad"><div id="joy"><i></i></div><div id="btns">
@@ -1892,7 +1923,23 @@ function render(dt){const w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(deviceP
  if(!rep)ptsDraw(use);
  gl.blendFunc(gl.ONE,gl.ONE);use(pBeam);draw(BEAM);gl.depthMask(true)}
 function ptsDraw(use){if(!pts.length)return;const A=new Float32Array(pts.length*4),C=new Float32Array(pts.length*4);pts.forEach((p,i)=>{A.set([...p.p,p.s],i*4);C.set([...p.c,cl(p.l*3)],i*4)});const u=use(pPt);gl.uniform1f(u.uH,H);gl.bindVertexArray(pa);[A,C].forEach((d,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,pb[i]);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)});gl.drawArrays(gl.POINTS,0,pts.length)}
-function hud(){cxHud();F.forEach((f,i)=>{$('h'+i).style.transform=`scaleX(${cl(f.hp/100)})`;$('g'+i).style.transform=`scaleX(${cl(f.cap/100)})`;$('s'+i).style.transform=`scaleX(${cl(f.st/100)})`;$('k'+i).textContent=f.kd?(f.kd==1?'1 caída':f.kd+' caídas'):''});$('tm').textContent=train?'Libre':fmt(clock);$('rd').textContent=train?'Práctica':'Asalto '+round}
+// marcador: solo lee el estado de la pelea y toca la página cuando algo cambia
+const HU=[{},{}],huS=(o,k,v,f)=>{if(o[k]!==v){o[k]=v;f(v)}},huX=(o,id,v)=>huS(o,id,Math.round(cl(v)*1000)/1000,v=>$(id).style.transform=`scaleX(${v})`),huT=(o,id,v)=>huS(o,id,v,v=>$(id).textContent=v);
+// estado que se muestra: [texto, estilo], del más grave al más leve
+const huE=f=>f.down?['Caído','out']:f.stun>0?['Aturdido','bad']:f.tb>0?['Tambalea','bad']:f.cx?['Especial','sp']:f.block?['Guardia','']:f.st<25?['Sin aire','bad']:['',''];
+// datos fijos al empezar: bandera y nombre en dos líneas (el nombre lo escribe el juego en n0 y n1)
+function huId(o,i,f){const n=$('n'+i).textContent.trim(),w=n.split(/\s+/),e=$('f'+i).querySelector('.fhN'),big=w.pop(),fl=window.JAULA_LEGADO&&JAULA_LEGADO.flag;e.firstElementChild.textContent=w.join(' ');e.lastElementChild.textContent=big;
+ const nt=i?train?-1:NAT.indexOf(natOf(f.c)):CR&&f.c.cs?CR.L.nat|0:sv.nat!=null?sv.nat:-1;$('fl'+i).innerHTML=fl&&nt>=0?fl(nt,24,16):'';o.tr=f.hp;o.et=-9}
+function hud(){cxHud();F.forEach((f,i)=>{const o=HU[i];if(o.f!==f){o.f=f;huId(o,i,f)}
+  huX(o,'h'+i,f.hp/100);huX(o,'g'+i,f.cap/100);huX(o,'s'+i,f.st/100);
+  // rastro blanco: espera un momento tras el golpe y baja hasta la vida real
+  const d=cl(now-(o.n??now),0,.1);o.n=now;if(f.hp<(o.hp??f.hp)-.5)o.w=now+.35;o.hp=f.hp;if(f.hp>=o.tr)o.tr=f.hp;else if(now>(o.w||0))o.tr=Math.max(f.hp,o.tr-d*(12+(o.tr-f.hp)*4));huX(o,'t'+i,o.tr/100);
+  huT(o,'gl'+i,f.lan+'/'+f.thr);huT(o,'gp'+i,f.thr?Math.round(f.lan/f.thr*100)+'%':'');huT(o,'dm'+i,Math.round(f.dm));
+  huT(o,'k'+i,f.kd?(f.kd==1?'1 caída':f.kd+' caídas'):'');huT(o,'c'+i,f.br>.7?'Corte':'');
+  huS(o,'low',f.hp<25,v=>$('f'+i).classList.toggle('low',v));huS(o,'air',f.st<25,v=>$('f'+i).classList.toggle('air',v));
+  // cada estado dura un mínimo en pantalla para que no parpadee
+  const[t,c]=huE(f);if(t!==o.e&&(c||now-o.et>.3)){o.e=t;o.et=now;o.z=!o.z;const e=$('e'+i);e.textContent=t;e.className=c+(o.z?' e0':' e1')}});
+ huT(HU[0],'tm',train?'Libre':fmt(clock));huT(HU[0],'rd',train?'Práctica':`Asalto ${round} de ${CF?CF.r:3}`);huS(HU[0],'end',!train&&mode=='fight'&&clock<=10,v=>$('clk').classList.toggle('end',v))}
 function step(d){now+=d;sndTick(d);if(!paused){if(tsT>0){tsT-=d;if(tsT<=0)ts=1}cxTs+=((F[0]&&F[0].cx&&mode=='fight'&&CFG.cxl?.5:1)-cxTs)*Math.min(1,d*7);if(Math.abs(cxTs-1)<.003)cxTs=1;const g=d*(tsT>0?ts:1)*(cxSel?.1:1)*cxTs;for(let i=tmr.length-1;i>=0;i--){tmr[i][0]-=d;if(tmr[i][0]<=0){const f=tmr.splice(i,1)[0][1];f()}}
   if(demo)show(g);if(rep)rep.t+=d;let sx=1;for(const f of F)if(f&&f.p&&f.p.sp>sx)sx=f.p.sp;let n=Math.max(1,Math.ceil(g/.0172*Math.min(sx,24)));for(let i=0;i<n;i++)if(!rep)PRE&&PRE.wk?entMove(g/n):sim(g/n);if(MG)mgStep(d);if(RFX)rfStep(d);if(PRE)preStep(d);comStep(d);celFx(d);
   for(let i=pts.length-1;i>=0;i--){const p=pts[i];p.l-=g;p.v[1]-=9*g;for(let j=0;j<3;j++)p.p[j]+=p.v[j]*g;if(p.l<0||p.p[1]<0)pts.splice(i,1)}
@@ -2794,11 +2841,6 @@ details{border-radius:10px}
 dl dt{color:#fff}
 
 /* marcador del combate y controles en pantalla: solo apariencia, mismas posiciones y tamaños */
-.hp,.st{background:linear-gradient(180deg,#000000b3,#1a1c22b3);box-shadow:inset 0 1px 2px #000,0 0 0 1px #ffffff1a;border-radius:3px}
-.hp i{background:linear-gradient(180deg,#ff7a7e,#e0232b 45%,#9a0d14)}
-.r .hp i{background:linear-gradient(180deg,#7fb1ff,#2f6fe0 45%,#1a3f8f)}
-.st i{background:linear-gradient(180deg,#ffffff,#d9d2c8)}
-#clk{background:linear-gradient(180deg,#ffffff,#dfe3ea 55%,#b9bfca);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #8d93a1,0 4px 12px #000a;color:#0b0c10}
 #btns button{background:linear-gradient(180deg,#2b2f38e6,#14161be6);border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 0 #000a,0 4px 10px #000a;text-shadow:0 1px 1px #000;transition:transform .05s,filter .1s}
 #btns .pu{background:linear-gradient(180deg,#ff5459ee,#d4161eee 50%,#8e0a11ee);border-color:#ff9a9a99;box-shadow:inset 0 1px 0 #ffd0d0aa,inset 0 -2px 0 #5a0509,0 4px 12px #c0101a55}
 #btns .on,#btns button.dn{background:linear-gradient(180deg,#ffffff,#d9dde5);color:#0b0c10;text-shadow:none}
