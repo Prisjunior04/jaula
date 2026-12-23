@@ -1,12 +1,13 @@
-"""Gancho animado en Blender, con las medidas del peleador del juego.
+"""Jab, directo, gancho y uppercut animados en Blender, con las medidas del peleador del juego.
 
-  crear   -> python gancho.py crear   gancho.blend      (arma el esqueleto y las claves)
-  exportar-> python gancho.py exportar gancho.blend ../index.html   (curvas de Blender -> tabla HKT del juego)
+  crear   -> python golpes.py crear   golpes.blend      (arma el esqueleto y las claves)
+  exportar-> python golpes.py exportar golpes.blend ../index.html   (curvas de Blender -> tabla HKT del juego)
 
-También sirve `blender -b -P gancho.py -- crear gancho.blend`.
-Para retocar el golpe: abre gancho.blend y mueve PUNO_* (el puño), CODO_* (hacia dónde apunta el codo) o las curvas de
+También sirve `blender -b -P golpes.py -- crear golpes.blend`.
+Para retocar el golpe: abre golpes.blend y mueve PUNO_* (el puño), CODO_* (hacia dónde apunta el codo) o las curvas de
 CTRL_* (giro, inclinación y altura del cuerpo). Guarda y exporta.
-Cada control es un golpe: izquierdo o derecho, y si conecta (golpe) o falla (aire).
+Cada muñeco es un golpe (jab, cross = directo, hook = gancho, upper), con su mano (izq/der) y si conecta (golpe) o falla (aire).
+Ojo: `crear` arma el archivo desde las claves de aquí abajo y pisa lo que hayas retocado a mano en el .blend.
 Cuadro 0 = guardia, 100 = impacto, 300 = otra vez en guardia.
 """
 import bpy, sys, math, json, re
@@ -29,7 +30,7 @@ def hombro(g, d): return fk(d) @ Vector((g * SW, .19 + d.get('sh', 0), 0))
 
 def puno(g, d):
     """Clave del brazo: (codo en grados, rumbo, altura). Rumbo 0 = hacia el lado de la mano, 90 = al frente, más = cruzando."""
-    if 'b' not in d: return Vector(PUNO[g])
+    if d.get('b', 'G') == 'G': return Vector(PUNO[g])      # 'G' = la mano ya está en la guardia
     c, az, el = d['b']; l = math.sqrt(BR * BR + AN * AN - 2 * BR * AN * math.cos(R(c)))
     return hombro(g, d) + l * Vector((g * math.cos(R(az)) * math.cos(R(el)), math.sin(R(el)), math.sin(R(az)) * math.cos(R(el))))
 
@@ -65,7 +66,59 @@ DER_A = {
  145: dict(tw=1.16, sd=.22, hx=.08, hy=-.06, ln=.25, hz=.12, hp=-.04, hw=-.2, sh=.035, b=(90, 118, 14), c=(.9, -.1, .4)),
  200: dict(tw=.55, sd=.08, hx=.03, hy=-.035, ln=.11, hz=.05, hp=-.01, hw=-.07, sh=.01, b=(70, 90, 27), c=(.75, -.6, .1)),
  255: dict(tw=-.08, sd=-.02, hx=-.012, hy=-.012, ln=.01, hz=0, hp=0, hw=.02, sh=0), 300: {}}
-GOLPES = [('izq_golpe', 1, IZQ, IZQ_G), ('izq_aire', 1, IZQ, IZQ_A), ('der_golpe', -1, DER, DER_G), ('der_aire', -1, DER, DER_A)]
+JAB = {
+ 0: {},
+ 26: dict(tw=.05, sd=.02, hx=.01, hy=-.012, ln=.02, hz=.005, sh=.005),
+ 62: dict(tw=-.14, sd=-.01, hx=.012, hy=-.02, ln=.05, hz=.05, hp=.01, hw=.03, sh=.025, b=(100, 88, 16), c=(.5, -.82, -.25)),
+ 100: dict(tw=-.40, sd=-.05, hx=.015, hy=-.025, ln=.08, hz=.10, hp=.02, hw=.05, sh=.06, b=(160, 93, 13), c=(.75, -.6, -.2))}
+JAB_G = {
+ 116: dict(tw=-.40, sd=-.05, hx=.015, hy=-.025, ln=.08, hz=.095, hp=.02, hw=.05, sh=.055, b=(154, 93, 13), c=(.75, -.6, -.2)),
+ 152: dict(tw=-.22, sd=-.02, hx=.01, hy=-.015, ln=.05, hz=.055, hp=.01, hw=.02, sh=.025, b=(104, 90, 18), c=(.55, -.8, -.25)),
+ 215: dict(tw=.02, sd=.005, hy=-.005, b='G'), 300: {}}
+JAB_A = {
+ 114: dict(tw=-.46, sd=-.07, hx=.015, hy=-.03, ln=.11, hz=.12, hp=.02, hw=.06, sh=.065, b=(163, 94, 13), c=(.75, -.6, -.2)),
+ 152: dict(tw=-.27, sd=-.03, hx=.01, hy=-.02, ln=.06, hz=.07, hp=.01, hw=.03, sh=.03, b=(110, 91, 18), c=(.55, -.8, -.25)),
+ 215: dict(tw=.03, sd=.01, hy=-.008, b='G'), 300: {}}
+DIR = {
+ 0: {},
+ 28: dict(tw=-.14, sd=-.05, hx=-.025, hy=-.03, ln=.03, hz=-.01, sh=.005),
+ 60: dict(tw=.30, sd=0, hx=.01, hy=-.04, ln=.10, hz=.06, hw=-.03, sh=.03, b=(92, 84, 17), c=(.55, -.8, -.3)),
+ 82: dict(tw=.72, sd=.04, hx=.04, hy=-.035, ln=.16, hz=.11, hw=-.04, sh=.055, b=(130, 88, 15), c=(.7, -.65, -.2)),
+ 100: dict(tw=.98, sd=.08, hx=.06, hy=-.03, ln=.19, hz=.135, hw=-.05, sh=.07, b=(160, 92, 14), c=(.75, -.6, -.1))}
+DIR_G = {
+ 116: dict(tw=1.0, sd=.08, hx=.06, hy=-.03, ln=.19, hz=.13, hw=-.05, sh=.065, b=(154, 93, 14), c=(.75, -.6, -.1)),
+ 158: dict(tw=.56, sd=.04, hx=.03, hy=-.025, ln=.11, hz=.07, hw=-.02, sh=.03, b=(98, 90, 19), c=(.6, -.78, -.2)),
+ 228: dict(tw=-.05, sd=-.01, hx=-.005, hy=-.008, ln=.01, hz=.005, b='G'), 300: {}}
+DIR_A = {
+ 118: dict(tw=1.14, sd=.13, hx=.07, hy=-.045, ln=.25, hz=.16, hw=-.08, sh=.07, b=(160, 97, 13), c=(.78, -.58, 0)),
+ 150: dict(tw=.92, sd=.10, hx=.055, hy=-.045, ln=.20, hz=.12, hw=-.06, sh=.05, b=(120, 95, 18), c=(.7, -.7, -.1)),
+ 192: dict(tw=.36, sd=.03, hx=.02, hy=-.025, ln=.09, hz=.05, hw=-.02, sh=.015, b=(82, 88, 24), c=(.55, -.8, -.25)),
+ 245: dict(tw=-.06, sd=-.015, hx=-.008, hy=-.01, ln=.01, b='G'), 300: {}}
+UP_D = {
+ 0: {},
+ 34: dict(tw=-.28, sd=-.16, hx=-.06, hy=-.11, ln=.14, hz=-.01, hp=-.04, sh=-.01, b=(72, 78, -14), c=(.6, -.7, -.7)),
+ 60: dict(tw=.12, sd=-.10, hx=-.035, hy=-.08, ln=.15, hz=.05, hp=-.05, sh=0, b=(76, 84, -10), c=(.55, -.75, -.4)),
+ 82: dict(tw=.58, sd=.02, hx=.01, hy=-.01, ln=.08, hz=.10, hp=-.04, hw=-.03, sh=.03, b=(86, 90, 6), c=(.5, -.85, -.2)),
+ 100: dict(tw=.92, sd=.10, hx=.04, hy=.035, ln=.03, hz=.13, hp=-.04, hw=-.06, sh=.05, b=(96, 92, 20), c=(.5, -.86, 0))}
+UP_D_G = {
+ 120: dict(tw=1.0, sd=.12, hx=.045, hy=.045, ln=.01, hz=.12, hp=-.03, hw=-.06, sh=.05, b=(92, 97, 32), c=(.6, -.8, .1)),
+ 165: dict(tw=.50, sd=.05, hx=.02, hy=.01, ln=.03, hz=.07, hp=-.01, hw=-.03, sh=.02, b=(72, 90, 32), c=(.55, -.8, -.1)),
+ 235: dict(tw=-.05, sd=-.01, hx=-.005, hy=-.012, ln=.01, hz=.005, b='G'), 300: {}}
+UP_D_A = {
+ 122: dict(tw=1.10, sd=.16, hx=.05, hy=.055, ln=-.03, hz=.14, hp=-.02, hw=-.09, sh=.055, b=(88, 100, 44), c=(.65, -.75, .15)),
+ 145: dict(tw=1.06, sd=.17, hx=.05, hy=.045, ln=-.03, hz=.12, hp=-.01, hw=-.10, sh=.045, b=(76, 103, 50), c=(.65, -.75, .1)),
+ 195: dict(tw=.42, sd=.05, hx=.02, hy=.005, ln=.02, hz=.05, hw=-.03, sh=.01, b=(66, 92, 38), c=(.55, -.8, -.15)),
+ 248: dict(tw=-.06, sd=-.02, hx=-.01, hy=-.015, ln=.01, b='G'), 300: {}}
+
+def espejo(claves, giros):
+    """La misma mecánica con la otra mano: cambia de lado y usa el giro propio de la mano adelantada."""
+    return {f: {k: giros.get(f, 0) if k == 'tw' else -v if k in ('sd', 'hx', 'hw') else v for k, v in d.items()} for f, d in claves.items()}
+UP_I = espejo(UP_D, {34: .24, 60: .06, 82: -.26, 100: -.46})
+UP_I_G = espejo(UP_D_G, {120: -.52, 165: -.30, 235: .04})
+UP_I_A = espejo(UP_D_A, {122: -.62, 145: -.64, 195: -.28, 248: .05})
+GOLPES = [('hook_izq_golpe', 1, IZQ, IZQ_G), ('hook_izq_aire', 1, IZQ, IZQ_A), ('hook_der_golpe', -1, DER, DER_G), ('hook_der_aire', -1, DER, DER_A),
+          ('jab_izq_golpe', 1, JAB, JAB_G), ('jab_izq_aire', 1, JAB, JAB_A), ('cross_der_golpe', -1, DIR, DIR_G), ('cross_der_aire', -1, DIR, DIR_A),
+          ('upper_izq_golpe', 1, UP_I, UP_I_G), ('upper_izq_aire', 1, UP_I, UP_I_A), ('upper_der_golpe', -1, UP_D, UP_D_G), ('upper_der_aire', -1, UP_D, UP_D_A)]
 
 def brazo(nom):
     dg = bpy.context.evaluated_depsgraph_get(); O = lambda n: bpy.data.objects[n + '_' + nom].evaluated_get(dg)
@@ -124,12 +177,11 @@ def exportar(ruta, html):
         d = W - S; p = E - S; p = (p - d * (p.dot(d) / d.length_squared)).normalized(); an = math.degrees((S - E).angle(W - E))
         return [round(1000 * v) for v in [c[k] for k in CUERPO] + [d.x * g, d.y, d.z, p.x * g, p.y, p.z]], an
     for nom, g, *_ in GOLPES:
-        mano, tipo = nom.split('_')
+        golpe, mano, tipo = nom.split('_')
         pre = [muestra(nom, g, i * 100 / 16) for i in range(17)]; rec = [muestra(nom, g, 100 + i * 200 / 24) for i in range(25)]
-        T.setdefault(mano, [None] * 3)[0] = [v for v, _ in pre]; T[mano][1 if tipo == 'golpe' else 2] = [v for v, _ in rec]
-        for f in (34, 62, 82, 100, 120, 145, 170, 200, 250): q = muestra(nom, g, f)[0]; print('   ', f, 'puño-hombro', q[9:12], 'dir codo', q[12:])
+        H = T.setdefault(golpe, [None, None]); m = 0 if mano == 'izq' else 1; H[m] = H[m] or [None] * 3; H[m][0] = [v for v, _ in pre]; H[m][1 if tipo == 'golpe' else 2] = [v for v, _ in rec]
         print(nom, 'codo:', *[round(a) for _, a in pre[::2]], '|', *[round(a) for _, a in rec[::2]])
-    s = open(html, encoding='utf8').read(); lin = 'const HKT=' + json.dumps([T['izq'], T['der']], separators=(',', ':')) + ';// gancho animado en Blender (blender/gancho.py)'
+    s = open(html, encoding='utf8').read(); lin = 'const HKT=' + json.dumps(T, separators=(',', ':')) + ';// golpes animados en Blender (blender/golpes.py)'
     s, n = re.subn(r'^const HKT=.*$', lambda m: lin, s, flags=re.M)
     if n != 1: sys.exit('No encuentro la línea const HKT= en ' + html)
     open(html, 'w', encoding='utf8', newline='').write(s)
