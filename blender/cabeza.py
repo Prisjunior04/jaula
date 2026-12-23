@@ -197,7 +197,7 @@ Pp.append(np.array(Lv)); Rr.append(np.array(Lr)); L_ = np.array(Ln); Nn.append(L
 C = lambda a: np.concatenate(a)
 for i in range(len(VAR)):
     d_ = dV[i]*(1-bl)[:, None]; dV[i] = np.concatenate([d_[usa]]+[np.tile(dO[i][k], (len(v[0]), 1)) for k, v in zip('lr', piezas)]+[d_[Li]])
-json.dump(dict(P=C(Pp).tolist(), R=C(Rr).tolist(), N=C(Nn).tolist(), A=C(Aa).tolist(), F=C(Ff).tolist(), K=C(Kk).tolist(), I=C(Ii).tolist(), B=C(Bb).tolist(), marcas=marcas, V=[d.tolist() for d in dV], formas=[a for a, _ in VAR]), open(f'{OUT}/cabeza.json', 'w'))
+json.dump(dict(base=P.tolist(), P=C(Pp).tolist(), R=C(Rr).tolist(), N=C(Nn).tolist(), A=C(Aa).tolist(), F=C(Ff).tolist(), K=C(Kk).tolist(), I=C(Ii).tolist(), B=C(Bb).tolist(), marcas=marcas, V=[d.tolist() for d in dV], formas=[a for a, _ in VAR]), open(f'{OUT}/cabeza.json', 'w'))
 for i, (v, rr, nn, fs) in enumerate(piezas): malla('ojo_'+'lr'[i], v, fs)
 malla('pestañas', Lv, Lf); bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/cabeza.blend', compress=True)
 print('vértices', len(C(Pp)), 'triángulos', len(C(Ff)), 'pestañas', len(Lf)//3, 'marcas', [(round(a, 4), b) for a, b in marcas], 'ojos', cen)

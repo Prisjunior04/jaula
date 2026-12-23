@@ -18,6 +18,15 @@ def suave(D,n,seam=True):
     return D
 cierre=S(.115,.215,y)*np.where(br,1-S(.44,.525,t),1)
 D={k:suave(z['D_'+k],6)*cierre[:,None] for k in('atletico','musculo','delgado','grasa')}
+import bpy
+from mathutils.bvhtree import BVHTree
+cin=np.where(tela&(y>.955))[0];n0=nor(P0);bk=S(.955,1.0,y)
+sk=(PT==0)&(~br)&(y>.95)&(y<1.12);tf=T0[sk[T0].all(1)]
+for k in D:
+    bv=BVHTree.FromPolygons(z['Q_'+k].tolist(),z['T_'+k].tolist());C=P0+D[k];X_=D[k].copy()
+    for i in cin:
+        c,m_,_,dd=bv.find_nearest(C[i].tolist());c=np.array(c);m_=np.array(m_);h_=(C[i]-c)@m_;X_[i]=c+m_*np.clip(h_,.0035,.0065)-P0[i]
+    X_[X<1e-5,0]=0;X_=suave(X_,3);D[k]=np.where(tela[:,None],D[k]+(X_-D[k])*bk[:,None],D[k])
 C=P0+D['atletico'];n=nor(C)
 # relieve fino del modelo anterior (abdomen, gemelos, cuádriceps) sin su forma de caja
 hi=((P0-suave(P0,90))*nor(P0)).sum(1);hi=np.clip(suave(hi,3),-.006,.006)
