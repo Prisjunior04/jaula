@@ -311,6 +311,9 @@ const align=(d0,p0,d1,p1,j0,j1)=>{const B=(d,p)=>{d=V.n(d);p=V.n(V.s(p,V.m(d,V.d
 // ---------- WebGL
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:true,powerPreference:'high-performance',alpha:false});
 if(!gl){$('rec').textContent='Este navegador no permite gráficos 3D (WebGL 2), así que el juego no puede abrir aquí.';throw Error('sin webgl2')}
+// el móvil puede quitarle los gráficos al juego cuando pasa a segundo plano: se avisa y se vuelve a abrir solo (la partida ya está guardada)
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{run=false}catch(x){}const d=document.createElement('div');d.id='glx';d.setAttribute('role','alert');d.innerHTML='<b>Recuperando los gráficos</b><p>Tu progreso está guardado. Si estabas peleando, ese combate se repite.</p><button class="b p">Continuar</button>';document.body.appendChild(d);
+ let ok=true;try{const t=+sessionStorage.jaulaGL||0;ok=Date.now()-t>30000;sessionStorage.jaulaGL=Date.now()}catch(x){}const go=()=>location.reload(),au=()=>{if(ok&&!document.hidden)setTimeout(go,900)};d.querySelector('button').onclick=go;au();document.addEventListener('visibilitychange',au)});
 const prog=(v,f)=>{prog.s=[v,f];const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a.replace('[0]','')]=gl.getUniformLocation(p,a)}return{p,u}};
 const vao=(attrs,idx)=>{const a=gl.createVertexArray(),bs=[];gl.bindVertexArray(a);attrs.forEach(([d,n],i)=>{const b=gl.createBuffer();bs.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d instanceof Float32Array?d:new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});let n=attrs[0][0].length/attrs[0][1];if(idx){const b=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);n=idx.length}gl.bindVertexArray(null);return{a,n,i:!!idx,b:bs}};
@@ -320,7 +323,7 @@ const LIGHT=`uniform vec3 uEye;uniform mat4 uLM;uniform sampler2DShadow uSh;unif
 const vec3 K=normalize(vec3(.28,.9,.34));
 float shd(vec3 p,vec3 n){vec4 q=uLM*vec4(p+n*.012,1.);vec3 c=q.xyz*.5+.5;if(c.x<.01||c.y<.01||c.x>.99||c.y>.99)return 1.;float s=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.);s+=texture(uSh,vec3(c.xy+o*.0013,c.z-.0016))*(2.-abs(o.x))*(2.-abs(o.y));}s/=16.;vec2 m=smoothstep(vec2(.5),vec2(.42),abs(c.xy-.5));return mix(1.,s,m.x*m.y);}
 float ggx(vec3 n,vec3 h,float r){float a=r*r,c=max(dot(n,h),0.),d=c*c*(a*a-1.)+1.;return a*a/(3.1416*d*d);}
-vec3 lit(vec3 a,vec3 n,vec3 p,float gloss,float wrap){vec3 v=normalize(uEye-p);float s=shd(p,n);float nk=dot(n,K),d=max((nk+wrap)/(1.+wrap),0.)*mix(.10,1.,s);
+float gS=1.;vec3 lit(vec3 a,vec3 n,vec3 p,float gloss,float wrap){vec3 v=normalize(uEye-p);float s=shd(p,n);gS=s;float nk=dot(n,K),d=max((nk+wrap)/(1.+wrap),0.)*mix(.10,1.,s);
  vec3 c=vec3(1.9,1.8,1.68)*d+mix(vec3(.20,.10,.095),vec3(.36,.33,.35),n.y*.5+.5)+vec3(.38,.35,.33)*max(dot(n,normalize(v+vec3(0.,.35,0.))),0.);
  const vec3 K2=normalize(vec3(-.55,.78,-.42));c+=vec3(.34,.35,.42)*max(dot(n,K2),0.);
  float nv=max(dot(n,v),0.),f=pow(1.-nv,3.),e=.30+1.5*(1.-nv)*(1.-nv);vec3 o=a*c;
@@ -639,7 +642,7 @@ void main(){float R=length(vP.xz);if(uNf<-.5&&R>5.7&&(vP.y>-1.09&&vP.z<-3.&&abs(
   vec2 sq=abs(fract(q/2.4+.5)-.5)*2.4;float se=smoothstep(.012,.004,min(sq.x,sq.y));a*=1.-.22*se*dt;g=.10+.22*(1.-sc)*smoothstep(.2,.7,ns(q*3.));
   // manchas del combate: sangre y sudor caídos sobre la tela
   if(uStA>.5){vec2 st=texture(uSt,vP.xz/9.6+.5).rg;a=mix(a,a*vec3(.60,.61,.64),st.g*.8);g*=1.-.5*st.g;float bl=smoothstep(.05,.34,st.r);a=mix(a,mix(vec3(.26,.012,.010),vec3(.13,.006,.006),st.r)*(.85+.3*w0),bl*.94);g=mix(g,.16,bl);}
-  vec3 c=lit(a,n,vP,g,0.);float ao=1.;for(int i=0;i<4;i++){vec2 k=vP.xz-uFt[i].xy;float r2=dot(k,k);ao*=1.-uFt[i].z*(.60*exp(-r2*120.)+.22*exp(-r2*16.));}c*=ao;
+  vec3 c=lit(a,n,vP,g,0.);float ao=1.;for(int i=0;i<4;i++){vec2 k=vP.xz-uFt[i].xy;float r2=dot(k,k);ao*=1.-uFt[i].z*(.68*exp(-r2*105.)+.30*exp(-r2*11.));}c*=ao*mix(vec3(.66,.67,.72),vec3(1.),gS);
   c*=mix(1.12,.40,smoothstep(1.4,4.6,R));c*=1.-.55*smoothstep(.34,.0,4.55-max(max(abs(vP.x),abs(vP.z)),(abs(vP.x)+abs(vP.z))*.70711));
   float fr=pow(1.-max(normalize(uEye-vP).y,0.),4.);c+=vec3(.55,.58,.68)*fr*.16*(.4+.6*w0);O=vec4(tone(c),1.);return;}
  if(m==3){// cemento pulido con el reflejo borroso de la jaula y las luces
@@ -2939,7 +2942,7 @@ function pfBegin(){if(pfBad||q0<.7||CFG.q==2||WC.on||W*H>4.2e6){pfFree();return 
  if(!pBr){const Vx=`out vec2 u;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));u=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;pfV=gl.createVertexArray();
   pBr=prog(Vx,`in vec2 u;uniform sampler2D uT;uniform vec2 uD;out vec4 O;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 k=texture(uT,u+uD*(vec2(float(i&1),float(i>>1))*2.-1.)).rgb;float m=max(k.r,max(k.g,k.b));c+=k*smoothstep(.80,1.,m);}O=vec4(c*.25,1.);}`);
   pBl=prog(Vx,`in vec2 u;uniform sampler2D uT;uniform vec2 uD;out vec4 O;void main(){vec3 c=texture(uT,u).rgb*.227;c+=(texture(uT,u+uD*1.385).rgb+texture(uT,u-uD*1.385).rgb)*.316;c+=(texture(uT,u+uD*3.231).rgb+texture(uT,u-uD*3.231).rgb)*.0703;O=vec4(c,1.);}`);
-  pCo=prog(Vx,`in vec2 u;uniform sampler2D uT,uB,uB2;out vec4 O;void main(){vec3 c=texture(uT,u).rgb,b=texture(uB,u).rgb*.30+texture(uB2,u).rgb*.42;c=1.-(1.-c)*(1.-min(b*vec3(1.,.96,.95),1.));float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,.95);c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(-.004,.0,.010)*(1.-l);O=vec4(c,1.);}`)}
+  pCo=prog(Vx,`in vec2 u;uniform sampler2D uT,uB,uB2;out vec4 O;void main(){vec3 c=texture(uT,u).rgb,b=texture(uB,u).rgb*.30+texture(uB2,u).rgb*.42;c=1.-(1.-c)*(1.-min(b*vec3(1.,.96,.95),1.));float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,.95);c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(-.004,.0,.010)*(1.-l);c*=1.-.24*smoothstep(.30,.78,length(u-.5));O=vec4(c,1.);}`)}
  if(!PF||PF.w!=W||PF.h!=H){pfFree();const P={w:W,h:H,t:[],r:[],f:[]};PF=P;const w4=Math.max(1,W>>2),h4=Math.max(1,H>>2),w8=Math.max(1,W>>4),h8=Math.max(1,H>>4);P.s=[[W,H],[w4,h4],[w4,h4],[w8,h8],[w8,h8]];
   for(const[w,h]of P.s){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);P.t.push(t);P.f.push(b)}
   const n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)),b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);for(const[fm,at]of[[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,fm,W,H);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,at,gl.RENDERBUFFER,r);P.r.push(r)}P.f.push(b);
@@ -5745,7 +5748,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',i
 input,select,textarea{border-radius:0;background:#ffffff14;border:0;border-bottom:2px solid #ffffff55;box-shadow:none}select{background:#1b1c26}
 input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:none}#pN{background:#ffffff14;font-size:24px}
 .bn{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 12px;margin:14px 0 4px}
-.bn b{display:block;font:900 clamp(20px,6.1vw,46px)/.95 var(--fx);font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.bn span{display:block;margin-top:4px;font-size:14px;line-height:1.15;color:var(--dim)}
+.bn b{display:block;font:900 clamp(20px,6.1vw,40px)/.95 var(--fx);font-stretch:125%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.bn span{display:block;margin-top:4px;font-size:14px;line-height:1.15;color:var(--dim)}
 .bn .hi b{color:#ff3b4e}
 .who{font:900 19px/1.1 var(--fx);font-stretch:125%;text-transform:uppercase;color:#fff!important}.who span{color:#ff7d8b;margin-left:6px}
 .cl{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid #ffffff1a}.cl>b{font-size:14px;line-height:1.3;color:var(--dim)}.cl div b{display:block;font-size:15px;line-height:1.2}.cl small{color:#d5d8e4;font-size:15px}
@@ -5835,7 +5838,8 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 @media(orientation:landscape) and (max-height:600px){#vsB{height:40vh;max-height:none}.vsC>small{display:none}.vsC h2{position:absolute;right:20px;top:14px}.vsC .tabs button{min-height:42px;padding:0 10px;font-size:14px}.vsC .row .b{min-height:42px}}
 /* editor de entradas */
 /* la acción principal siempre queda a la vista, aunque el contenido no quepa */
-.row.act{position:sticky;bottom:calc(-1*env(safe-area-inset-bottom));z-index:3;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0a0a1000,#0a0a10f5 10px);box-shadow:0 24px 0 #0a0a10f5}.row.act .b.p{white-space:nowrap;font-size:clamp(13px,3.6vw,18px)}
+#glx{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#0a0a10;color:#fff;text-align:center}#glx b{font-size:24px}#glx p{margin:0 0 8px;color:#ffffffc4}#glx .b{width:auto;min-width:200px}
+.row.act{position:sticky;bottom:calc(-1*env(safe-area-inset-bottom));z-index:3;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0a0a1000,#0a0a10f5 10px);box-shadow:0 24px 0 #0a0a10f5}.row.act .b.p{flex:1.75;font-size:clamp(13px,3.7vw,17px);line-height:1.15;padding-right:22px}
 @media(max-width:360px){.panel h2{font-size:clamp(20px,7.6vw,28px)!important}.enH h2{font-size:15px!important}#enF .p,#enS{font-size:14px!important}}
 @media(max-height:620px) and (orientation:portrait){#menu .nvD{display:none!important}#menu h1~p:first-of-type{display:none}}
 #ened{--in:max(14px,env(safe-area-inset-left));--ir:max(14px,env(safe-area-inset-right));position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;pointer-events:none;color:#fff}#ened[hidden]{display:none}#ened:not([hidden])~#fs,#enF:not([hidden])~#fs{display:none}#ened button{color:#fff;-webkit-tap-highlight-color:transparent}
