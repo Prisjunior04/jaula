@@ -1,4 +1,4 @@
-package com.manuelvertel.jaula;
+package com.manuelvertel.mmaxboxing;
 
 import android.Manifest;
 import android.app.Activity;
@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("image/jpeg")
-                .putExtra(Intent.EXTRA_TITLE, "jaula-foto-" + System.currentTimeMillis() + ".jpg");
+                .putExtra(Intent.EXTRA_TITLE, "mmaxboxing-foto-" + System.currentTimeMillis() + ".jpg");
         startActivityForResult(i, GUARDAR_FOTO);
     }
 

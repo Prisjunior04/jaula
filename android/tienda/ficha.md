@@ -1,7 +1,7 @@
 # Ficha de Play Store
 
 ## Nombre (máx. 30)
-Jaula: solo puños
+MMA X Boxing
 
 ## Descripción breve (máx. 80)
 Boxeo 3D: crea tu peleador, haz carrera y pelea hasta con tu cuerpo.
@@ -9,7 +9,7 @@ Boxeo 3D: crea tu peleador, haz carrera y pelea hasta con tu cuerpo.
 ## Descripción completa (máx. 4000)
 Sube al ring y gánate el cinturón a puño limpio.
 
-En Jaula creas tu propio boxeador, entrenas, peleas y escalas en el ranking hasta pelear por el título.
+En MMA X Boxing creas tu propio boxeador, entrenas, peleas y escalas en el ranking hasta pelear por el título.
 
 🥊 MODO CARRERA
 Entrena antes de cada pelea, elige tu plan de combate y construye tu récord paso a paso.

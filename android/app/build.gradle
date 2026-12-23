@@ -6,10 +6,10 @@ def ksFile = rootProject.file('keystore.properties')
 if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
 
 android {
-    namespace 'com.manuelvertel.jaula'
+    namespace 'com.manuelvertel.mmaxboxing'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.manuelvertel.jaula'   // no se puede cambiar después de publicar
+        applicationId 'com.manuelvertel.mmaxboxing'   // no se puede cambiar después de publicar
         minSdk 26
         targetSdk 36
         versionCode 1                            // subir en cada actualización
