@@ -6125,4 +6125,61 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 @media(orientation:landscape) and (max-height:480px){.pRw{padding:0}.pRw b{font-size:15px}.pBr{padding:0}.pBr b{font-size:18px}.pBr s{height:7px}.pTb{padding-bottom:6px}.pBs{padding-top:2px}}
 </style>
 <!-- CONSOLA:FIN -->
+<!-- LEGAL:INICIO (bienvenida, aviso de cámara y documentos; no afecta al juego) -->
+<style>
+.legD{box-sizing:border-box;width:min(460px,94vw);max-height:92vh;max-height:92dvh;overflow:auto;border:1px solid #ffffff2a;border-radius:10px;background:#0b0b12;color:#fff;padding:20px;text-align:left}
+.legD::backdrop{background:#06060af2}
+.legD h2{margin:0 0 8px}.legD .legT{font:900 56px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;text-align:center;margin:0}
+.legD .legS{text-align:center;margin:2px 0 14px;color:#ffd45e}
+.legD label{display:flex;gap:10px;align-items:flex-start;margin:12px 0;text-transform:none;letter-spacing:0}
+.legD input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+.legD .legL{display:flex;flex-wrap:wrap;gap:8px}.legD .b,#legCfg .b{margin-top:8px}.legD .b:disabled{opacity:.4}
+#legDoc{width:min(720px,96vw);padding:10px}#legDoc iframe{display:block;width:100%;height:74vh;height:74dvh;border:0}
+</style>
+<dialog class="legD" id="legW" aria-labelledby="legWt">
+<p class="legT" id="legWt">Jaula</p><p class="legS">Boxeo · solo puños</p>
+<p>Crea tu boxeador, entrena y pelea hasta el cinturón. Antes de entrar, revisa esto:</p>
+<div class="legL"><button class="b" data-doc="terminos">Términos y condiciones</button><button class="b" data-doc="privacidad">Política de privacidad</button></div>
+<label><input type="checkbox" id="legA"><span>Acepto los Términos y condiciones.</span></label>
+<label><input type="checkbox" id="legB"><span>He leído el aviso de privacidad: mi progreso se guarda en este dispositivo y las letras se descargan de Google.</span></label>
+<button class="b p" id="legOk" disabled>Continuar</button>
+</dialog>
+<dialog class="legD" id="legC" aria-labelledby="legCt">
+<h2 id="legCt">Antes de usar la cámara</h2>
+<p>Sirve para que tu boxeador copie tus movimientos. La imagen se analiza en este dispositivo: no se graba, no se guarda ni se envía. No se usa el micrófono.</p>
+<p>Solo se guardan datos numéricos de calibración y de tu forma de moverte. Despeja el espacio a tu alrededor.</p>
+<p>Es opcional: los demás modos funcionan sin cámara.</p>
+<div class="legL"><button class="b p" id="legCy">Continuar</button><button class="b" id="legCn">Ahora no</button><button class="b" data-doc="camara">Más información</button></div>
+</dialog>
+<dialog class="legD" id="legDoc" aria-label="Documento legal"><button class="b" id="legX">Cerrar</button><iframe id="legF" title="Documento legal"></iframe></dialog>
+<script>
+(()=>{
+// Subir TV solo con cambios importantes en los términos (se vuelve a pedir la aceptación); CV, si cambia el uso de la cámara.
+const TV='1.0',CV='1.0',KEY='jaulaLegal',g=id=>document.getElementById(id);
+let L={};try{L=JSON.parse(lsG(KEY)||'{}')||{}}catch(e){}
+const put=()=>lsS(KEY,JSON.stringify(L));
+for(const d of document.querySelectorAll('.legD'))for(const t of['keydown','keyup'])d.addEventListener(t,e=>e.stopPropagation());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;g('legF').src='legal/'+b.dataset.doc+'.html';g('legDoc').showModal()});
+g('legX').onclick=()=>g('legDoc').close();
+// bienvenida
+const W=g('legW'),A=g('legA'),B=g('legB'),ok=g('legOk');
+A.onchange=B.onchange=()=>{ok.disabled=!(A.checked&&B.checked)};
+ok.onclick=()=>{L.t=TV;L.f=new Date().toISOString();put();W.close();info()};
+W.addEventListener('cancel',e=>e.preventDefault());
+W.addEventListener('close',()=>{if(L.t!==TV)W.showModal()});
+// aviso previo al permiso de cámara
+const on=g('wcOn'),start=on.onclick;
+on.onclick=e=>{if(L.c===CV)return start.call(on,e);g('legC').showModal()};
+g('legCy').onclick=()=>{L.c=CV;put();g('legC').close();start.call(on)};
+g('legCn').onclick=()=>g('legC').close();
+// acceso desde Configuración
+const s=document.createElement('div');s.id='legCfg';
+s.innerHTML='<div class="sec">Legal</div>'+[['terminos','Términos y condiciones'],['privacidad','Política de privacidad'],['aviso','Aviso de privacidad'],['camara','Uso de la cámara'],['contacto','Contacto'],['licencias','Licencias y créditos']].map(([k,n])=>`<button class="b" data-doc="${k}">${n}</button>`).join('')+'<p id="legI"></p>';
+g('cfL').after(s);
+function info(){g('legI').textContent=L.t?`Aceptaste los términos ${L.t} el ${new Date(L.f).toLocaleDateString('es')}.`:''}
+info();
+if(L.t!==TV)W.showModal();
+})();
+</script>
+<!-- LEGAL:FIN -->
 </body></html>
