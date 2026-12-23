@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+// La firma se lee de android/keystore.properties, que NO se sube a GitHub.
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.manuelvertel.jaula'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.manuelvertel.jaula'   // no se puede cambiar después de publicar
+        minSdk 26
+        targetSdk 36
+        versionCode 1                            // subir en cada actualización
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (ksFile.exists()) release {
+            storeFile rootProject.file(ks.storeFile)
+            storePassword ks.storePassword
+            keyAlias ks.keyAlias
+            keyPassword ks.keyPassword
+        }
+    }
+    buildTypes {
+        release { if (ksFile.exists()) signingConfig signingConfigs.release }
+    }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('juego').get().asFile]
+}
+
+// El juego se copia tal cual desde la raíz del repositorio: hay una sola fuente.
+tasks.register('copiarJuego', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'legal/**', 'fonts/**', 'snd/**', 'cam/LICENSE'
+        include 'cam/pose-worker.js', 'cam/pose_landmarker_lite.task', 'cam/vision_bundle.mjs'
+        include 'cam/vision_wasm_module_internal.js', 'cam/vision_wasm_module_internal.wasm'
+    }
+    into layout.buildDirectory.dir('juego/www')
+}
+preBuild.dependsOn 'copiarJuego'

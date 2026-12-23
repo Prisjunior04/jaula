@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Jaula: solo puños</string>
+    <color name="fondo">#0B0B12</color>
+    <style name="Jaula" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+</resources>
