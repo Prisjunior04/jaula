@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <button id="wcB" data-d="Pelea con tu cuerpo: tu boxeador copia tus golpes reales.">Control por cámara</button>
 <button id="bFight" data-d="Elige boxeador: seis rivales hasta el cinturón o pelea libre.">Combate rápido</button>
 <button id="bMe" data-d="Cambia cómo se ve tu boxeador. Los cambios salen en este escenario.">Mi boxeador</button>
+<button id="bEnt" data-d="Diseña tu camino al ring: música, ropa, gestos, luces, efectos y estilo.">Editor de entradas</button>
 <button id="bSta" data-d="Récord, nocauts, atributos, rendimiento e historial.">Estadísticas</button>
 <button id="bCha" data-d="Cinturones, torneos y tu camino al título.">Campeonatos</button>
 <button id="bCfg" data-d="Sonido, gráficos, dificultad, respaldo y cómo se juega.">Configuración</button>
@@ -93,11 +94,11 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <div class="panel" id="vst" hidden><div class="in"><div class="vsH"><button class="b" id="vsX">Volver</button></div><div class="vsC"><h2 id="vsN"></h2><div class="tabs" id="vsT"></div><div id="vsB"></div><div class="row"><button class="b" id="vsO">Quitar todo</button><button class="b" id="vsR">Al azar</button></div><small>Desliza sobre tu peleador para girarlo. Los cambios se guardan solos.</small></div></div></div>
 <div class="panel me" id="pick" hidden><div class="in"><label style="margin:0" for="pN">Nombre (tócalo para cambiarlo)</label><input id="pN" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false"><p id="pD"></p><div id="pS"></div><div id="pL"></div><div class="row"><button class="b" id="piV">Vestuario</button><button class="b" id="piE">Editor de entradas</button></div><button class="b" id="pSk" style="background:#f6efe9;color:#14090a">Poner la skin de Manuel aquí</button>
 <div class="row"><button class="b" data-home>Volver</button><button class="b p" id="pOk">Elegir</button></div></div></div>
-<div class="panel me" id="me" hidden><div class="in"><h2 class="big" style="font-size:40px">Tu peleador</h2>
+<div class="panel me" id="me" hidden><div class="in"><h2 class="big" style="font-size:40px">Tu peleador</h2><button class="b p" id="meE">Editor de entradas</button>
 <label>Nombre<input id="nm" maxlength="14" autocomplete="off"></label>
 <label>Piel</label><div class="sw" id="sSkin"></div><label>Pantaloneta</label><div class="sw" id="sShort"></div>
 <label>Pelo</label><div class="sw" id="sHair"></div><label>Degradado</label><div class="sw" id="sFade"></div><label>Diseño</label><div class="sw" id="sLine"></div><label>Color de pelo</label><div class="sw" id="sHcol"></div><label>Cejas</label><div class="sw" id="sBrow"></div><label>Ojos</label><div class="sw" id="sEye"></div><label>Barba</label><div class="sw" id="sBeard"></div>
-<label>Apodo<input id="mA" maxlength="18" autocomplete="off" placeholder="Opcional"></label><label>Nacionalidad<select id="mN"></select></label><div class="lb">Celebración</div><div class="sw" id="mC"></div><div class="lb">Entrada original</div><div class="sw" id="mE"></div><button class="b p" id="meE">Editor de entradas</button><button class="b" id="meV">Vestuario: guantes, pantalón, vendas y accesorios</button><button class="b" id="mX">Editor completo (modo carrera)</button><button class="b p" data-home>Listo</button></div></div>
+<label>Apodo<input id="mA" maxlength="18" autocomplete="off" placeholder="Opcional"></label><label>Nacionalidad<select id="mN"></select></label><div class="lb">Celebración</div><div class="sw" id="mC"></div><div class="lb">Entrada original</div><div class="sw" id="mE"></div><button class="b" id="meV">Vestuario: guantes, pantalón, vendas y accesorios</button><button class="b" id="mX">Editor completo (modo carrera)</button><button class="b p" data-home>Listo</button></div></div>
 <div class="panel solid" id="wcP" hidden><div class="in">
 <h2>Control por cámara</h2>
 <p class="wcD">Tu peleador del modo carrera copia tus movimientos: si tiras un jab, él tira un jab. Los ejercicios con cámara para subir tus habilidades están en tu carrera: Entrenamiento › Con cámara.</p>
@@ -3591,7 +3592,7 @@ function calW(it){const W=uvW(),Q=W.Q.filter(q=>q.dv==W.dv||q.ti).sort((a,b)=>a.
 function boxOpen(){if(!CR){meOpen();meX();return}
  pgOpen('Mi boxeador',`<p class="who">${esc(CR.L.n)} <span>${CR.w}-${CR.l}</span></p>${blRow(blAll())}<button class="b p" data-g="c">Personalizar mi boxeador</button><p>Nombre, cuerpo, cara, pelo, ropa, guantes, tatuajes, apodo, celebración y entrada.</p><button class="b p" data-g="v">Vestuario</button><p>Guantes, pantalón, vendas, accesorios y conjuntos completos.</p><button class="b p" data-g="e">Editor de entradas</button><p>Música, ropa, gestos, luces, efectos y estilo de tu camino al ring.</p><button class="b" data-g="q">Boxeador de combate rápido</button><p>El que usas en «Combate rápido» cuando eliges el tuyo.</p><button class="b" data-g="f">Sesión de fotos</button>`,home,
  {c:()=>{creator(true);BK=boxOpen},v:()=>vsOpen(true,boxOpen),e:()=>edOpen(true,null,boxOpen),q:()=>{meOpen();meX();BK=boxOpen},f:()=>LGv('photo'),z:()=>blOpen(null,boxOpen)})}
-$('bCar').onclick=()=>{audio();nw='';cold=null;hub()};$('bMe').onclick=()=>{audio();boxOpen()};$('bSta').onclick=()=>{audio();staOpen(home)};$('bCha').onclick=()=>{audio();chaOpen()};
+$('bCar').onclick=()=>{audio();nw='';cold=null;hub()};$('bMe').onclick=()=>{audio();boxOpen()};$('bEnt').onclick=()=>edOpen(!!CR,null,home);$('bSta').onclick=()=>{audio();staOpen(home)};$('bCha').onclick=()=>{audio();chaOpen()};
 {const o=$('bCfg').onclick;$('bCfg').onclick=()=>{audio();o()}}
 // tarjeta del próximo combate, con datos reales de la carrera
 function nxU(){const e=$('mNx'),c=CR,L=window.JAULA_LEGADO;e.hidden=false;if(!c){e.innerHTML='<span><small>Empieza aquí</small><b>Crea tu boxeador</b><i>Entrar al modo carrera</i></span>';e.onclick=()=>{audio();wipe();creator()};return}
@@ -5316,6 +5317,7 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 @media(orientation:landscape){#vst{background:linear-gradient(90deg,#06060af0 0%,#06060ac4 34%,#06060a00 58%)}#vst>.in{max-width:min(480px,46vw)!important;margin:0 auto 0 0!important}#vsB{height:auto;max-height:44vh}}
 @media(orientation:landscape) and (max-height:600px){#vsB{height:40vh;max-height:none}.vsC>small{display:none}.vsC h2{position:absolute;right:20px;top:14px}.vsC .tabs button{min-height:42px;padding:0 10px;font-size:14px}.vsC .row .b{min-height:42px}}
 /* editor de entradas */
+@media(max-height:620px) and (orientation:portrait){#menu .nvD{display:none!important}#menu h1~p:first-of-type{display:none}}
 #ened{--in:max(14px,env(safe-area-inset-left));--ir:max(14px,env(safe-area-inset-right));position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;pointer-events:none;color:#fff}#ened[hidden]{display:none}#ened:not([hidden])~#fs,#enF:not([hidden])~#fs{display:none}#ened button{color:#fff;-webkit-tap-highlight-color:transparent}
 .enH{pointer-events:auto;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:max(10px,env(safe-area-inset-top)) var(--ir) 18px var(--in);background:linear-gradient(#06060ae0,#06060a90 60%,#06060a00)}
 #enX{width:44px;height:44px;background:#ffffff1c;display:grid;place-items:center}#ened svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
