@@ -46,7 +46,8 @@ async function run(m) {
     } else if (use === lm) { n++; avg += (ms - avg) * (n < 5 ? .5 : .1); }
     busy = false;
     postMessage({t: 'r', ts: m.ts, d, ms}, d ? [d.buffer] : []);
-    if (!triedGPU && n > 12 && avg > 16) { busy = true; await startGPU(); busy = false; }
+    // solo si el procesador no llega a unos 30 fps: la tarjeta gráfica ya está ocupada dibujando el juego y usarla sin necesidad da tirones
+    if (!triedGPU && n > 12 && avg > 33) { busy = true; await startGPU(); busy = false; }
 }
 
 onmessage = async e => {
