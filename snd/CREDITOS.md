@@ -9,3 +9,4 @@ Grabaciones reales editadas (recorte, ecualización y mezcla) a partir de:
 - Música de las entradas, opengameart.org, CC0: **"Short Theme [Rock/Metal]"** de Snabisch (rival), **"The Root of All Evil"** de Umplix (jugador), **"A Legend Will Rise"** de bekjan.zv (títulos).
 
 `golpes.mp3` contiene todos los golpes y la campana seguidos; los tiempos están en `RIX`, dentro de `index.html`.
+- **BaggoNotes**, `ShoutingPunches_Male` (freesound.org/s/718967), CC0. De ahí sale `soplo.mp3`: el aire que suelta el peleador del jugador al tirar golpes.
