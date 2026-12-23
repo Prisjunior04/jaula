@@ -20,6 +20,23 @@ FORMAS = {  # forma de MakeHuman: cantidad
  'l-eye-bag-incr': .35, 'r-eye-bag-incr': .40, 'l-eye-eyefold-down': .45, 'r-eye-eyefold-down': .50, 'l-eye-height2-decr': .25, 'r-eye-height2-decr': .32,
  'eyebrows-trans-down': .25, 'eyebrows-trans-forward': .18, 'forehead-nubian-decr': .10, 'forehead-scale-vert-decr': .08,
  'l-ear-scale-decr': .25, 'r-ear-scale-decr': .20, 'l-ear-wing-decr': .55, 'r-ear-wing-decr': .50}
+# formas que cada peleador mezcla en el juego (el orden es el de cabOf): así ninguno repite cara
+VAR = [
+ ('africano', {'african': .7, 'caucasian': -.5, 'asian': -.2, 'nose-width3-incr': .25}),
+ ('asiatico', {'asian': .8, 'caucasian': -.5, 'african': -.3}),
+ ('europeo', {'caucasian': .5, 'african': -.3, 'asian': -.2, 'nose-greek-incr': .2}),
+ ('edad', {'caucasian-male-old': .7, 'caucasian': -.7, 'mouth-laugh-lines-in': .4, 'l-eye-bag-incr': .4, 'r-eye-bag-incr': .4}),
+ ('grasa', {'head-fat-incr': .65, 'l-cheek-volume-incr': .7, 'r-cheek-volume-incr': .7, 'neck-double-incr': .5}),
+ ('ceja', {'eyebrows-trans-forward': .5, 'eyebrows-trans-down': .35}),
+ ('pomulo', {'l-cheek-bones-incr': .7, 'r-cheek-bones-incr': .7}),
+ ('mejilla', {'l-cheek-volume-decr': .6, 'r-cheek-volume-decr': .6, 'l-cheek-inner-decr': .4, 'r-cheek-inner-decr': .4}),
+ ('mandibula', {'head-square': .55, 'chin-bones-incr': .5, 'chin-width-incr': .45}),
+ ('menton', {'chin-prominent-incr': .5, 'chin-height-incr': .5, 'chin-cleft-incr': .3}),
+ ('narizancha', {'nose-width1-incr': .4, 'nose-width2-incr': .55, 'nose-width3-incr': .6, 'nose-flaring-incr': .4}),
+ ('puente', {'nose-hump-incr': .7, 'nose-greek-incr': .3, 'nose-point-down': .35}),
+ ('labios', {'mouth-lowerlip-volume-incr': .6, 'mouth-upperlip-volume-incr': .6, 'mouth-lowerlip-height-incr': .35, 'mouth-upperlip-height-incr': .35}),
+ ('parpadeo', {'eye-left-closure': 1.0, 'eye-right-closure': 1.0}),
+ ('esfuerzo', {'mouth-retraction': .45, 'mouth-compression': .35, 'eyebrows-left-down': .7, 'eyebrows-right-down': .7, 'nose-left-elevation': .5, 'nose-right-elevation': .5, 'nose-compression': .4})]
 S = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 G = lambda x, w: np.exp(-(x/w)**2)
 
@@ -66,7 +83,19 @@ def leer(me):
 def normales(me):
     a = np.empty(len(me.vertices)*3); me.vertices.foreach_get('normal', a); a = a.reshape(-1, 3); return np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1)
 def poner(me, v): me.vertices.foreach_set('co', np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1).ravel()); me.update()
-p = leer(me); n = normales(me)
+p = leer(me); n = normales(me); p0 = p.copy()
+def objetivo(n):
+    a = np.zeros_like(V)
+    for l in open(f'{MH}/{n}.target'):
+        if l[0] != '#' and l.strip(): q = l.split(); a[int(q[0])] = [float(x) for x in q[1:4]]
+    return a
+dV = []; dO = []
+for nom, w in VAR:
+    v = sum(k*objetivo(t) for t, k in w.items())
+    if len(dO) < 4: v = v-(v[sorted(ojos['l'])].mean(0)+v[sorted(ojos['r'])].mean(0))/2   # origen y edad cambian la estatura: se quita
+    dO.append({k: (v[sorted(ojos[k])]*K).mean(0) for k in 'lr'})
+    t = malla('t', P[us]+v[us]*K, [[ix[i] for i in f] for f in caras]); q = t.modifiers.new('sub', 'SUBSURF'); q.levels = q.render_levels = 1; q.boundary_smooth = 'PRESERVE_CORNERS'
+    m2 = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); dV.append(leer(m2)-p0); bpy.data.objects.remove(t)
 
 # ---- 3. escultura: coordenadas de rasgos (r) para situar cada pliegue
 yr = np.array([a for a, _ in marcas]); yg = np.array([b for _, b in marcas])
@@ -125,7 +154,7 @@ borde = np.zeros(len(p))
 aris = {}
 for a, b, c in tr:
     for e in ((a, b), (b, c), (c, a)): aris.setdefault(tuple(sorted(e)), 0)
-E_ = np.array(list(aris)); Lv, Lr, Ln, Lf = [], [], [], []
+E_ = np.array(list(aris)); Lv, Lr, Ln, Lf, Li = [], [], [], [], []
 for k in 'lr':
     c, R = cen[k]; ds = np.linalg.norm(p-c, axis=1); piel = (ds < R*1.35) & (p[:, 2] > c[2]+R*.2)
     ang = np.arctan2(p[:, 1]-c[1], p[:, 0]-c[0])
@@ -139,7 +168,7 @@ for k in 'lr':
         t += rng.normal(0, .012); b0 = np.array([np.interp(t, aa, p[ii, j], period=2*np.pi) for j in range(3)]); sup = True
         L = .0056*(.75+.35*np.sin(t))*rng.uniform(.75, 1.12); b = b0+np.array([np.cos(t), np.sin(t), 0])*.0002+[0, 0, .0004]
         side = np.cos(t)*.8+rng.normal(0, .07); up = (1 if sup else -1); m = b+np.array([side*L*.35, up*L*.12, L*.62]); q_ = b+np.array([side*L*.62, up*L*.42, L*.88]); w = .00013
-        j = len(Lv); Lv += [b-[w, 0, 0], b+[w, 0, 0], m-[w*.7, 0, 0], m+[w*.7, 0, 0], q_]; Lr += [[0, 0, 12.]]*5; Ln += [[0, .5*up, .86]]*5; Lf += [[j, j+1, j+3], [j, j+3, j+2], [j+2, j+3, j+4]]
+        j = len(Lv); Lv += [b-[w, 0, 0], b+[w, 0, 0], m-[w*.7, 0, 0], m+[w*.7, 0, 0], q_]; Lr += [[0, 0, 12.]]*5; Li += [int(np.argmin(np.linalg.norm(p-b0, axis=1)))]*5; Ln += [[0, .5*up, .86]]*5; Lf += [[j, j+1, j+3], [j, j+3, j+2], [j+2, j+3, j+4]]
 # suaviza la marca del borde del párpado
 for _ in range(1):
     b2 = borde.copy(); np.maximum.at(b2, E_[:, 0], borde[E_[:, 1]]*.45); np.maximum.at(b2, E_[:, 1], borde[E_[:, 0]]*.45); borde = b2
@@ -164,9 +193,11 @@ kn = 1-S(.004, .044, f); kn[idx == 0] = 0; n = n*(1-kn[:, None])+cn*kn[:, None];
 re = np.full(len(p), -1); re[usa] = np.arange(len(usa))
 Pp = [p[usa]]; Rr = [r[usa]]; Nn = [n[usa]]; Aa = [ao[usa]]; Ff = [re[tr]]; Kk = [kn[usa]]; Ii = [idx[usa]]; Bb = [borde[usa]]; tot = len(usa)
 for v, rr, nn, fs in piezas: Pp.append(v); Rr.append(rr); Nn.append(nn); Aa.append(oclu(v, nn, .02)); Ff.append(np.array(fs)+tot); tot += len(v); Kk.append(np.zeros(len(v))); Ii.append(np.zeros(len(v), int)); Bb.append(np.zeros(len(v)))
-Pp.append(np.array(Lv)); Rr.append(np.array(Lr)); L_ = np.array(Ln); Nn.append(L_/np.linalg.norm(L_, axis=1)[:, None]); Aa.append(np.ones(len(Lv))); Ff.append(np.array(Lf)+tot); Kk.append(np.zeros(len(Lv))); Ii.append(np.zeros(len(Lv), int)); Bb.append(np.zeros(len(Lv)))
+Pp.append(np.array(Lv)); Rr.append(np.array(Lr)); L_ = np.array(Ln); Nn.append(L_/np.linalg.norm(L_, axis=1)[:, None]); Aa.append(np.ones(len(Lv))); Ff.append(np.array(Lf)+tot); Kk.append(np.zeros(len(Lv))); Ii.append(re[Li]); Bb.append(np.zeros(len(Lv)))
 C = lambda a: np.concatenate(a)
-json.dump(dict(P=C(Pp).tolist(), R=C(Rr).tolist(), N=C(Nn).tolist(), A=C(Aa).tolist(), F=C(Ff).tolist(), K=C(Kk).tolist(), I=C(Ii).tolist(), B=C(Bb).tolist(), marcas=marcas), open(f'{OUT}/cabeza.json', 'w'))
+for i in range(len(VAR)):
+    d_ = dV[i]*(1-bl)[:, None]; dV[i] = np.concatenate([d_[usa]]+[np.tile(dO[i][k], (len(v[0]), 1)) for k, v in zip('lr', piezas)]+[d_[Li]])
+json.dump(dict(P=C(Pp).tolist(), R=C(Rr).tolist(), N=C(Nn).tolist(), A=C(Aa).tolist(), F=C(Ff).tolist(), K=C(Kk).tolist(), I=C(Ii).tolist(), B=C(Bb).tolist(), marcas=marcas, V=[d.tolist() for d in dV], formas=[a for a, _ in VAR]), open(f'{OUT}/cabeza.json', 'w'))
 for i, (v, rr, nn, fs) in enumerate(piezas): malla('ojo_'+'lr'[i], v, fs)
 malla('pestañas', Lv, Lf); bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/cabeza.blend', compress=True)
 print('vértices', len(C(Pp)), 'triángulos', len(C(Ff)), 'pestañas', len(Lf)//3, 'marcas', [(round(a, 4), b) for a, b in marcas], 'ojos', cen)
