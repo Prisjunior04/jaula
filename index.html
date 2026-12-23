@@ -1593,14 +1593,15 @@ function arr(f,s,a,hj,y,mx,no){const dx=hj[0]-a[0],dz=hj[2]-a[2],h=Math.hypot(dx
 // posición y la velocidad reales que traía, sigue de largo si no hay contacto (fl = 1) o se apoya y rebota si lo hay (fl chico), da la vuelta
 // sin detenerse y entra en la guardia viva. Cada golpe tiene su salida, su vuelta y sus tiempos. Coordenadas del peleador: x hacia el lado de la
 // guardia adelantada, sg = lado del puño. No cambia alcance, tiempos ni daño: la velocidad que cuenta para el daño (gv) sigue siendo la del impacto.
-const PFA={jab:[.15,.5],cross:[.27,.6],hook:[.28,.6],upper:[.28,.58],gnp:[.14,.5]},PFB={jab:[.12,0],cross:[.4,.08],hook:[.2,.32],upper:[.16,.12],kick:[.12,.3]},
+// Al aire (fl = 1) el puño pasa de largo y barre cruzando hasta el lado contrario del cuerpo; vuelve a la guardia por abajo
+const PFA={jab:[.27,.6],cross:[.38,.68],hook:[.38,.68],upper:[.34,.66],gnp:[.14,.5]},PFB={jab:[.22,.04],cross:[.55,.2],hook:[.3,.45],upper:[.2,.2],kick:[.12,.3]},
  toL=(f,v)=>{const x=v[0]-f.x,z=v[2]-f.z,c=Math.cos(f.yaw),s=Math.sin(f.yaw),k=f.c.s;return[(x*c-z*s)*f.m/k,v[1]/k,(x*s+z*c)/k]},
  herm=(a,ma,b,mb,h,u)=>{const v=u*u,w=v*u,p=2*w-3*v+1,q=(w-2*v+u)*h,r=3*v-2*w,s=(w-v)*h;return[0,1,2].map(i=>a[i]*p+ma[i]*q+b[i]*r+mb[i]*s)};
 function follow(p,g,sg,y){const S=p.f0,E=S.w,fl=p.fl,c=-sg,b=p.body,rear=p.a,A=PFA[p.k],a1=mix(.12,A[0],fl),a2=A[1],a3=.95;let M,B;const mg=(k,x,Y,z)=>[mix(E[0],g[0],k)+x,mix(E[1],g[1],k)+Y,mix(E[2],g[2],k)+z];
- if(p.k=='jab'){M=[E[0]+c*.05,E[1]-.055,E[2]+.03];B=mg(.58,sg*.045,-.085,0)}
- else if(p.k=='cross'){M=[E[0]+c*.18,E[1]-(b?.07:.14),E[2]+.02];B=mg(.56,c*.07,-(b?.08:.16),0)}
- else if(p.k=='hook'){M=rear?[c*.33,E[1]-(b?-.03:.08),E[2]*.72]:[c*.3,E[1]+(b?.05:0),E[2]*.68];B=rear?mg(.6,c*.05,-.15,.03):mg(.6,c*.02,-.1,.03)}
- else if(p.k=='upper'){M=rear?[E[0]+c*.15,E[1]+(b?.32:.24),E[2]*.7]:[E[0]+c*.05,E[1]+(b?.3:.2),E[2]*.76];B=rear?mg(.55,c*.03,.07,.02):mg(.55,sg*.07,.05,.02)}
+ if(p.k=='jab'){M=[c*.2,E[1]-(b?.05:.24),E[2]*.84];B=mg(.62,sg*.05,-.13,.02)}
+ else if(p.k=='cross'){M=[c*.38,E[1]-(b?.16:.52),E[2]*.55];B=mg(.55,c*.12,-(b?.12:.24),.05)}
+ else if(p.k=='hook'){M=rear?[c*.44,E[1]-(b?.06:.4),Math.max(.44,E[2]*.56)]:[c*.42,E[1]-(b?-.04:.22),Math.max(.42,E[2]*.48)];B=rear?mg(.55,c*.12,-.2,.06):mg(.55,c*.1,-.17,.07)}
+ else if(p.k=='upper'){M=rear?[c*.24,E[1]+(b?.5:.34),E[2]*.6]:[c*.1,E[1]+(b?.46:.3),E[2]*.66];B=rear?mg(.55,c*.1,.04,.12):mg(.55,sg*.14,.02,.1)}
  else{M=[E[0],E[1]-.02,E[2]];B=mg(.5,sg*.06,.1,0)}
  // con contacto: el guante acompaña un poco y sale rebotado por dentro de su propia línea
  const K1=[0,1,2].map(i=>E[i]+(M[i]-E[i])*fl+(g[i]-E[i])*.1*(1-fl)),K2=V.mix(mg(.52,sg*.04,-.045,0),B,cl(.3+.7*fl));
@@ -1648,9 +1649,9 @@ function pose(f,o,dt){f.t+=dt;f.vok=0;const sc=f.c.s;
    p.y=Math.min(1,p.y+(1-p.y)*cl((t-(p.tl??H))/Math.max(1e-4,p.T-(p.tl??H))));p.fl+=(fw-p.fl)*(1-Math.exp(-16*dt));
    // el golpe al aire se lleva el peso del cuerpo: el equilibrio lo frena y, si hace falta, un pie sale a recuperar
    if(p.miss&&!p.fb&&f.bq){p.fb=1;const q=PFB[p.k];if(q){const k=1+.5*f.fg,a=q[0]*k,b=-sg*q[1]*k*mr;f.bq.vx+=sy*a+cy*b;f.bq.vz+=cy*a-sy*b}}}p.tl=t;
-  const x=t>H?p.y:(t-H)/(p.T-H),fl=t>H?p.fl:0,dl=.15*fl;
+  const x=t>H?p.y:(t-H)/(p.T-H),fl=t>H?p.fl:0,dl=.24*fl;
   const D=(a,b,r0,r1)=>t<H*b?ss(a,b,u):t<H?1:1-ss(r0+dl,r1,x),cs_=f.c.cs&&p.k!='gnp',hipD=cs_?D(.02,.66,.1,1):D(.08,.8,.1,1),torD=cs_?D(.14,.92,.08,.98):D(.2,1,.08,.98),w=ss(0,.42,u)*(1-ss(.34,.92,u))*1.06;
-  arm=t<H?Math.pow(cl((u-.24)/.76),cs_?2.05:1.65):1-ss(.04+dl,.9,x);ret=t>H?ss(.06+dl,.46+dl,x):0;const fe=t>H?ss(0,.27,x)*(1-ss(.33,.9,x)):0,ov=fe*fl,ft=fe*.6,rb_=t>H?Math.pow(Math.sin(cl((x-.6)/.4)*PI),2)*(.35+.65*fl):0;pw=w;
+  arm=t<H?Math.pow(cl((u-.24)/.76),cs_?2.05:1.65):1-ss(.04+dl,.9,x);ret=t>H?ss(.06+dl,.46+dl,x):0;const fe=t>H?ss(0,.27+.1*fl,x)*(1-ss(.33+.09*fl,.9+.06*fl,x)):0,ov=fe*fl,ft=fe*.6,rb_=t>H?Math.pow(Math.sin(cl((x-.6)/.4)*PI),2)*(.35+.65*fl):0;pw=w;
   if(!p.tg||!(o.dg>0||p.demo)&&(t<=H||p.con&&x<.14)){if(p.demo)p.tg=[f.x+sy*.92,(p.body?1.15:1.56),f.z+cy*.92];else p.tg=[...(p.body?o.bd:o.hd)]}{const q=p.k=='gnp'?0:p.k=='jab'?.45:1,hD=t<H?ss(.08,.62,u):1-ss(.02+dl*.6,.74,x),cD=t<H?ss(.34,.97,u):1-ss(.16+dl*.6,1,x);
    // la pelvis arranca antes que el pecho y también vuelve antes: el tronco se carga como un resorte. Se compensa en la columna: hombros y puño no cambian de sitio
    f.kh[0]+=(lead?-1:1)*q*(.62*(hD-cD)-.2*w+.1*torD);f.kh[1]+=-sg*q*(p.k=='upper'?.1:.13)*(hipD-w*.7);}
@@ -1667,10 +1668,10 @@ function pose(f,o,dt){f.t+=dt;f.vok=0;const sc=f.c.s;
   else{P[I.tw]+=(lead?.3:-.34)*w+(lead?-.55-.2*ov:.92+.2*ov)*(.4*hipD+.6*torD);P[I.hy]+=-.19*w+.045*torD;P[I.sd]+=sg*(.27*w-.13*torD);P[I.hx]+=sg*(.09*w-.05*hipD);P[I.ln]+=.24*w-.12*torD;P[I.hp]-=.1*w-.06*torD;P[I.hz]+=-.02*w+.12*hipD;guard(.8,.22)}
   P[I.tw]+=(lead?-.1:.12)*ft*(p.k=='jab'?.4:1);
   // el cuerpo acompaña al puño que sigue de largo (cada golpe a su manera) y vuelve pasando apenas del centro antes de asentarse
-  if(ov>0||rb_>0){if(p.k=='jab'){P[I.hz]+=.03*ov;P[I.ln]+=.05*ov;P[I.sd]-=.05*ov;P[ah[1]]+=.025*ov;P[I.hp]+=.04*ov;P[I.tw]+=.05*rb_;P[I.hy]-=.012*rb_}
-   else if(p.k=='cross'){P[I.hz]+=.035*ov;P[I.hx]+=.03*ov;P[I.ln]+=.08*ov;P[I.sd]+=.09*ov;P[I.hy]-=.035*ov;P[ah[1]]+=.03*ov;P[I.hw]-=.1*ov;P[I.tw]-=.09*rb_;P[I.hy]-=.02*rb_;P[I.hx]-=.018*rb_}
-   else if(p.k=='hook'){P[I.hx]-=sg*.05*ov;P[I.sd]-=sg*.12*ov;P[I.hy]-=.045*ov;P[I.ln]+=.06*ov;P[I.hw]+=(lead?.12:-.12)*ov;P[I.tw]+=(lead?.1:-.1)*rb_;P[I.hx]+=sg*.022*rb_;P[I.hy]-=.02*rb_}
-   else if(p.k=='upper'){P[I.hy]+=.045*ov;P[I.ln]-=.11*ov;P[I.hz]+=.025*ov;P[I.sd]-=sg*.09*ov;P[I.hp]+=.05*ov;P[ah[1]]+=.035*ov;P[I.tw]+=(lead?.06:-.08)*rb_;P[I.hy]-=.035*rb_;P[I.ln]+=.04*rb_}}
+  if(ov>0||rb_>0){if(p.k=='jab'){P[I.tw]-=.2*ov;P[I.hz]+=.04*ov;P[I.ln]+=.13*ov;P[I.sd]-=.1*ov;P[I.hy]-=.025*ov;P[ah[1]]+=.03*ov;P[I.hp]+=.02*ov;P[I.tw]+=.05*rb_;P[I.hy]-=.012*rb_}
+   else if(p.k=='cross'){P[I.tw]+=.38*ov;P[I.hz]+=.045*ov;P[I.hx]+=.05*ov;P[I.ln]+=.24*ov;P[I.sd]+=.2*ov;P[I.hy]-=.075*ov;P[ah[1]]+=.03*ov;P[I.hw]-=.16*ov;P[I.hp]-=.05*ov;P[I.tw]-=.09*rb_;P[I.hy]-=.02*rb_;P[I.hx]-=.018*rb_}
+   else if(p.k=='hook'){P[I.tw]+=(lead?-.52:.62)*ov;P[I.hx]-=sg*.065*ov;P[I.sd]-=sg*(lead?.24:.27)*ov;P[I.hy]-=(lead?.08:.095)*ov;P[I.ln]+=(lead?.15:.27)*ov;P[I.hw]+=(lead?.2:-.2)*ov;P[I.tw]+=(lead?.1:-.1)*rb_;P[I.hx]+=sg*.022*rb_;P[I.hy]-=.02*rb_}
+   else if(p.k=='upper'){P[I.tw]+=(lead?-.22:.3)*ov;P[I.hy]+=.055*ov;P[I.ln]-=.17*ov;P[I.hz]+=.035*ov;P[I.sd]-=sg*.17*ov;P[I.hp]+=.08*ov;P[ah[1]]+=.05*ov;P[I.tw]+=(lead?.06:-.08)*rb_;P[I.hy]-=.035*rb_;P[I.ln]+=.04*rb_}}
   if(p.body){const lv=t<H?ss(0,.94,u):1-ss(.08,1,x);P[I.hy]-=.14*lv;P[I.ln]+=.18*lv;P[I.sd]+=sg*.07*torD}
   if(cs_){const rec=t>H?Math.pow(Math.sin(cl(x/.9)*PI),2):0,off=p.k=='cross'||p.k=='hook'&&!lead?1:p.k=='jab'?.6:.45;
    P[I.hy]-=(p.k=='upper'?.05:.075)*Math.max(w*.6,hipD)*(1-ret);P[I.ln]+=.07*torD*(1-ret)-(p.k=='upper'?.05*torD:0);P[I.tw]+=(lead?-.12:.16)*torD*(p.k=='jab'?.5:1);P[I.hw]+=(lead?-.1:.1)*torD;
