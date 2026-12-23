@@ -4851,7 +4851,7 @@ $('enN').innerHTML=ENT_.map((n,i)=>`<button role="tab" aria-selected="${!i}">${e
 [...$('enN').children].forEach((b,i)=>b.onclick=()=>{S.ui();edTab(i)});
 addEventListener('keydown',e=>{if(!ED||e.key!='Escape'||!$('tnB').hidden)return;e.preventDefault();e.stopImmediatePropagation();if(PRE&&PRE.full)edPlay(false);else if(!$('enAsk').hidden)$('enAsk').hidden=true;else $('enX').click()},true);
 // ---------- TIENDA: solo personalización. Catálogo único para la tienda y para todos los selectores.
-// Los diseños son los de siempre (se leen de sus propias listas); aquí solo viven la categoría y el precio. Precio 0 = gratis; cada categoría tiene dos.
+// Los diseños son los de siempre (se leen de sus propias listas); aquí solo viven la categoría y el precio. Precio 0 = gratis; cada categoría tiene dos, salvo piel, ojos, forma de cara, nariz y mandíbula, que son gratis enteras y no salen en la tienda.
 // Estilo de pelea, contextura (define el peso), estatura (define el alcance), nombre y nacionalidad no se venden: siguen abiertos.
 // Guardado en sv.tnd: c monedas, b compras {categoría:[valores]}. Va dentro de jaula1, así viaja con el respaldo y la nube.
 const TNG=['Guantes','Shorts','Vendas','Accesorios','Conjuntos','Colores','Apariencia','Tatuajes','Celebración','Entradas'],TNC=[],TNK={},
@@ -4866,18 +4866,18 @@ tnC('w',2,'Vendas',KW,60,{free:F01});
 tnC('a',3,'Accesorios',KA.map(x=>x[1]),[0,100,100,120,80,150,150,0],{v:KA.map(x=>x[0])});
 tnC('o',4,'Conjuntos completos',KO.map(x=>x.n),KO.map(x=>x.go?1000:400),{free:[6,8],go:11,sw:i=>`linear-gradient(135deg,${KC[KO[i].k.s1][1]} 50%,${KC[KO[i].k.s2][1]} 50% 78%,${KC[KO[i].k.g1][1]} 78%)`});
 tnC('c',5,'Colores de vestuario',KC.map(x=>x[0]),KC.map((x,i)=>i==KGO?500:60),{free:[0,3],go:KGO,sw:i=>KC[i][1]});
-tnC('sk',6,'Piel',SK.map((x,i)=>'Tono '+(i+1)),50,{free:[2,4],sw:i=>SK[i]});
+tnC('sk',6,'Piel',SK.map((x,i)=>'Tono '+(i+1)),0,{sw:i=>SK[i]});
 tnC('hr',6,'Corte de pelo',HCX,120,{free:F01});
 tnC('fd',6,'Degradado',FDX,60,{free:[0,2]});
 tnC('ln',6,'Diseño en el pelo',LNX,80,{free:F01});
 tnC('hc',6,'Color de pelo y barba',HCO.map(x=>x[0]),80,{free:F01,sw:i=>lin(HCO[i][1])});
 tnC('bd',6,'Barba',BDX,100,{free:F01,v:BDI});
 tnC('cj',6,'Cejas',CJX,60,{free:F01});
-tnC('ey',6,'Color de ojos',EYC.map(x=>x[0]),60,{free:F01,sw:i=>lin(EYC[i][1])});
-tnC('oj',6,'Forma de ojos',OJX,60,{free:F01});
-tnC('ca',6,'Forma de cara',CAR.map(x=>x[0]),60,{free:F01});
-tnC('nz',6,'Nariz',NZX.map(x=>x[0]),60,{free:F01});
-tnC('md',6,'Mandíbula',MDX.map(x=>x[0]),60,{free:F01});
+tnC('ey',6,'Color de ojos',EYC.map(x=>x[0]),0,{sw:i=>lin(EYC[i][1])});
+tnC('oj',6,'Forma de ojos',OJX,0);
+tnC('ca',6,'Forma de cara',CAR.map(x=>x[0]),0);
+tnC('nz',6,'Nariz',NZX.map(x=>x[0]),0);
+tnC('md',6,'Mandíbula',MDX.map(x=>x[0]),0);
 tnC('pm',6,'Pómulos y mejillas',PMX.map(x=>x[0]),60,{free:F01});
 tnC('lb',6,'Labios',LBX.map(x=>x[0]),60,{free:F01});
 tnC('or',6,'Orejas',ORX.map(x=>x[0]),60,{free:F01});
@@ -4943,7 +4943,7 @@ function tndOpen(bk,sc=0){audio();cHide();mode='menu';venue(2);demo=false;$('tnd
     return tnAsk(k,v,{on,undo:back,note:k=='c'?'Sirve para cualquier prenda; el segundo color se elige en Vestuario.':'',eq:k=='c'?[['En guantes',sv_(kCo(K,'g1',v))],['En pantalón',sv_(kCo(K,'s1',v))],['En vendas',sv_(kCo(K,'w1',v))],...(K.a?[['En accesorios',sv_(kCo(K,'a1',v))]]:[])]:sv_(n)})}
    const can=car||TNQ.includes(k);if(k=='cel'||k=='ent')tnShow(k,v);else if(car){const l={...CR.L,[k]:v};kClr(l,k);F[0].c=cBody(l,CR.st)}else F[0].c=can?tnMe(k,v):cBody({...L0(),[k]:v},[24,24,24,24,24]);
    tnAsk(k,v,{on,undo:back,note:can?'':'Es del boxeador de carrera: podrás ponérselo al crearlo.',eq:can?()=>{if(car){CR.L[k]=v;kClr(CR.L,k);csave()}else{tnSv(k,v);save()}back()}:null})},
-  list=()=>{const y=L.scrollTop;$('tnC').textContent=tnF(tnS().c);L.innerHTML=TNC.filter(c=>c.gr==TN.t).map(c=>{const p=c.it.filter(x=>x.p),h=p.filter(x=>tnO(c.k,x.v)).length;return`<div class="lb">${c.n} <small>${h} de ${p.length} comprados</small></div><div class="vsO">${c.it.map((x,i)=>{const o=tnO(c.k,x.v),n=tnOn(c.k,x.v);return`<button data-q="${c.k}" data-i="${i}" class="${x.sw?'':'ns'}" aria-pressed="${n}">${x.sw?`<i style="background:${x.sw}"></i>`:''}<b>${x.n}</b><small class="${o?'':'pr'}">${n?'Puesto':o?x.p?'Tuyo':'Gratis':`<span class="cn">${tnF(x.p)}</span>`}</small></button>`}).join('')}</div>`}).join('');L.scrollTop=y;for(const b of L.querySelectorAll('[data-q]'))b.onclick=()=>{const c=TNK[b.dataset.q];open(c.k,c.it[+b.dataset.i].v)}},
+  list=()=>{const y=L.scrollTop;$('tnC').textContent=tnF(tnS().c);L.innerHTML=TNC.filter(c=>c.gr==TN.t&&c.it.some(x=>x.p)).map(c=>{const p=c.it.filter(x=>x.p),h=p.filter(x=>tnO(c.k,x.v)).length;return`<div class="lb">${c.n} <small>${h} de ${p.length} comprados</small></div><div class="vsO">${c.it.map((x,i)=>{const o=tnO(c.k,x.v),n=tnOn(c.k,x.v);return`<button data-q="${c.k}" data-i="${i}" class="${x.sw?'':'ns'}" aria-pressed="${n}">${x.sw?`<i style="background:${x.sw}"></i>`:''}<b>${x.n}</b><small class="${o?'':'pr'}">${n?'Puesto':o?x.p?'Tuyo':'Gratis':`<span class="cn">${tnF(x.p)}</span>`}</small></button>`}).join('')}</div>`}).join('');L.scrollTop=y;for(const b of L.querySelectorAll('[data-q]'))b.onclick=()=>{const c=TNK[b.dataset.q];open(c.k,c.it[+b.dataset.i].v)}},
   tab=t=>{TN.t=t;VS.t=[1,2,3,4,4,4,5,4,4,4][t];[...$('tnT').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i==t);if(i==t)b.scrollIntoView({block:'nearest',inline:'center'})});L.scrollTop=0;list()};
  $('tnW').hidden=!CR;$('tnW').innerHTML=['Carrera','Combate rápido'].map(x=>`<button>${x}</button>`).join('');const w=()=>[...$('tnW').children].forEach((b,i)=>{b.setAttribute('aria-pressed',TN.car==!i);b.onclick=()=>{S.ui();TN.car=!i;F[0].c=bod();w();list()}});w();
  $('tnT').innerHTML=TNG.map(x=>`<button>${x}</button>`).join('');[...$('tnT').children].forEach((b,i)=>b.onclick=()=>{S.ui();tab(i)});tab(TN.t);L.scrollTop=sc;
