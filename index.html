@@ -5066,8 +5066,9 @@ addEventListener('keydown',e=>{if(!ED||e.key!='Escape'||!$('tnB').hidden)return;
 // Los diseños son los de siempre (se leen de sus propias listas); aquí solo viven la categoría y el precio. Precio 0 = gratis; cada categoría tiene dos, salvo el cuerpo y la cara del personaje (piel, ojos, pelo, barba, rasgos y tatuajes), que son gratis enteros y no salen en la tienda.
 // Estilo de pelea, contextura (define el peso), estatura (define el alcance), nombre y nacionalidad no se venden: siguen abiertos.
 // Guardado en sv.tnd: c monedas, b compras {categoría:[valores]}. Va dentro de jaula1, así viaja con el respaldo y la nube.
-const TNG=['Guantes','Shorts','Vendas','Accesorios','Conjuntos','Colores','Apariencia','Tatuajes','Celebración','Entradas'],TNC=[],TNK={},
- tnC=(k,gr,n,names,p,o={})=>{const c={k,gr,n,it:names.map((x,i)=>({v:o.v?o.v[i]:i,n:x,p:Array.isArray(p)?p[i]:p,sw:o.sw&&o.sw(i),go:o.go===i}))};if(o.free)c.it.forEach((x,i)=>{if(o.free.includes(i))x.p=0});TNC.push(c);TNK[k]=c},
+// TNX: cuánto se multiplican todos los precios de la tienda (se redondea a 50)
+const TNX=3,TNG=['Guantes','Shorts','Vendas','Accesorios','Conjuntos','Colores','Apariencia','Tatuajes','Celebración','Entradas'],TNC=[],TNK={},
+ tnC=(k,gr,n,names,p,o={})=>{const c={k,gr,n,it:names.map((x,i)=>({v:o.v?o.v[i]:i,n:x,p:Math.ceil((Array.isArray(p)?p[i]:p)*TNX/50)*50,sw:o.sw&&o.sw(i),go:o.go===i}))};if(o.free)c.it.forEach((x,i)=>{if(o.free.includes(i))x.p=0});TNC.push(c);TNK[k]=c},
  tnDu=(a,b)=>`linear-gradient(${a} 70%,${b} 70%)`,F01=[0,1];
 tnC('g',0,'Modelo de guante',KG,[0,0,100,100,100,150,150,150,200,300,300,300,300,300,300,300,400,300,300,300,300,300,300,300,300,300,300]);
 tnC('gl',0,'Color de guante (carrera)',['Rojo','Azul','Negro','Blanco','Verde','Dorado','Naranja','Morado','Turquesa','Rosa','Celeste','Vinotinto','Gris','Verde lima','Café','Azul marino'],[0,0,80,80,80,500,80,80,80,80,80,80,80,80,80,80],{sw:i=>GLC[i][0],go:5});
@@ -6390,7 +6391,7 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 #ened button:focus-visible{outline:3px solid #fff;outline-offset:-3px}#ened button:disabled{opacity:.36}
 .enG span,.enL span{min-width:0}.enG b,.enL b{display:block;font-weight:700;font-size:15px;line-height:1.12}.enG small,.enL small{display:block;font-size:13px;line-height:1.2;color:#c3c7d6}
 .enG.s{grid-template-columns:repeat(2,1fr)}.enG.s button:first-child{grid-column:1/-1}.enG.s svg{flex:none;width:26px!important;height:26px!important}
-.enG.p i{flex:none;width:12px;align-self:stretch;background:linear-gradient(var(--c) 55%,var(--d) 55%)}
+.enG.p,.enG.o{grid-template-columns:repeat(2,1fr)}.enG.p i{flex:none;width:12px;align-self:stretch;background:linear-gradient(var(--c) 55%,var(--d) 55%)}
 .enG.r,.enG.g{grid-template-columns:repeat(4,1fr)}.enG.r button,.enG.g button{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px 3px;text-align:center}.enG.r b,.enG.g b{font-size:13px}#ened .ro{width:52px;height:56px;stroke:none;filter:drop-shadow(0 0 .8px #fffc) drop-shadow(0 0 .8px #fff9)}#ened .pi{width:50px;height:54px;stroke:#fff;stroke-width:3.2}.pi circle{fill:var(--red);stroke:none}.pi .h{fill:#fff}.pi .t{fill:#fff;stroke-width:2.4}
 .enG.f button{flex-direction:column;justify-content:center;gap:5px;min-height:72px;text-align:center}.enG.f svg{width:28px!important;height:28px!important}
 .enG.o i{flex:none;width:30px;height:30px}.enG.o b{font-size:14px}
