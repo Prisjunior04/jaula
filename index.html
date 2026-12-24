@@ -4239,7 +4239,7 @@ function wcStop(){clearTimeout(WC.loopT);if(WC.stream)for(const t of WC.stream.g
 const WCB=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function wcDraw(){const big=!$('wcP').hidden,c=$(big?'wcC':'wcC2'),v=$(big?'wcVid':'wcVid2');if(!c)return;const n_=performance.now();if(!(n_-(c._st||0)<400)){c._st=n_;c._sw=c.offsetParent===null?0:c.clientWidth;c._sh=c.clientHeight}const W=c._sw,H=c._sh;if(!W)return;const dp=Math.min(2,devicePixelRatio||1);if(c.width!=Math.round(W*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
  const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);const p=WC.pv;if(!p||!WC.vis)return;
- const vw=v.videoWidth||4,vh=v.videoHeight||3,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,P=i=>[W-(ox+p.x[i]*vw*s),oy+p.y[i]*vh*s];
+ const vw=v.videoWidth||4,vh=v.videoHeight||3,s=Math.min(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2,P=i=>[W-(ox+p.x[i]*vw*s),oy+p.y[i]*vh*s];
  g.lineCap='round';g.lineWidth=big?4:2.4;g.strokeStyle=WC.cal?'#ffd45e':'#ffffffb0';g.beginPath();for(const[a,b]of WCB){if(p.v[a]<.35||p.v[b]<.35)continue;const A=P(a),B=P(b);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1])}g.stroke();
  g.fillStyle='#d8232a';for(const i of[15,16]){if(p.v[i]<.3)continue;const A=P(i);g.beginPath();g.arc(A[0],A[1],big?7:4,0,7);g.fill()}
  if(p.v[0]>.4){const A=P(0);g.fillStyle='#fff';g.beginPath();g.arc(A[0],A[1],big?6:3.5,0,7);g.fill()}
@@ -5260,7 +5260,7 @@ requestAnimationFrame(loop)}
 /* modo cámara */
 #wcP .wcD{font-size:16px;margin:4px 0 12px;color:#f1e6e2}
 #wcBox{position:relative;width:100%;aspect-ratio:4/3;max-height:42vh;border-radius:10px;overflow:hidden;background:#000 radial-gradient(circle at 50% 40%,#3a1a12,#000 70%);margin-bottom:8px}
-#wcBox video,#wcV video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#wcBox video,#wcV video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 #wcBox canvas,#wcV canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #wcS,#wcT{position:absolute;left:8px;top:8px;padding:3px 9px 3px 22px;border-radius:99px;background:#000a;font-weight:700;font-size:13px;color:#fff;max-width:calc(100% - 16px)}
 #wcS::before,#wcT::before{content:'';position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#888}
@@ -5283,6 +5283,8 @@ requestAnimationFrame(loop)}
 #wcV button{position:absolute;bottom:0;height:22px;font-size:11px;font-weight:800;background:#000b;color:#fff;width:50%}#wcR{left:0}#wcX{right:0;color:#ff8a80!important}
 @media(max-height:560px){#wcV.hud{top:calc(96px + env(safe-area-inset-top));width:84px;height:84px}#wcBox{max-height:52vh}}
 @media(min-width:900px) and (min-height:561px){#wcV.hud{width:150px;height:112px}}
+@media(orientation:landscape){#wcBox{height:72vh;max-height:none;width:auto;max-width:100%;margin-left:auto;margin-right:auto}}
+@media(orientation:landscape) and (max-height:560px){#wcP .wcD{display:none}#wcP h2{font-size:22px;margin:0 0 6px}#wcBox{height:76vh}}
 </style>
 <!-- VISUAL:INICIO (estilo visual de menús y botones; solo apariencia) -->
 <style id="visualPro">
