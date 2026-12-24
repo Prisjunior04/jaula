@@ -5533,20 +5533,22 @@ dl dt{color:#fff}
 @keyframes lgBl{from{opacity:.25}to{opacity:1}}
 @media (orientation:landscape) and (max-height:600px){#lgJ{width:min(440px,52vw);left:auto;right:max(10px,env(safe-area-inset-right));transform:none;animation:lgFade .5s both}.lgScrI{min-height:112px}}
 /* ceremonias, cine y documentales */
-.lgCine{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#030102;overflow:hidden;animation:lgFade .4s both}
-.lgCine .beam{position:absolute;top:-20%;width:40vmax;height:140%;background:linear-gradient(#fff3c455,transparent 80%);transform-origin:50% 0;filter:blur(18px);mix-blend-mode:screen;pointer-events:none}
+.lgCine{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#030102;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;animation:lgFade .4s both}
+/* si no cabe, se desplaza desde arriba; los adornos no se mueven */
+.lgCine::before,.lgCine::after{content:'';margin:auto}.lgCine>*{flex:none}
+.lgCine .beam{position:fixed;top:-20%;width:40vmax;height:140%;background:linear-gradient(#fff3c455,transparent 80%);transform-origin:50% 0;filter:blur(18px);mix-blend-mode:screen;pointer-events:none}
 .lgCine .beam.ba{left:5%;animation:lgSw 4s ease-in-out infinite alternate}.lgCine .beam.bb{right:5%;animation:lgSw 4.6s ease-in-out infinite alternate-reverse}
 @keyframes lgSw{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
-.lgCine .crowd{position:absolute;left:0;right:0;bottom:0;height:24%;background:radial-gradient(circle at 10% 100%,#000 20%,transparent 21%) 0 0/34px 30px repeat-x,radial-gradient(circle at 60% 100%,#0a0405 22%,transparent 23%) 10px 6px/40px 34px repeat-x,linear-gradient(transparent,#000);opacity:.95;animation:lgCr .5s steps(2) infinite;pointer-events:none}
+.lgCine .crowd{position:fixed;left:0;right:0;bottom:0;height:24%;background:radial-gradient(circle at 10% 100%,#000 20%,transparent 21%) 0 0/34px 30px repeat-x,radial-gradient(circle at 60% 100%,#0a0405 22%,transparent 23%) 10px 6px/40px 34px repeat-x,linear-gradient(transparent,#000);opacity:.95;animation:lgCr .5s steps(2) infinite;pointer-events:none}
 @keyframes lgCr{50%{transform:translateY(3px)}}
-.lgCine .fl{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff6,transparent 50%);opacity:0;animation:lgFlash 2.4s ease-out .2s both}
+.lgCine .fl{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff6,transparent 50%);opacity:0;animation:lgFlash 2.4s ease-out .2s both}
 @keyframes lgFlash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
-.lgCine canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lgCine canvas.cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .lgCine .k{position:relative;z-index:2;font:800 13px "Barlow Semi Condensed",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ffd45e;animation:lgUp .8s .2s both}
 .lgCine h1{position:relative;z-index:2;font:900 clamp(48px,14vw,120px)/.88 "Big Shoulders Display",Impact,sans-serif;margin:8px 0;background:linear-gradient(180deg,#fff7d6,#ffd45e 50%,#b8741a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px #ff9a1a88);animation:lgZoom 1s cubic-bezier(.2,.8,.2,1) .35s both}
 @keyframes lgZoom{from{opacity:0;transform:scale(1.5);letter-spacing:.2em}to{opacity:1;transform:none}}
 .lgCine p{position:relative;z-index:2;max-width:640px;margin:6px auto;font-weight:700;font-size:clamp(16px,4vw,21px);color:#f1e6e2;animation:lgUp .8s .7s both}
-.lgCine .bt{position:relative;z-index:2;margin-top:18px;animation:lgUp .8s 1s both}
+.lgCine .bt{position:sticky;bottom:0;z-index:4;margin-top:18px;animation:lgUp .8s 1s both}
 .lgCine .belt{position:relative;z-index:2;width:min(440px,80vw);animation:lgDrop 1.4s cubic-bezier(.2,1.3,.4,1) .9s both}
 .lgCine .belt svg{width:100%;height:auto;filter:drop-shadow(0 0 30px #ffcf4a99) drop-shadow(0 10px 20px #000)}
 @keyframes lgDrop{from{opacity:0;transform:translateY(-60vh) rotate(-8deg) scale(.6)}to{opacity:1;transform:none}}
@@ -5554,7 +5556,8 @@ dl dt{color:#fff}
 .lgPola img,.lgPola .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#1a0a08}
 .lgPola .ph svg{width:100%;height:100%}
 .lgCoroW{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
-.lgSkip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:5;height:40px;padding:0 14px;border-radius:20px;background:#ffffff26;font-weight:700}
+@media (orientation:landscape) and (max-height:600px){.lgCine{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}.lgCine h1{font-size:clamp(30px,13vh,64px);margin:4px 0}.lgCine .belt{width:min(230px,56vh)}.lgCine .lgPola{width:min(118px,30vh);padding:5px 5px 8px;font-size:11px;margin-top:6px}.lgCine p{font-size:16px;line-height:1.3}.lgCine .bt{margin-top:8px}}
+.lgSkip{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:5;height:40px;padding:0 14px;border-radius:20px;background:#ffffff26;font-weight:700}
 .lgBar{position:absolute;left:0;right:0;top:0;height:3px;background:#ffffff22;z-index:5}.lgBar i{display:block;height:100%;background:#ffd45e;transform-origin:0 0}
 .lgDoc{position:fixed;inset:0;z-index:72;background:#000;overflow:hidden;animation:lgFade .4s both}
 .lgDoc .bgi{position:absolute;inset:-6%;background-size:cover;background-position:center;animation:lgKB 7s ease-out both;filter:saturate(.85) contrast(1.05)}
