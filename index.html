@@ -108,6 +108,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <div class="row wcGr"><button class="b p" id="wcGo" disabled>Pelea de exhibición</button><button class="b" id="wcCar" disabled>Ir a mi carrera</button></div>
 <div class="lb">Sensibilidad de los golpes</div><div class="sw" id="wcSen"></div>
 <div class="lb">Moverte con el cuerpo (pasos)</div><div class="sw" id="wcMov"></div>
+<div class="lb">Diagnóstico de golpes (temporal)</div><div class="sw" id="wcDgS"></div>
 <details id="wcHow"><summary>Cómo colocarte y qué reconoce</summary>
 <p>Apoya el teléfono de frente, a la altura del pecho o un poco más abajo, a unos 2 metros, con buena luz. Que se te vea al menos de la cintura para arriba (mejor el cuerpo entero). Al activar la cámara, quédate un segundo quieto en guardia para calibrar.</p>
 <dl><dt>Jab</dt><dd>Estira recta la mano que tu peleador tiene adelante (la izquierda si es diestro). Tu brazo izquierdo mueve su brazo izquierdo y el derecho, el derecho.</dd><dt>Directo</dt><dd>Estira recta la mano que tu peleador tiene atrás (la derecha si es diestro).</dd><dt>Gancho</dt><dd>Brazo doblado: el puño sale un poco hacia fuera y cruza hacia dentro, con cualquier mano.</dd><dt>Uppercut</dt><dd>Baja un poco el puño y súbelo, con cualquier mano.</dd><dt>Al cuerpo</dt><dd>Gira el tronco y golpea bajo, sin bajar la cabeza (o flexiona las rodillas al golpear).</dd><dt>Guardia</dt><dd>Las dos manos pegadas a la cara. El recuadro de la cámara se pone verde con la guardia puesta y naranja si la bajas.</dd><dt>Esquivas</dt><dd>Mueve rápido la cabeza y los hombros a un lado, agáchate (doblando las rodillas o la cintura) o échate atrás. Mover solo la cabeza o balancearte despacio no cuenta.</dd><dt>Combinaciones</dt><dd>Encadena los golpes sin parar: salen todos, en orden y a tu velocidad.</dd><dt>Moverte</dt><dd>Da un paso hacia el teléfono para avanzar, hacia atrás para retroceder o a los lados.</dd></dl>
@@ -115,6 +116,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:6px;background:#fffff
 <p class="wcPr">La imagen se procesa solo en este dispositivo: no se graba ni se envía a ningún sitio. La cámara se apaga al tocar Detener o al cerrar el juego.</p>
 <button class="b" id="wcBk">Volver</button>
 </div></div>
+<div id="wcDl" hidden></div>
 <div id="wcV" hidden><video id="wcVid2" playsinline muted autoplay></video><canvas id="wcC2"></canvas><b id="wcA2"></b><span id="wcT"></span><button id="wcR">Calibrar</button><button id="wcX">Detener</button></div>
 <div class="panel solid" id="how" hidden><div class="in"><h2>Cómo se juega</h2><dl>
 <dt>Palanca</dt><dd>Arriba te acercas, abajo te alejas, a los lados rodeas.</dd>
@@ -1689,8 +1691,8 @@ if(P!='fold'){o.kKn*=lnd;o.kHip*=lnd;o.kSp*=lnd;o.kAn*=lnd}
  return o}
 // ya en la lona las piernas y la cadera bajan por su peso y no vuelven a subir: cada parte tiene una altura máxima que desciende
 // desde donde estaba al caer hasta la de un cuerpo tendido (la rodilla puede quedar doblada con el pie en el piso)
-const LOW=[[0,.23],[10,.27],[13,.27],[1,.27],[11,.50],[14,.50],[12,.19],[15,.19],[17,.22],[18,.22]];
-function lowGo(r,sc,h){const X=r.X,c=r.cy||(r.cy=LOW.map(([i])=>Math.max(X[i*3+1],.1)));r.cs=Math.min(2.6,(r.cs||.5)+7*h);const kn=r.plan=='fold'&&r.awake;for(let j=0;j<LOW.length;j++){const g=(kn&&(j<3?.46:j==3?.62:0)||(r.awake||j<4||j>5?LOW[j][1]:.34))*sc;c[j]=Math.max(g,Math.min(c[j],Math.max(g,X[LOW[j][0]*3+1])+.02)-r.cs*h)}}
+const LOW=[[0,.23],[10,.27],[13,.27],[1,.27],[11,.50],[14,.50],[12,.19],[15,.19],[17,.22],[18,.22],[2,.25],[3,.28]];// al final, cuello y cabeza: un brazo atrapado debajo no los deja en alto
+function lowGo(r,sc,h){const X=r.X,c=r.cy||(r.cy=LOW.map(([i])=>Math.max(X[i*3+1],.1)));r.cs=Math.min(2.6,(r.cs||.5)+7*h);const kn=r.plan=='fold'&&r.awake&&!r.tum;for(let j=0;j<LOW.length;j++){const g=(kn&&(j<3?.46:j==3?.62:j>9?9:0)||(r.awake||j<4||j>5?LOW[j][1]:.34))*sc;c[j]=Math.max(g,Math.min(c[j],Math.max(g,X[LOW[j][0]*3+1])+.02)-r.cs*h)}}
 const lowDo=r=>{const X=r.X,c=r.cy;for(let j=0;j<LOW.length;j++){const y=LOW[j][0]*3+1;if(X[y]>c[j])X[y]=c[j]}};
 // postura de descanso: ya caído, el cuerpo termina tendido como una persona, boca arriba o boca abajo según cómo venía,
 // con brazos y piernas donde quedaron pero apoyados en la lona (consciente y boca arriba: rodillas dobladas, pies en el piso)
@@ -1726,7 +1728,9 @@ function lieGo(f,r,h){const X=r.X,sc=f.c.s,Q=frs(X),aw=r.awake;let L=r.lie;
  return T}
 function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Math.max(dt,1/240);if(r.cv>0||r.up)r.slp=0;if(r.slp||dt<1e-4)return;
  const Y=r.Y||(r.Y=new Float32Array(NJ*3)),n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n,op=F[f===F[0]?1:0],oc=!op.rag&&Math.hypot(op.x-X[0],op.z-X[2])<2.4?OCAP.map(([a,b,R])=>[gp(op.jp,a),b<0?null:gp(op.jp,b),R*op.c.s]):[],con=r.con||(r.con=new Uint8Array(NJ)),Z=new Float32Array(NJ*3);
- for(let st=0;st<n;st++){const lw=r.land!=null&&!r.up;if(lw)lowGo(r,sc,h);const li=lw&&!(r.awake&&r.plan=='fold')?lieGo(f,r,h):null;if(!li&&r.lie)r.lie=null;const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
+ for(let st=0;st<n;st++){const lw=r.land!=null&&!r.up;if(lw)lowGo(r,sc,h);// de rodillas por un golpe al cuerpo: si lo van a rematar o cayó de espaldas ya no se queda encogido a medio levantar, se tiende
+  if(lw&&!r.tum&&r.plan=='fold'&&r.awake&&(op.gp||r.t>r.land+.25&&frs(X).f2[1]>.3))r.tum=1;
+  const li=lw&&(r.tum||!(r.awake&&r.plan=='fold'))?lieGo(f,r,h):null;if(!li&&r.lie)r.lie=null;const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
   // hacia dónde se vence el cuerpo: el tronco sigue el lado de la caída hasta que los hombros llegan al piso
   if(r.gd&&!li&&!r.up&&r.plan!='fold'){const hs=Math.min(X[13],X[22])/sc,g=ss(.1,.3,r.t)*(1+ss(.8,1.4,r.t))*(1-ss(2.1,2.6,r.t))*ss(.2,.42,hs)*ss(.05,.25,(X[7]-X[1])/sc)*.25*h;if(g>0)for(const i of UPB){v[i*3]+=r.gd[0]*g;v[i*3+2]+=r.gd[1]*g}
    // boca abajo con la cadera en alto: resbala hacia atrás hasta quedar tendido
@@ -1746,7 +1750,8 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
    const cr=r.cr||(r.cr=capR(f));for(const[a,b]of SELF){if(li&&r.lie.fr)break;const A=CAP[a],B=CAP[b];segC(X,A[0],A[1],B[0],B[1]<0?null:B[1],(cr[a]+cr[b])*sc,IM[A[0]],A[1]<0?0:IM[A[1]],IM[B[0]],B[1]<0?0:IM[B[1]])}
    // el rival empuja con suavidad y con un tope por paso (no lanza el cuerpo); sus brazos no cuentan mientras golpea
    if(oc.length){Y.set(X);for(let c=0;c<oc.length;c++){if(c>6&&(r.t<.45||op.p))continue;const[A,B,R]=oc[c];for(const k in CAP){const q=CAP[k];segC(X,q[0],q[1],A,B,R+q[2]*sc,IM[q[0]],q[1]<0?0:IM[q[1]],0,0)}}
-    const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
+    // ya en la lona solo lo aparta de lado: las piernas del que remata no lo levantan ni lo dejan apoyado en el aire
+    const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(lw&&i%3==1&&d>0)d=0;if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
    if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   for(let it=0;it<3;it++){if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   // ya en el piso, ninguna corrección mueve una parte más rápido de lo que venía (o de un tope bajo): si dos límites se pelean
@@ -2494,7 +2499,7 @@ function gpMove(f,o,dt){const g=f.gp;if(!o.rag){f.gp=null;return}const X=o.rag.X
  if(gcam){const a=Math.min(1,dt*2.2),L=(v,w)=>{const x=mix(v[0],w[0],a),z=mix(v[1],w[1],a),l=Math.hypot(x,z)||1;return[x/l,z/l]};gcam.n=L(gcam.n,g.n);gcam.u=L(gcam.u,[ux,uz])}
  g.tr=Math.max(0,g.tr-dt*1.5);if(g.t<.2||mode!='down')return;
  if(f!==F[0]){g.nx-=dt;if(g.nx<0){g.nx=rnd(.62,.42)/f.c.spd;g.qd=1}}
- if(g.qd&&(!f.p||f.p.hit&&f.p.t>f.p.H+(f.p.T-f.p.H)*.45)){g.qd=0;g.ha=1;const z=(1+.3*(1-cl(f.st/45)))/f.c.spd;f.p={k:'gnp',a:g.ha,t:0,T:PU.gnp.t*z,H:PU.gnp.h*z,hit:false};f.thr++;f.st=Math.max(0,f.st-2);S.sw(.8,'gnp')}
+ if(g.qd&&(!f.p||f.p.hit&&f.p.t>f.p.H+(f.p.T-f.p.H)*.45)){g.qd=0;g.ha=g.wh??1;g.wh=null;const z=(1+.3*(1-cl(f.st/45)))/f.c.spd;f.p={k:'gnp',a:g.ha,t:0,T:PU.gnp.t*z,H:PU.gnp.h*z,hit:false};f.thr++;f.st=Math.max(0,f.st-2);S.sw(.8,'gnp')}
  if((g.esc-=dt)<0&&!o.fin&&o!==F[0]){gpOut(f,o);rise(o);msg('¡Se salvó!')}}
 function gpOut(f,o){f.gp=null;f.p=null;f.bk=.9;gcam=null;if(o.rag)o.rag.cv=0}
 function gland(a,d){const g=a.gp;if(!g||!d.rag)return;const R=d.rag,mine=a===F[0],pb=d.fin?0:mine?.2+d.c.ai*.28:.12+.68*g.tr,bl=Math.random()<pb,m=PU.gnp.d*a.c.pow*(.6+.4*cl(a.st/55))*rnd(1.15,.85)*.74/d.c.chin*(bl?.2:1),pw=bl?.25:cl(.55+m/22),sx=(a.p.a?-1:1)*a.m,lx=Math.cos(a.yaw)*sx,lz=-Math.sin(a.yaw)*sx,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw);a.p.con=1;
@@ -3814,14 +3819,11 @@ const WC={on:false,ready:false,cal:null,calN:0,calBuf:null,w:0,seen:-9,blk:false
 const WCN=33;
 // ritmo de dibujo con la cámara puesta. No tiene nada que ver con los fps de la cámara ni del detector: esos van en su propio hilo.
 // Se mide cada cuánto refresca la pantalla y se dibuja cada 1 o cada 2 refrescos exactos: contar milisegundos se desfasaba en pantallas de
-// 60,5 Hz (un tirón cada medio segundo) y en las de 90 Hz alternaba fotogramas de 11 y 22 ms.
-// 90 Hz solo si el teléfono los aguanta; si no, se queda en el límite de 60 y no lo vuelve a intentar
-const WCP={l:0,p:16.7,b:[],k:0,no:0,s:0};
+// 60,5 Hz (un tirón cada medio segundo). Nunca pasa de 60 fps: el resto de la potencia es para la cámara
+const WCP={l:0,p:16.7,b:[],k:0};
 function wcPace(t){const P=WCP,g=t-P.l;P.l=t;if(g>4&&g<40){P.b.push(g);if(P.b.length>=45){const a=P.b.sort((x,y)=>x-y);P.p=Math.min(16.7,a[a.length>>2]);P.b=[]}}
  let k=1;if(P.p<9.5)k=Math.max(2,Math.round(15/P.p));P.hz=1000/P.p/k;
- if(P.p>9.5&&P.p<12.6){// pantalla de 80 a 105 Hz
-  if(P.no){nxt=nxt&&t-nxt<16.67&&t>=last?nxt:t;if(t<nxt-2)return false;nxt+=16.67;P.hz=60;return true}
-  if(ft>P.p*1.3){if(++P.s>90){P.no=1;P.s=0}}else if(P.s>0)P.s--}
+ if(P.p>9.5&&P.p<12.6||P.p<7.8){nxt=nxt&&t-nxt<16.67&&t>=last?nxt:t;if(t<nxt-2)return false;nxt+=16.67;P.hz=60;return true}// pantallas de 90 o 144 Hz: 60 de media
  if(++P.k<k)return false;P.k=0;nxt=0;return true}
 // resolución: baja un paso si el dibujo no llega a 60 y sube solo tras 8 s sobrado; si al subir vuelve a faltar, ese nivel queda como techo
 function wcQual(){const Q=WC,qc=Math.min(Q.qc||1,Q.qt||1);if(q0>qc)q0=qc;const T=1000/(WCP.hz||60);
@@ -3872,6 +3874,7 @@ function wcArms(X,Y,Q,v,t){const ar=WC.ar||.75,f=WCFL*Math.max(1,ar),ray=i=>[(X[
  {const c=v[7]>.3&&v[8]>.3?wcM(ray(7),ray(8)):ray(0);A.hr=(c[0]-h[0])*D;A.ha=c[0]*D;A.hy=c[1]*D;A.sr=(s[0]-h[0])*D}// cabeza y hombros a un lado: respecto a la cadera y en la imagen
  // tamaño de la cara (ojos, orejas y boca-ojos) comparado con el tronco: al echarte atrás se encoge entera; girar la cabeza no encoge las tres
  {const n=(a,b)=>Math.log(Math.max(1e-3,Math.hypot(a[0]-b[0],a[1]-b[1]))),ok=[2,5,7,8,9,10].every(i=>v[i]>.4);A.fc=ok?[n(ray(2),ray(5)),n(ray(7),ray(8)),n(wcM(ray(9),ray(10)),wcM(ray(2),ray(5))),Math.log(tl)]:null}
+ A.yw=Math.atan2(Q[11][2]-Q[12][2],Q[11][0]-Q[12][0]);// giro de los hombros
  A.sw=Math.hypot(ray(11)[0]-ray(12)[0],ray(11)[1]-ray(12)[1])*D;A.D=D;return A}
 // resultado del detector: suaviza, calibra, imita y reconoce golpes
 function wcResult(d,ts){const t=ts/1000;if(WC.lr){const g=t-WC.lr;if(g>0&&g<.5)WC.fps+=(1/g-WC.fps)*.12}WC.lr=t;if(!d){if(performance.now()/1000-WC.seen>.35&&WC.vis){WC.vis=0;wcStatus()}return}
@@ -3919,7 +3922,7 @@ function wcCalStep(P_,I0,t){const b=WC.calBuf,v=I0.v,y=I0.y;
  const I1={v:b[b.length-1].I0.v,x:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.x[i],0)/b.length),y:A.map((_,i)=>b.reduce((s,f)=>s+f.I0.y[i],0)/b.length)};
  const ax={L,U,F:Fw},m=wcMeasure(A,I1,ax);
  {const w_=Math.hypot(I1.x[11]-I1.x[12],(I1.y[11]-I1.y[12])*(WC.ar||.75));let q=0;for(const i of[15,16])q=Math.max(q,Math.hypot(I1.x[i]-m.img.hx,I1.y[i]*(WC.ar||.75)-m.img.hy)/w_);m.gd=q}WC.pq=[];WC.dq=null;WC.te=null;
- const g=[0,1].map(k=>{const q=(n,i)=>b.reduce((a,f)=>a+f.A[k][n][i],0)/b.length;return{w:[0,1,2].map(i=>q('w',i)),e:[0,1,2].map(i=>q('e',i)),sw:b.reduce((a,f)=>a+f.A.sw,0)/b.length,sr:b.reduce((a,f)=>a+f.A.sr,0)/b.length,l1:b.reduce((a,f)=>a+f.A[k].l1,0)/b.length,l2:b.reduce((a,f)=>a+f.A[k].l2,0)/b.length}});
+ const g=[0,1].map(k=>{const q=(n,i)=>b.reduce((a,f)=>a+f.A[k][n][i],0)/b.length;return{w:[0,1,2].map(i=>q('w',i)),e:[0,1,2].map(i=>q('e',i)),sw:b.reduce((a,f)=>a+f.A.sw,0)/b.length,sr:b.reduce((a,f)=>a+f.A.sr,0)/b.length,yw:b.reduce((a,f)=>a+f.A.yw,0)/b.length,l1:b.reduce((a,f)=>a+f.A[k].l1,0)/b.length,l2:b.reduce((a,f)=>a+f.A[k].l2,0)/b.length}});
  // temblor de tus manos quieto en guardia, con esta luz y a esta distancia: los umbrales se apoyan en él
  const ns=Math.min(.05,Math.max(...[0,1].map(k=>Math.sqrt(b.reduce((a,f)=>a+wcL(wcV(f.A[k].w,g[k].w))**2,0)/b.length))));
  WC.cal={ns,ax,m,g,len:m.hand.map(h=>Math.max(.42,Math.min(.8,h.len))),sw:wcL(wcV(A[11],A[12])),pl:m.hand[1].r[2]>m.hand[0].r[2]+.04?1:0};WC.calN=0;WC.h=[{},{}];WC.hd={t:0};WC.mb=null;WC.cand=null;WC.lf=0;wcFilters();wcStatus();S.ready()}
@@ -3939,11 +3942,18 @@ const wcTh=(e,v,k,d)=>e&&e.n>=3?Math.max(d*.7,Math.min(d*1.15,v*k)):d;
 // Devuelve la probabilidad de [no es un golpe, recto, gancho, uppercut] con el movimiento visto hasta ahora
 const WCN_=/*NET*/{m:[.0019,-.02,.0316,-.0017,-.0011,.0037,-.3029,.6667,.5863,.0281,.03,.0259,.046,.6392,.0845,.0506,.015,.0345,.0302,-.0012,-.0001,.0009,-.0019,.2176,.0049,-.0112,.0003,.1959,.0849,.026],s:[.067,.0642,.0778,.0523,.0368,.0609,.1575,.2093,.2268,.0524,.0688,.0508,.0801,.14,.1167,.0719,.0382,.0737,.0668,.0403,.0364,.0764,.0246,.2302,.0367,.033,.0225,.2216,.1159,.0526],a:[.244,-.267,-.065,.009,.151,-.122,-.074,.226,-.042,-.117,-.31,.118,.418,-.184,-.191,-.154,.272,.048,.095,.134,.104,.027,.118,.101,.128,-.105,-.044,.327,-.178,.129,.059,-.119,-.079,.252,.096,-.113,.255,-.1,-.032,-.097,.098,-.273,.014,-.067,-.289,.143,-.34,-.015,-.025,-.068,-.018,-.241,.364,-.23,-.188,.026,-.195,-.014,-.349,-.138,.193,-.102,-.3,-.279,-.002,.295,.038,-.128,.269,-.105,-.027,-.135,-.163,-.243,-.087,-.155,-.201,.175,-.3,.14,-.001,.131,-.062,-.078,-.097,.01,-.029,.04,.021,-.059,.033,.004,-.212,-.07,.019,-.025,.057,.195,-.712,-.007,-.499,.091,.29,.025,.303,-.092,.254,.202,.038,.247,-.097,.223,.084,.256,-.37,.162,-.007,-.084,.268,-.019,.483,-.145,.049,.338,-.584,.184,-.087,-.217,.193,-.248,.009,.244,-.089,-.051,.015,.173,-.025,.1,.003,-.054,.042,-.064,-.2,-.094,-.18,-.013,-.128,.083,.144,.041,-.094,-.204,.096,-.176,.239,-.175,.219,-.044,.072,-.157,.106,-.352,-.079,-.046,.253,-.016,-.189,.082,-.068,-.275,-.133,-.079,.821,-.362,-.118,-.33,.05,-.132,-.195,-.087,-.296,-.081,.128,-.064,.14,.348,-.023,.063,-.009,-.219,.093,-.079,-.22,-.121,-.225,-.162,-.301,-.098,-.022,-.125,-.017,.364,.007,-.219,.138,-.253,.012,.039,-.007,-.528,.195,.303,-.071,.017,.113,-.083,.023,.272,.034,.009,-.279,-.147,-.095,-.214,.161,-.249,-.168,.01,-.241,.096,.087,.079,-0,.047,.227,-.01,.227,-.299,-.151,-.311,-.092,.02,.05,-.193,.075,.139,.13,-.048,.015,-.149,.087,-.019,.032,.205,-.026,-.222,-.004,.122,.242,-.058,.189,.351,-.075,-.025,-.028,-.3,.024,.108,.515,.029,.119,.149,-.382,-.411,-.396,.34,.007,-.081,.022,-.333,.008,-.134,.172,-.059,.306,-.007,.074,-.106,.017,-.213,-.208,-.136,-.309,-.003,.038,-.147,.112,.483,.176,.028,-.082,-.353,.039,-.381,-.071,.024,.047,-.366,-.129,-.096,.181,.052,-.062,.142,-.086,.071,-.091,.029,.029,.164,.219,-.203,.119,.022,-.295,.185,.09,.136,.03,.164,.052,.126,.114,-.139,-.14,.259,.208,-.133,-.034,.154,-.049,.22,.075,.295,-.025,.126,-.069,.159,.097,-.115,.014,-.497,.768,-.219,-.349,.254,-.087,-.228,-.293,.483,.233,-.107,-.233,.15,.061,.116,.027,.024,-.013,.057,.272,-.04,.262,.496,-.035,-.122,-.043,.014,.071,-.178,.215,.046,.038,-.38,-.198,.319,-.197,-.171,-.142,-.176,.285,.052,-.027,.141,-.004,.072,-.02,-.072,.208,.009,-.145,.016,-.042,-.165,.073,.364,-.13,-.193,.11,-0,.009,.367,.116,-.099,.565,-.184,-.183,.421,.122,-.773,.007,.294,-.069,-.1,.224,-.043,.189,-.397,-.541,.125,.024,-.058,.112,-.046,-.208,.519,.001,-.011,.22,.432,.113,-.195,-.034,.013,.01,.692,-.065,.247,-.178,.048,.212,-.332,.134,.006,.192,.172,.013,-.143,-.028,-.053,-.146,.495,-.001,.305,-.156,-.148,-.151,-.064,.045,-.334,.149,-.161,.164,-.102,-.131,.136,.162,.393,-.176,.266],b:[-1.215,.612,-.196,-.605,1.038,-.783,1.933,-.669,.982,-.018,-2.256,1.666,-1.575,.657,1.23,-.154],c:[-.915,.646,.094,.166,.762,-.847,.206,-.123,-.568,.782,.422,-.647,-1.262,.812,.025,.426,.243,.79,-.171,-.861,-.835,.196,.411,.248,.457,.408,-.897,.029,-.73,.486,.243,-.021,.457,.001,-.562,.085,-.89,.268,-.065,.687,-.781,.252,.066,.454,.625,-.389,-.447,.224,.521,-1.382,.868,.006,1.082,.067,-.462,-.686,.474,-.88,.167,.272,.959,-.59,.053,-.444],d:[2.165,-.145,-2.454,-1.801],e:[.259,-.201,-.154,.11,.001,.073,-.075,.005,-.036,-.006,-0,.045,.362,.134,-.068,-.442,-.032,.106,.223,-.297,-.096,-.189,.097,.195,-.094,.123,-.252,.206,-.117,.406,-.647,.368,.052,-.053,-.084,.079,-.15,.053,.142,-.039,.132,-.45,.201,.127,.324,-.283,-.198,.164,.228,-.252,-.076,.106,.156,.284,-.203,-.232,-.063,-.105,-.18,.345,.218,-.006,-.095,-.127,-.356,.126,.18,.039,-.005,-.013,.127,-.123,.051,-.122,-.209,.289,.151,.031,-.181,-.009,-.018,-.249,.115,.169,-.044,-.093,.06,.063,.401,.042,-.357,-.083,.097,-.228,.28,-.155,.214,.008,-.006,-.205,-.175,.125,.041,.014,-.176,.047,-.026,.17,-.112,-.253,.117,.223,-.014,-.139,.159,-.019,.361,.126,-.225,-.255]}/*TEN*/;
 const wcNx=(f,i)=>{const L=i==26?WCK.c26:WCK.c;return cl((f[i]-WCN_.m[i])/WCN_.s[i],-L,L)},WCI=[0,1,2,3,4,5,6,7,8,9,11,12,14,17,18];// medidas que describen la forma del golpe
-function wcNet(f,sd){const n=f.length,H=WCN_.b.length,x=f.map((_,i)=>wcNx(f,i)),o=[...WCN_.d];for(let j=0;j<H;j++){let a=WCN_.b[j];for(let i=0;i<n;i++)a+=x[i]*WCN_.a[i*H+j];a=Math.tanh(a);for(let c=0;c<4;c++)o[c]+=a*WCN_.c[j*4+c]}
- for(let i=0;i<n;i++)for(let c=0;c<4;c++)o[c]+=x[i]*WCN_.e[i*4+c];
+function wcNet0(f){const n=f.length,H=WCN_.b.length,o=[...WCN_.d];for(let j=0;j<H;j++){let a=WCN_.b[j];for(let i=0;i<n;i++)a+=wcNx(f,i)*WCN_.a[i*H+j];a=Math.tanh(a);for(let c=0;c<4;c++)o[c]+=a*WCN_.c[j*4+c]}
+ for(let i=0;i<n;i++)for(let c=0;c<4;c++)o[c]+=wcNx(f,i)*WCN_.e[i*4+c];return wcSoft(o)}
+const wcSoft=o=>{const mx=Math.max(...o),e=o.map(v=>Math.exp(v-mx)),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)};
+// segunda red: recibe lo anterior y lo que solo se ve a lo largo de varios fotogramas (h.fx: giro del tronco, cuánto se movió el brazo por su cuenta,
+// cuánto se estiró, forma y curva del camino). Aprendida con golpes, combinaciones, giros de tronco, esquivas y manos que se acomodan
+const WCQ=/*NET2*/{m:[-.0054,-.0207,.0559,-.0077,.0159,.013,-.4,.5719,.5859,.0374,.032,.0324,.0531,.6659,.0924,.047,.0312,.0475,.0481,-.0116,.0024,.0075,-.0059,.198,-.0093,-.0211,.0022,.1883,.0812,.0262,.0365,.0254,.0921,.0278,-.0036,-.023,-.0003,.3921,.043,.191,.1878,.1894,.1258,.0539,.8333,-.3682,-6.2904,-8.0115,-7.91],s:[.0517,.0763,.0755,.0471,.0577,.0491,.1719,.2965,.2316,.0654,.0572,.0724,.082,.1697,.122,.0684,.0625,.0879,.1079,.0566,.0662,.0731,.0364,.2668,.0386,.037,.0349,.2803,.1156,.0604,.2515,.1771,.0863,.0415,.064,.0976,.0665,.2404,.3508,.2575,.0483,.0484,.1031,.0606,.1995,1.2352,2.4201,2.1701,2.1545],a:[-.107,.014,-.081,-.04,-.159,.082,.196,.003,-.181,.053,-.027,-.014,-.097,.177,-.078,.021,-.192,-.001,-.429,-.045,.011,.073,-.063,-.11,-.159,.099,-.131,.181,-.015,-.001,-.196,.001,.062,-.126,-.153,-.018,.056,-.07,.047,-.011,.051,-.072,.063,-.065,.02,.231,-.228,.186,.333,.201,-.04,-.136,.051,.156,-.023,-.099,-.06,.177,-.096,-.037,-.007,-.076,.01,.038,-.014,.041,-.083,.066,.004,-.075,.042,-.099,.065,.033,-.094,.19,-.041,.109,.083,-.026,.013,-.015,-.05,-.045,.105,.179,-.003,-.243,-.123,.025,.506,.045,-.363,.013,.008,.027,-.234,.179,.111,-.183,-.333,-.021,-.509,.14,.008,.143,.045,-.399,-.029,.006,-.346,.266,.137,.181,.023,-.231,.162,-.113,.14,.144,-.144,.135,.222,-.046,-.392,-.089,.182,-.19,-.206,-.045,-.339,.073,.186,.107,-.033,-.173,.032,.053,-.554,.114,-.022,.137,-.14,-.053,-.062,-.109,.041,-.16,-.03,.078,-.019,.033,.054,.063,.035,-.014,.121,.153,-.082,.108,-.076,-.062,-.005,-.187,.025,-.29,.064,-.063,-.152,.019,.039,.361,-.015,-.292,-.575,-.163,-.099,.224,-.043,-.119,.097,-.125,-.561,.469,-.115,.163,-.008,-.098,.022,0,-.355,.068,-.134,.4,.196,.028,-.096,-.146,-.169,.119,.028,-.124,-.371,.044,.043,-.175,-.123,.246,.181,-.077,-.248,.216,.146,.125,.204,-.03,.052,.173,-.067,.252,.064,.104,.135,-.278,-.134,.025,.035,.146,-.029,.022,-.103,.071,.096,-.007,-.019,.038,.022,-.022,-.072,-.001,-.014,.035,-.061,.018,-.018,.051,.082,.061,.027,.161,-.056,-.011,.052,.003,.168,-.01,-.05,.049,-.098,.18,.141,-.225,.039,-.139,.036,.283,.002,-.036,-.204,.003,.16,.173,.163,-.12,-.164,-.044,.169,-.265,-.048,-.083,-.049,.05,.124,-.055,-.223,.135,.028,.21,-.03,-.171,.02,-.154,-.024,.485,-.078,-.055,-.41,-.01,-.165,.162,.251,-.116,-.201,-.2,.066,-.162,-.136,.111,-.012,.014,-.084,.221,.013,-.145,.083,.039,.104,.066,.04,-.093,.104,-.001,-.106,.108,-.157,.053,-.142,-.093,.145,.014,.054,-.025,-.075,.223,-.008,.155,-.008,.001,.092,.209,-.007,-.044,.185,.113,-.037,.109,-.059,-.079,.11,.084,-.205,.114,-.188,-.18,.133,-.274,-.211,-.186,0,.075,-.141,.082,.003,.201,-.073,-.01,.146,.009,.039,-.054,-.03,-.165,-.026,.213,.012,-.371,.016,-.149,.099,-.191,-.114,.121,-.093,.079,.106,.084,-.07,-.198,-.021,-.053,.031,.2,-.247,-.028,.181,.001,.041,.043,-.019,-.074,-.01,.086,.019,.029,.027,.047,-.166,.121,-.137,-.03,.027,-.019,.002,.148,-.121,.038,.013,.09,.048,.077,-.166,-.114,.127,-.058,.072,-.025,.008,-.039,.075,.081,.09,-.12,.027,.071,-.107,.051,-.108,-.028,-.072,.117,.039,.074,.073,-.075,.075,-.026,-.033,.088,.131,.034,-.066,-.078,.177,.032,-.008,.144,.093,.041,.149,-.017,-.195,-.108,.239,-.019,-.014,-.069,-.156,-.113,.095,-.193,-.232,.043,-.067,.407,-.064,.06,.026,.079,-.012,-.055,-.023,-.122,.096,.184,.159,.098,-.084,-.058,-.323,.218,.018,-.138,-.154,-.023,-.01,-.067,.092,-.103,-.116,-.017,.095,-.3,-.339,-.297,-.007,.007,-.165,.231,.001,-.194,.042,.078,.022,-.042,-.022,-.127,.121,.091,-.098,.059,-.078,.106,-.137,-.108,.042,.067,-.042,-.048,-.119,.29,.035,.146,.089,.082,.099,.033,.145,-.004,.191,.003,.138,.244,.058,-.063,.045,-.049,-.064,-.277,-.295,.169,-.421,.239,.267,.32,-.05,-.377,.311,-.018,.071,.452,.035,-.11,.064,.143,-.162,-.215,-.051,.055,.059,-.084,-.112,.011,.091,.038,-.021,.023,-.107,.276,-.006,-.175,.33,.203,.198,.101,.01,-.071,-.025,.177,-.431,.107,-.115,-.012,.069,-.041,.085,.15,-.083,-.246,.058,.062,-.054,.047,-.055,.173,.179,.057,-.036,.001,-.14,-.042,.112,.202,-.231,-.13,-.082,-.135,-.042,-.154,.13,.033,-.092,.163,.009,-.188,-.079,-.348,-.039,-.074,-.013,.082,-.06,-.052,-.173,-.034,-.236,.116,.029,.167,.281,.134,.014,-.007,-.291,.218,.035,.182,-.082,.059,.066,-.102,.001,.141,.135,-.279,.113,-.068,-.038,.069,-.179,.361,.077,-.007,.207,-.187,.05,-.308,-.01,.293,-.278,-.014,-.034,-.182,-.044,-.139,.054,-.005,.092,.086,.06,.213,-.199,-.145,-.037,.047,-.105,.032,.031,.046,-.003,-.117,-.056,-.002,-.022,.124,.073,.014,-.15,.115,-.038,.134,.122,-.048,-.101,.123,-.054,-.006,.134,-.181,.093,.059,.046,-.321,.313,-.01,.096,-.081,.073,.297,-.052,.287,.203,.011,-.042,-.327,-.011,-.041,.198,.152,-.3,.128,-.029,.121,-.455,-.386,-.155,.215,-.461,.048,-.504,-.293,-.3,-.053,-.707,.476,-.147,-.139,.015,-.047,.004,.332,.397,-.167,.159,-.105,-.584,.215,-.015,.422,.09,.106,-.1,-.087,.063,.062,-.284,-.057,.033,-.081,-.098,-.16,.058,.075,-.049,.045,-.037,0,.11,-.068,-.145,.02,-.314,.033,.062,-.051,-.12,-.017,.001,.108,-.019,-.135,-.002,-.115,.021,.097,.149,.075,.074,-.113,-.046,.054,-.263,.061,.033,-.033,.015,-.07,-.083,.092,.005,.054,-.021,-.053,-.124,.039,-.02,.028,-.084,-.102,.072,-.092,-.083,-.125,.049,-.101,.051,-.031,-.021,.031,-.147,.197,-.059,-.081,-.003,-.031,.096,-.042,.033,.017,-.04,.007,.167,.134,.293,.386,-.304,-.127,-.112,-.075,.304,.047,.019,-.125,-.388,-.502,.337,.082,.083,-.048,.073,.311,.243,-.186,.057,.125,.517,-.027,-.18,.138,-.079,-.037,.21,.109,-.203,.078,.039,.185,-.006,-.053,-.009,-.02,-.124,.046,.106,.268,-.077,-.17,.201,-.259,-.024,-.289,.081,.259,-.131,-.049,.097,.013,.077,.055,.144,.055,-.008,.029,.048,-.13,.094,.175,-.025,-.137,-.029,-.303,.062,-.012,-.028,-.131,.266,-.199,-.138,.049,-.014,.095,-.045,.185,-.062,-.018,.123,.065,.03,.022,-.072,-.024,-.057,.009,-.08,.045,-.177,-.169,-.041,-.008,.09,.025,.124,-.082,.09,-.125,.057,.093,-.084,-.009,-.039,-.151,-.092,.128,-.182,.106,-.02,-.168,-.02,.274,.107,-.088,-.586,.01,-.023,.178,.02,.201,-.117,-.062,-.23,-.027,-.53,-.131,-.151,.137,-.051,-.055,-.278,.156,.079,.216,.112,-.026,-.317,-.165,.341,-.085,-.169,-.1,.125,-.133,.29,-.093,.163,-.189,.185,-.105,.042,.264,-.247,.322,.195,.071,-.144,-.05,.182,.127,-.018,-.222,-.051,.12,.085,-.229,.173,.051,-.069,.22,.064,-.276,.086,.245,.072,.012,-.069,.021,.131,-.019,-.028,.166,.219,-.215,.237,.168,-.015,-.161,.06,-.384,-.083,-.087,.016,.054,.019,.139,.052,-.085,.433,-.024,.009,-.162,.144,.25,-.177,-.033,.124,-.075,.003,.066,-.024,.049,.04,-.122,-.035,-.247,.112,.049,.084,-.149,-.064,-.03,-.073,-.063,-.192,-.057,.138,.14,-.032,-.207,-.121,.04,.026,-.033,-.292,-.112,.124,.085,.062,-.083,-.248,-.113,.274,-.064,-.235,-.086,-.089,.253,-.159,.096,-.089,-.084,.07,.138,-.056,.054,-.088,-.12,-.066,.268,-.183,.211,-.1,-.046,-.21,-.186,.138,.043,-.038,-.012,-.154,.357,-.139,-.158,-.071,.125,-.158,.361,-.416,-.053,-.138,.106,-.109,-.106,-.169,-.128,.073,.094,-.039,.152,-.063,.088,.019,.211,-.198,.197,.016,-.101,-.028,.218,-.104,.07,.171,-.082,-.163,-.204,.201,.007,.043,.051,-.053,-.176,0,.192,.085,.01,.144,-.084,.187,.036,.122,.115,.075,.047,.024,.085,.07,-.225,-.076,-.111,.129,.091,.007,.131,-.052,-.013,-.091,-.114,.192,.143,-.064,-.304,.228,-.063,.099,-.1,-.139,.053,-.034,-.01,.068,.06,-.029,-.112,-.071,.253,.168,.129,-.014,-.135,.001,.103,-.029,-.037,-.07,.003,.014,.112,-.015,-.094,.098,.089,-.007,-.076,.048,-.078,-.044,-.168,-.09,-.004,-.038,-.061,-.043,-.002,.033,-.019,.022,-.019,-.051,-.019,.075,.06,-.004,-.063,.109,.041,.041,-.022,.045,-.052,.066,-.083,.034,-.032,-.009,.085,-.072,.061,.003,-.054,.072,-.067,.068,-.007,-.004,-.032,-.077,.06,-.098,.077,-.072,-.025,.078,.037,-.164,-.057,.119,-.054,.091,.053,-.002,.011,.1,.154,-.04,.036,-.076,-.213,.161,-.102,.012,-.038,-.219,-.103,.057,-.08,-.092,-.002,.058,-.132,-.108,-.28,-.075,-.158,.016,.035,.155,.158,.21,.279,.326,-.031,-.073,.061,-.008,.019,-.115,-.182,.102,-.08,.144,.063,.128,-.313,-.022,-.089,.251,.22,-.04,.15,-.01,-.112,-.156,-.03,.137,-.078,-.157,-.108,.131,-.047,.08,-.031,.025,-.198,.022,.043,-.15,.126,-.184,-.238,.038,.176,-.063,-.144,-.062,.3,.049,-.096,-.136,.187,.075,.078,-.224,.377,.074,.199,.073,-.101,-.026,.197,-.021,.18,-.065,.209,.07,-.002],b:[.18,-.197,.167,-.617,.28,-.268,.092,-.558,.389,.026,-.193,.073,1.178,-.361,.598,.408,.262,.798,-.575,.327,.35,.347,.072,.599,-.737,.39,1.607,-1.004],c:[.395,-.543,.196,-.007,-.565,.405,.182,-.064,-.126,-.583,.319,.433,-.185,-.687,.401,.531,-.692,.402,.457,-.116,-.151,-.258,-.395,.873,.799,-.542,-.021,-.24,-.232,-.474,.642,.046,-.613,.74,-.434,.402,.545,-.481,.302,-.389,-.259,-.352,.683,-.043,-.735,.233,-.075,.602,.541,-.297,-.614,.362,.485,-.695,.397,-.23,-.184,.907,-.072,-.661,-.127,.881,-.149,-.6,.436,-.924,.359,.254,.543,.1,-.239,-.48,-.721,.62,-.216,.417,.64,-.419,.188,-.575,.544,-.6,.065,.008,-.03,-.559,.86,-.271,-.549,-.004,.703,-.117,.733,-.083,-.171,-.621,.735,-.562,-.181,-.049,.223,-.917,.061,.647,.948,-.225,-.597,-.364,-.579,.982,.129,-.489],d:[.317,-.455,-.066,-.327],e:[-.227,.11,.068,.091,-.148,.088,-.062,.131,.062,-.147,.06,.008,-.034,.097,-.116,.074,.034,-.029,-.087,.071,-.065,.014,.07,-.012,-.007,.087,-.047,-.031,-.135,.073,-.041,.125,.046,-.039,-.051,.03,.1,-.099,.09,-.131,-.075,.008,.159,-.104,-.021,.021,-.086,.092,.123,-.082,-.088,.025,.006,.039,.017,-.094,.004,.103,-.158,.044,.046,.005,-.026,-.036,-.064,.035,.064,-.021,-.253,-.076,.278,.065,-.025,.11,-.154,.081,.155,.018,-.21,.014,-.106,.049,-.023,.078,.072,-.107,-.035,.062,-.02,.036,-.001,-.012,-.025,-.133,.136,.042,.098,-.018,.022,-.133,-.054,.079,.03,-.059,-.035,-.171,-.148,.34,.02,.035,-.135,.091,-.041,-.079,-.005,.131,.014,-.099,.016,.072,-.219,-.016,.045,.226,.004,-.027,.082,-.051,.056,-.046,.037,-.053,-.039,.077,-.011,-.031,.043,.089,-.007,-.118,-.038,.017,-.083,.097,.05,-.131,-.06,.125,.181,-.037,.073,-.23,-.196,-.029,.278,-.056,-.036,-.081,.007,.121,.025,.005,.007,-.035,-.063,.044,.032,-.01,.131,.044,-.126,-.076,-.008,.035,-.016,-.017,.069,-.04,-.01,-.029,.101,-.096,.085,-.107,-.037,.13,-.063,-.007,.068,-.076,.063,-.08,-.129,.026,-.108,.21],z:[-.025,-.324,.359,.434,-.361,.258,-.196,-.518,.142,-.273,-.033,-.135,.143,.483,-.183,.233,-1.024,-.193,.019,-.034,.36,-.552,.702,-.577,-.036,.166,.775,-.019,-.182,-.24,.52,.272,.089,.157,.415,-1.398,-.655,.033,-.286,-.869,.582,-.665,.464,-.25,.015,.336,.208,.231,-.464,.695,.269,-1.388],"zb":-3.997}/*TEN2*/;
+function wcNet(f,sd){const X=[...f,...WC.h[sd].fx,...wcNet0(f).map(v=>Math.log(v+1e-4))],Q=WCQ,n=X.length,H=Q.b.length,x=X.map((v,i)=>cl((v-Q.m[i])/Q.s[i],-3,3)),o=[...Q.d];WC.h[sd].nx=x;
+ for(let j=0;j<H;j++){let a=Q.b[j];for(let i=0;i<n;i++)a+=x[i]*Q.a[i*H+j];a=Math.tanh(a);for(let c=0;c<4;c++)o[c]+=a*Q.c[j*4+c]}
+ for(let i=0;i<n;i++)for(let c=0;c<4;c++)o[c]+=x[i]*Q.e[i*4+c];
  // tus golpes enseñados inclinan la balanza entre un golpe y otro, sin llegar a inventar uno
- const P=wcProf().h[sd],K=[0,1,2].filter(j=>P[WPK[j]]&&P[WPK[j]].n>=3&&P[WPK[j]].m.length==n);if(K.length>1){const D=K.map(j=>Math.sqrt(WCI.reduce((q,i)=>q+(x[i]-wcNx(P[WPK[j]].m,i))**2,0)/WCI.length)),mn=D.reduce((a,b)=>a+b)/K.length;K.forEach((j,q)=>o[1+j]+=cl((mn-D[q])*1.6,-1.5,1.5))}
- const mx=Math.max(...o),e=o.map(v=>Math.exp(v-mx)),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)}
+ const P=wcProf().h[sd],K=[0,1,2].filter(j=>P[WPK[j]]&&P[WPK[j]].n>=3&&P[WPK[j]].m.length==f.length);if(K.length>1){const D=K.map(j=>Math.sqrt(WCI.reduce((q,i)=>q+(wcNx(f,i)-wcNx(P[WPK[j]].m,i))**2,0)/WCI.length)),mn=D.reduce((a,b)=>a+b)/K.length;K.forEach((j,q)=>o[1+j]+=cl((mn-D[q])*1.6,-1.5,1.5))}
+ return wcSoft(o)}
 setInterval(()=>{if(WC.pfD){WC.pfD=0;save()}},4000);
 // ---------- enseñar tus golpes: haces cada movimiento tres veces y el juego guarda cómo lo haces tú ----------
 const WTE=[...[0,1].flatMap(sd=>{const m=sd?'derecha':'izquierda',o=sd?'derecho':'izquierdo';return[['recto',sd,'Recto '+o,'Estira el brazo hacia la cámara y recógelo'],['hook',sd,'Gancho de '+m,'Codo arriba: sale un poco y cruza hacia dentro'],['upper',sd,'Uppercut de '+m,'Baja un poco el puño y súbelo']]}),
@@ -3976,59 +3986,71 @@ function wcProfN(){const P=sv.wcp;if(!P||P.v!=2)return 0;return P.h.reduce((a,h)
 //  0 espera (hay que poner la mano en guardia) · 1 reposo (en guardia, listo) · 2 detección (sale de la guardia) · 3 validación (parece un golpe,
 //  se comprueba en otro fotograma) · 4 recuperación (ya salió el golpe: hasta que la mano no vuelve no hay otro)
 // gz: radio de la guardia (m, con tronco de 0,5) · arm: tiempo en guardia para estar listo · win: tiempo máximo desde que sale de la guardia
-// jmp: velocidad imposible (salto del detector) · conf: confianza mínima de codo y muñeca
-const WCK=WC.K={gz:.18,arm:.06,win:.5,jmp:13,conf:.45,b:.3,c:2.5,c26:.5,gs:1.4,gt:.3,tm:.2,t2:.26,ts:.15,g:1,gd:.26,lp:.78,iq:.2,ir:.3,gh:.72};
-const wcPrior=p=>{const q=[p[0]*WCK.b,p[1],p[2],p[3]],t=q[0]+q[1]+q[2]+q[3];return q.map(v=>v/t)};
-const wcReset=(h,t)=>{h.z=0;h.zi=0;h.gi=-9;h.pn=0;h.pk=null;h.cd=0;h.brk=t;if(h.tr&&h.tr.length>1)h.tr.splice(0,h.tr.length-1);if(h.hs)h.hs.length=0;h.vs=[]};
+// jmp: velocidad imposible (salto del detector) · conf: confianza mínima de codo y muñeca · p1, e1, e2, em: seguridad del fotograma, evidencia
+// acumulada (normal y con pocos fps) y ventaja sobre los otros golpes · v: velocidad mínima (m/s)
+const WCK=WC.K={gz:.2,arm:.06,win:1,jmp:13,conf:.45,c:2.5,c26:.5,g0:.035,gn:1,r0:.09,rk:.6,v:.5,p1:.6,e1:1.1,e2:.88,em:.35,iq:.2,ir:.3,tw:.9,ts:.15,gd:.26,rb:.3,rt:.27,xt:.17};
+// ¿a la cabeza o al cuerpo? Mismas medidas que la red (i: 1 recto, 2 gancho, 3 uppercut): con el teléfono abajo, un directo a la cara y uno al
+// cuerpo se separan por todo el recorrido, no solo por la altura final de la mano
+function wcZone(sd,i){return WC.h[sd].nx.reduce((a,v,j)=>a+v*WCQ.z[j],WCQ.zb+WCQ.z[WCQ.m.length+i-1])>0}
+const wcReset=(h,t)=>{h.z=0;h.zi=0;h.gi=-9;h.pk=null;h.cd=0;h.brk=t;if(h.tr&&h.tr.length>1)h.tr.splice(0,h.tr.length-1);if(h.hs)h.hs.length=0;h.vs=[]};
 // estado del brazo en este fotograma (h.tg: distancia a tu guardia)
 function wcGate(h,t,vis,ns){const T=h.tr,gz=WCK.gz+Math.min(.04,ns*2);
  if(!vis){h.lo=h.lo||t;if(t-h.lo>.15&&h.z!=0)wcReset(h,t)}else h.lo=0;const n=T.length;
  // salto imposible entre dos fotogramas: el recorrido anterior no vale para medir velocidad ni forma
- if(n>1){const a=T[n-2],b=T[n-1];if(wcL(wcV(a.w,b.w))/Math.max(.016,b.t-a.t)>WCK.jmp&&wcL(wcV(a.w,b.w))>.2){T.splice(0,n-1);h.brk=t;h.pn=0;h.sm=0;if(h.z==2||h.z==3)h.z=0}}
+ if(n>1){const a=T[n-2],b=T[n-1];if(wcL(wcV(a.w,b.w))/Math.max(.016,b.t-a.t)>WCK.jmp&&wcL(wcV(a.w,b.w))>.2){T.splice(0,n-1);h.brk=t;h.sm=0;if(h.z==2||h.z==3)h.z=0}}
  const ig=vis&&(h.tg<gz||h.iq);if(ig){if(!h.zi)h.zi=t}else h.zi=0;
- if(h.z==4){const p=h.pk;if(!p||h.tg>p.d)h.pk={d:h.tg};if(t-h.ft>.12&&vis&&(h.iq||h.tg<Math.max(gz,h.pk.d*.5))){h.z=1;h.cd=0;h.pk=null;h.pn=0;h.gi=t;T.splice(0,T.length-1);h.hs&&h.hs.splice(0,h.hs.length-1)}}
+ if(h.z==4){const p=h.pk;if(!p||h.tg>p.d)h.pk={d:h.tg};
+  // la mano tiene que haber dado la vuelta (o estar parada): un gancho lento pasa por delante de la guardia a mitad de camino y contaba dos veces
+  if(!h.rv&&h.fv&&(wcD(h.wv,h.fv)<-.12*wcL(h.fv)||h.sp<.25&&t-h.ft>.25))h.rv=1;
+  // o ya se separó bastante de donde pegó: hay quien encadena ganchos abriendo el brazo otra vez sin pasar por la guardia
+  if(h.fw&&T.length)h.bk=wcL(wcV(T[T.length-1].w,h.fw));if(WCK.rb&&h.rv&&t-h.ft>WCK.rt&&vis&&h.bk>WCK.rb){h.z=2;h.cd=0;h.pk=null;h.gi=t;T.splice(0,T.length-1);h.hs&&h.hs.splice(0,h.hs.length-1)}
+  else if(h.rv&&t-h.ft>WCK.xt&&vis&&(h.iq||h.tg<Math.max(WCK.r0,Math.min(gz,h.pk.d*WCK.rk)))){h.z=1;h.cd=0;h.pk=null;h.gi=t;T.splice(0,T.length-1);h.hs&&h.hs.splice(0,h.hs.length-1)}}
  else if(ig&&(h.z>0||t-h.zi>=WCK.arm)){h.z=1;h.gi=t}
  else if(h.z==1)h.z=2;
  // salió de la guardia hace rato y no fue un golpe: era otro movimiento
- if((h.z==2||h.z==3)&&t-h.gi>WCK.win){h.z=0;h.pn=0}
+ if((h.z==2||h.z==3)&&t-h.gi>WCK.win){h.z=0;h.late=1}if(h.z)h.late=0;
  return h.z>0&&h.z<4&&vis&&t-(h.brk||-9)>.07}
-// lo que un golpe de verdad tiene que haber hecho, además de lo que diga la red: alejarse de la guardia, y estirarse, cruzar o subir
-// recorrido de la mano en la imagen, respecto a la cadera: es lo que la cámara ve mejor. Al girar el cuerpo la otra mano parece estirarse
-// hacia la cámara, pero en la imagen casi no se mueve: esa no es la que pega
-const wcRec=h=>h.tr[h.tr.length-1].t-(WC.lf||0)<.4;
-const wcTrav=fe=>Math.hypot(fe[17],fe[18]);
-// respaldo para el golpe que la red deja pasar (sobre todo la mano de atrás, que arrastra el hombro): solo cuando la mano ya llegó y frena.
-// 1 recto: brazo casi estirado, sin cruzar como un gancho · 2 gancho: la mano cruza por delante mucho más que la otra · 3 uppercut: el puño baja de la guardia y luego sube mucho · 0 nada
-function wcGeo(h,o,fe){const tr=wcTrav(fe),to=o.fe?wcTrav(o.fe):0;if(h.tg<.19||h.sm<WCK.gs||h.sp>h.sm*.8||tr<WCK.gt||!o.cd&&tr<to*1.3)return 0;
- if(fe[12]>.035&&fe[18]>.42&&fe[11]>.12&&fe[17]<.5&&fe[4]>.18)return 3;
- if(WCK.gh&&fe[17]>WCK.gh&&fe[9]>.2&&h.sm>2.5&&fe[1]>-.12&&(o.cd||tr>to*1.8))return 2;
- return fe[13]>.85&&fe[14]>.17&&fe[12]<.035&&fe[9]<.28&&fe[17]<.72&&fe[1]>0&&fe[2]>.06?1:0}
-function wcProof(i,fe,h,o){if(h.tg<.12+Math.min(.05,(WC.cal.ns||0)*2))return false;
- const tr=wcTrav(fe);if(tr<(o.cd||wcRec(h)?WCK.t2:WCK.tm)||!o.cd&&o.fe&&tr<wcTrav(o.fe)*.6)return false;
- // los dos brazos salen a la vez y parecido (saltar, abrir los brazos, llevarse las manos a la cabeza): no es un golpe
- if(!o.cd&&o.z!=1&&o.tg>.6*h.tg&&o.sm>.6*h.sm)return false;
- return i==1?fe[13]>.7&&fe[14]>.1&&fe[2]>.06&&fe[1]>-.26:i==2?fe[1]>-.2&&fe[13]>.45&&(fe[9]>.05||fe[15]>.1)&&fe[4]>-.12:fe[11]>.07&&fe[1]>-.12}
+// lo mínimo que un golpe tiene que haber hecho, además de lo que digan las redes: que la mano salga de la guardia más que el temblor, y sola
+// las dos manos suben (o bajan) a la vez y estirándose: levantar los brazos o soltar la guardia
+const wcTwo=fe=>fe[14]>.2&&fe[28]>.2&&fe[11]>.12&&fe[29]>WCK.tw*fe[11];
+function wcProof(i,fe,h,o){return h.tg<WCK.g0+Math.min(.03,(WC.cal.ns||0)*WCK.gn)?'corto':wcTwo(fe)?'dos':
+ // un uppercut ya tiene que estar subiendo y un gancho cruzando: bajar la mano o abrirla es solo la preparación
+ i==3&&(fe[11]<.04||h.wv[1]<-.1)||i==2&&fe[17]<.05?'forma':''}
 // ---------- trayectoria de cada puño ----------
 // Guarda el recorrido del brazo (0,45 s) y lo resume en medidas: de dónde salió, por dónde pasó, hacia dónde va y cómo acaba.
 // Todo se mide desde TU guardia (la de la calibración, que se acomoda despacio y sin alejarse de ella)
-function wcTrack(sd,A,t){const h=WC.h[sd],a=A[sd],T=h.tr||(h.tr=[]),g0=WC.cal.g&&WC.cal.g[sd]||{w:[...a.w],e:[...a.e],sw:A.sw,l1:a.l1,l2:a.l2,sr:A.sr};
- const G=h.G||(h.G={w:[...g0.w],e:[...g0.e],sw:g0.sw,l1:g0.l1,l2:g0.l2,sr:g0.sr});T.push({t,...a});while(T.length>2&&t-T[0].t>.45)T.shift();
+function wcTrack(sd,A,t,q3){const h=WC.h[sd],a=A[sd],T=h.tr||(h.tr=[]),g0=WC.cal.g&&WC.cal.g[sd]||{w:[...a.w],e:[...a.e],sw:A.sw,l1:a.l1,l2:a.l2,sr:A.sr,yw:A.yw};
+ const G=h.G||(h.G={w:[...g0.w],e:[...g0.e],sw:g0.sw,l1:g0.l1,l2:g0.l2,sr:g0.sr,yw:g0.yw,rs:[...q3.rs],ext:q3.ext});T.push({t,...a});while(T.length>2&&t-T[0].t>.45)T.shift();
  // velocidad del puño y del codo en los últimos 60-90 ms
  let j=T.length-2;while(j>0&&t-T[j].t<.058)j--;const b=T[Math.max(0,j)],dt=Math.max(.03,t-b.t);h.wv=T.length<2?[0,0,0]:a.w.map((v,i)=>(v-b.w[i])/dt);h.sp=wcL(h.wv);T[T.length-1].sp=h.sp;h.sm=0;for(const q of T)if(t-q.t<.22)h.sm=Math.max(h.sm,q.sp);
  // quieto en guardia: la referencia se acomoda despacio (2,5 s) y nunca a más de 10 cm de la calibrada
- const dg=wcL(wcV(a.w,g0.w));if(h.sp<.35&&dg<.2&&t-(h.ft||0)>.45){const k=Math.min(1,Math.min(.1,t-(h.Gt||t))/2.5);for(let i=0;i<3;i++){G.w[i]=cl(G.w[i]+(a.w[i]-G.w[i])*k,g0.w[i]-.1,g0.w[i]+.1);G.e[i]=cl(G.e[i]+(a.e[i]-G.e[i])*k,g0.e[i]-.1,g0.e[i]+.1)}G.sw+=(A.sw-G.sw)*k;G.l1+=(a.l1-G.l1)*k;G.l2+=(a.l2-G.l2)*k;G.sr+=(A.sr-G.sr)*k}h.Gt=t;
+ const dg=wcL(wcV(a.w,g0.w));if(h.sp<.35&&dg<.2&&t-(h.ft||0)>.45){const k=Math.min(1,Math.min(.1,t-(h.Gt||t))/2.5);for(let i=0;i<3;i++){G.w[i]=cl(G.w[i]+(a.w[i]-G.w[i])*k,g0.w[i]-.1,g0.w[i]+.1);G.e[i]=cl(G.e[i]+(a.e[i]-G.e[i])*k,g0.e[i]-.1,g0.e[i]+.1)}G.sw+=(A.sw-G.sw)*k;G.l1+=(a.l1-G.l1)*k;G.l2+=(a.l2-G.l2)*k;G.sr+=(A.sr-G.sr)*k;G.yw+=(A.yw-G.yw)*k;G.ext+=(q3.ext-G.ext)*k;for(let i=0;i<3;i++)G.rs[i]+=(q3.rs[i]-G.rs[i])*k}h.Gt=t;
+ // lo que la mano se ha movido por su cuenta: al girar el tronco el brazo entero gira con él sin que nadie pegue. Se quita ese giro y queda lo que hizo el brazo
+ h.rd=9;for(let q=0;q<=5;q++){const y=(A.yw-G.yw)*q*.25*(sd?-1:1),c=Math.cos(y),s=Math.sin(y);h.rd=Math.min(h.rd,Math.hypot(a.w[0]-G.w[0]*c+G.w[2]*s,a.w[1]-G.w[1],a.w[2]-G.w[0]*s-G.w[2]*c))}h.yi=(A.yw-G.yw)*(sd?-1:1);T[T.length-1].yi=h.yi;
  // la profundidad es lo que peor se mide y deriva con el tiempo: si la mano está quieta a la altura y en el lado de tu guardia, con el antebrazo
  // hacia arriba, estás en guardia aunque parezca más adelantada (si no, ese brazo se quedaba esperando y se perdía el golpe siguiente)
  if(h.sp>.4||h.mv==null)h.mv=t;h.iq=WCK.iq&&t-h.mv>WCK.iq&&Math.hypot(a.w[0]-g0.w[0],a.w[1]-g0.w[1])<WCK.ir&&Math.abs(a.w[2]-g0.w[2])<.32&&a.fa[1]>.25;
  let xo=-9,yn=9,sn=9,eu=-9,bo=-9,bn=9,zn=9,vm=0;for(const q of T){xo=Math.max(xo,q.w[0]);yn=Math.min(yn,q.w[1]);zn=Math.min(zn,q.w[2]);sn=Math.min(sn,q.st);eu=Math.max(eu,q.e[1]);bo=Math.max(bo,q.bx);bn=Math.min(bn,q.by)}
- h.fe=[a.w[0]-G.w[0],a.w[1]-G.w[1],a.w[2]-G.w[2],a.e[0]-G.e[0],a.e[1]-G.e[1],a.e[2]-G.e[2],a.fa[0],a.fa[1],a.fa[2],xo-a.w[0],xo-G.w[0],a.w[1]-yn,G.w[1]-yn,a.st,a.st-sn,a.w[2]-zn,eu-G.e[1],bo-a.bx,a.by-bn,h.wv[0]*.1,h.wv[1]*.1,h.wv[2]*.1,A.sw-G.sw,h.sm*.2,a.l1-G.l1,a.l2-G.l2,(A.sr-G.sr)*(sd?-1:1)];h.tv=dg;h.tg=Math.min(dg,wcL(wcV(a.w,G.w)));return h.fe}
+ h.fe=[a.w[0]-G.w[0],a.w[1]-G.w[1],a.w[2]-G.w[2],a.e[0]-G.e[0],a.e[1]-G.e[1],a.e[2]-G.e[2],a.fa[0],a.fa[1],a.fa[2],xo-a.w[0],xo-G.w[0],a.w[1]-yn,G.w[1]-yn,a.st,a.st-sn,a.w[2]-zn,eu-G.e[1],bo-a.bx,a.by-bn,h.wv[0]*.1,h.wv[1]*.1,h.wv[2]*.1,A.sw-G.sw,h.sm*.2,a.l1-G.l1,a.l2-G.l2,(A.sr-G.sr)*(sd?-1:1)];h.tv=dg;h.tg=Math.min(dg,wcL(wcV(a.w,G.w)));
+ // forma del camino en la imagen, con todos los fotogramas: largo recorrido, lo directo que fue y hacia qué lado se curva
+ let pl=0,cv=0,mt=0;const p0=T[0],nx=a.bx-p0.bx,ny=a.by-p0.by,nl=Math.hypot(nx,ny);for(let i=1;i<T.length;i++){const p=T[i-1],q=T[i],s=Math.hypot(q.bx-p.bx,q.by-p.by);pl+=s;cv+=(p.bx-p0.bx)*(q.by-p0.by)-(q.bx-p0.bx)*(p.by-p0.by);mt=Math.max(mt,wcL(wcV(q.w,G.w)))}
+ h.fx=[h.yi,(h.yi-b.yi)/dt*.1,h.rd,q3.ext-G.ext,(q3.rs[0]-G.rs[0])*(sd?-1:1),q3.rs[1]-G.rs[1],q3.rs[2]-G.rs[2],nl/(pl+.03),cv*10,pl,a.l1,a.l2,mt,Math.min(.5,t-(h.gi>0?h.gi:t)),Math.min(1,(WC.fps||30)/30)];return h.fe}
+// ---------- diagnóstico temporal: qué movimientos se ven y por qué se aceptan o se rechazan. Apagado no hace nada ----------
+const WDW={guardia:'la mano no salió de tu guardia',vuelta:'no habías vuelto a la guardia',tapado:'no se ve bien el brazo',salto:'la cámara perdió la mano',tarde:'demasiado lento',nada:'no se parece a un golpe',duda:'no está claro cuál es',corto:'recorrido corto',otra:'se movió más la otra mano',dos:'los dos brazos a la vez',forma:'no se estira, cruza ni sube',lento:'poca velocidad',un:'se vio en un solo fotograma'},WDN={recto:'Recto',hook:'Gancho',upper:'Uppercut'};
+function wcDgLog(ok,sd,x){const L=WC.dl||(WC.dl=[]);L.unshift((ok?'<b>✔ ':'<i>✖ ')+(sd?'Der':'Izq')+(ok?' · ':': ')+x+(ok?'</b>':'</i>'));if(L.length>4)L.pop();WC.dlN=1}
+// un movimiento = desde que la mano arranca hasta que para. Se apunta el motivo del momento en que más se pareció a un golpe
+function wcDgStep(h,sd,t){const e=h.dg;if(!e){if(h.sp>1.1&&h.tg>.14&&!(h.z==4&&t-h.ft<.45))h.dg={t,f:h.ft||0,p:-1,w:h.why,v:h.sm};return}
+ e.v=Math.max(e.v,h.sm);if((h.ft||0)>e.f){h.dg=null;return}if((h.wp??-1)>e.p){e.p=h.wp??-1;e.w=h.why}else if(e.p<0)e.w=h.why;
+ if(h.sp<.6||t-e.t>.7){h.dg=null;if(e.v>1.3)wcDgLog(0,sd,(WDW[e.w]||e.w||'?')+(e.p>=0?` (${Math.round(e.p*100)}%)`:''))}}
+setInterval(()=>{const e=$('wcDl');if(!e)return;const on=CFG.wcd&&WC.on&&WC.cal;if(e.hidden==!!on)e.hidden=!on;if(!on)return;const p=$('wcP').hidden?document.body:$('wcBox');if(e.parentNode!==p)p.appendChild(e);
+ const z=h=>h.z>0&&h.z<4?'lista':h.z==4?'volviendo':'sube la mano',x=`Izq ${z(WC.h[0])} · Der ${z(WC.h[1])}\nAnálisis ${Math.round(WC.fps)}/s · cámara ${Math.round(WC.cfps||0)}/s\n`+(WC.dl||[]).join('\n');if(e._x!==x)e.innerHTML=e._x=x},200);
 // reconoce golpes, guardia, esquivas y pasos
 function wcDetect(m,t){const c=WC.cal,s=wcSens(),f=F[0],ok=wcCtl(),c0=c.m;
  // recorrido de cada puño: qué golpe es lo decide la trayectoria del brazo reconstruido (wcTrack y wcNet);
  // x, y, z y st (medida directa del detector) quedan para la velocidad, la guardia y el remate
  // tras perder de vista al jugador se empieza de cero: lo de antes no es el principio de ningún golpe
  if(WC.last&&t-WC.last>.25){for(const h of WC.h)wcReset(h,t);WC.cand=null;WC.hd.pd=null;WC.hd.q=[]}
- let fire=null;for(const sd of[0,1])wcTrack(sd,m.arm,t);const gate=[0,1].map(sd=>wcGate(WC.h[sd],t,Math.min(WC.pv.v[13+sd],WC.pv.v[15+sd])>=WCK.conf&&WC.pv.v[11+sd]>.5,c.ns||0));
+ let fire=null;for(const sd of[0,1])wcTrack(sd,m.arm,t,m.hand[sd]);const gate=[0,1].map(sd=>wcGate(WC.h[sd],t,Math.min(WC.pv.v[13+sd],WC.pv.v[15+sd])>=WCK.conf&&WC.pv.v[11+sd]>.5,c.ns||0));
 for(const sd of[0,1])WC.h[sd].fe.push(WC.h[1-sd].sm*.2,WC.h[1-sd].fe[14],WC.h[1-sd].fe[11]);if(WC.fxd)WC.fxd.push([t,...[0,1].map(sd=>WC.h[sd].fe),WC.h.map(h=>h.cd|0)]);
  for(const sd of[0,1]){const h=WC.h[sd],q=m.hand[sd],A=c.len[sd],u=A/.42,rs=q.rs,o=sd?-1:1,st=q.ext/(c.bl[0]+c.bl[1]),x=rs[0]*o/u,y=rs[1]/u,z=rs[2]/u;
   // brazo tapado (ni codo ni muñeca se ven bien) más de 0,15 s: lo que el detector imagina mientras tanto no cuenta, y al reaparecer se empieza de cero
@@ -4043,23 +4065,24 @@ for(const sd of[0,1])WC.h[sd].fe.push(WC.h[1-sd].sm*.2,WC.h[1-sd].fe[14],WC.h[1-
   {const V_=h.vs||(h.vs=[]);let v=0;for(let j=H_.length-2;j>=0&&t-H_[j].t<=.26;j--){const e=H_[j],dt=t-e.t;if(dt>=.05){v=Math.hypot(x-e.x,y-e.y,z-e.z)/dt*(dt>.13?1.35:1);break}}V_.push({t,v});h.v=v;h.st=st;{let e0=H_[0];for(let j=H_.length-2;j>=0;j--){if(t-H_[j].t>=.05){e0=H_[j];if(t-H_[j].t>=.15)break}}h.dv=[x-e0.x,y-e0.y,z-e0.z]}while(V_.length&&t-V_[0].t>.3)V_.shift();h.vm=V_.reduce((a,e)=>Math.max(a,e.v),0)}
   if(WC.dbg)WC.dbg.push([t.toFixed(2),sd,x.toFixed(2),y.toFixed(2),z.toFixed(2),st.toFixed(2),h.cd|0].join(' '));
   // remate: con el rival en el suelo, cualquier puñetazo rápido (hacia delante o hacia abajo) es un golpe de remate
-  if(wcCtlD()){if(h.ro&&(h.vm<1.2*s||st<.6))h.ro=0;const dm=h.dv?Math.hypot(...h.dv):0;if(h.vm>(WC.vmin??2)*s*wcVf()&&dm>.2*s&&st>.6&&!h.ro&&!(t-(h.rm||0)<.3)&&!(t-(WC.rmT||0)<.18)){h.rm=WC.rmT=t;h.ro=1;audio();throwP(f,'cross');WC.act='Remate';WC.actT=performance.now()}continue}
+  if(wcCtlD()){if(h.ro&&(h.vm<1.2*s||st<.6))h.ro=0;const dm=h.dv?Math.hypot(...h.dv):0;if(h.vm>(WC.vmin??2)*s*wcVf()&&dm>.2*s&&st>.6&&!h.ro&&!(t-(h.rm||0)<.3)&&!(t-(WC.rmT||0)<.18)){h.rm=WC.rmT=t;h.ro=1;audio();throwP(f,'cross');if(f.gp)f.gp.wh=wcHand(f,sd);WC.act='Remate';WC.actT=performance.now()}continue}
   // un golpe por movimiento: hasta que el puño no vuelve a tu guardia, ese brazo no puede dar otro (wcGate). Nunca por tiempo
   const fe=h.fe,T_=h.tr;h.act=Math.max(fe[10],fe[12]-.06,0);
-  h.p=null;if(!WC.te&&!gate[sd]||h.cd||T_.length<3){h.pn=0;h.pi=0;continue}
+  h.p=null;if(!WC.te&&!gate[sd]||h.cd||T_.length<3){h.ev=null;h.wp=-1;h.why=h.z==4?'vuelta':h.lo?'tapado':t-(h.brk||-9)<=.07?'salto':h.z==0?h.late?'tarde':'guardia':h.why;if(CFG.wcd)wcDgStep(h,sd,t);continue}
   // qué golpe es: se comparan las medidas de TODO el recorrido con cómo es cada golpe (y con tus golpes, si los has enseñado)
-  const pr=h.p=wcPrior(wcNet(fe,sd));if(WC.te||t-(WC.lf||0)<.045||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
-  let i=pr[1]>pr[2]?1:2;if(pr[3]>pr[i])i=3;const ge=WCK.g?wcGeo(h,WC.h[1-sd],fe):0;h.gn=ge&&ge==h.gk?(h.gn||0)+1:ge?1:0;h.gk=ge;const pk=pr[i],se=Math.max(...[1,2,3].filter(j=>j!=i).map(j=>pr[j])),th=.78+(s-1)*.55;
-  // la velocidad del recto se toma del brazo reconstruido: va hacia la cámara y el detector no la ve
-  // siempre hacen falta dos fotogramas de acuerdo: uno seguro y el anterior apuntando ya al mismo golpe. Con menos de 19 fps el golpe entero
-  // cabe en dos o tres fotogramas: ahí basta uno muy seguro si la mano ya venía saliendo de la guardia
-  const pv=h.pi==i?h.pq_||0:0,su=pk>th&&se<.2&&wcProof(i,fe,h,WC.h[1-sd]);h.pn=su?(h.pn||(pv>.35?1:0))+1:0;h.pi=i;h.pq_=pk;if(h.z>1)h.z=su?3:2;
-  const byG=!su&&(h.gn>1||h.gn&&WC.fps<19);if(byG){i=ge;h.z=3}
-  if((byG||h.pn>1||h.pn&&WC.fps<19&&pk>WCK.lp)&&h.z>1&&h.sm>Math.max(.9*s,(c.ns||0)*12)){const k=WPK[i-1],kk=k=='recto'?wcHand(f,sd)?'cross':'jab':k,w_=T_[T_.length-1].w,body=c0.leg!=null&&m.leg!=null&&m.leg-c0.leg<-.14||k!='upper'&&w_[1]<-.2&&w_[1]<h.G.w[1]-.17;
+  const pr=h.p=wcNet(fe,sd);if(WC.te||t-(WC.lf||0)<.045||WC.cand&&WC.cand.some(c_=>c_.sd==sd))continue;
+  // la decisión junta varios fotogramas: cada uno suma a favor de lo que se parece y lo anterior pesa cada vez menos (h.ev). Sale un golpe
+  // cuando uno acumula bastante y le saca ventaja clara a los otros dos; si no, no sale nada. Con pocos fps el golpe entero cabe en dos o
+  // tres fotogramas: ahí basta uno muy seguro
+  // (con una cámara de 60 fps cada fotograma cuenta la mitad: lo que vale es el tiempo que se vio, no cuántas veces)
+  const dc=Math.max(.5,.5**((t-(h.et||0))/.033));h.et=t;const V=h.ev=(h.ev||[0,0,0,0]).map((v,j)=>v*dc+pr[j]*(1-dc)*2);let i=pr[1]>pr[2]?1:2;if(pr[3]>pr[i])i=3;const pk=pr[i],ot=Math.max(...[1,2,3].filter(j=>j!=i).map(j=>V[j])),pf_=wcProof(i,fe,h,WC.h[1-sd]),
+   su=pk>WCK.p1&&V[i]>(WC.fps<22?WCK.e2:WCK.e1)*s&&V[i]-ot>WCK.em&&!pf_,vmn=Math.max(WCK.v*s,(c.ns||0)*8);
+  h.why=pr[0]>=pk?'nada':pf_?pf_:h.sm<=vmn?'lento':V[i]-ot<=WCK.em?'duda':'un';h.wp=pk;if(CFG.wcd)wcDgStep(h,sd,t);if(h.z>1)h.z=pk>.5?3:2;
+  if(su&&h.sm>vmn){const k=WPK[i-1],kk=k=='recto'?wcHand(f,sd)?'cross':'jab':k,body=c0.leg!=null&&m.leg!=null&&m.leg-c0.leg<-.14||wcZone(sd,i);
    (WC.cand||(WC.cand=[])).push({k:kk,kr:k,sd,body,v:pk+h.sm*.3,t,st,vm:Math.max(h.vm,1.4*wcVf(),i==1?h.sm/.46:0),dbg:pr.map(x=>x.toFixed(2)).join(' ')+' v'+h.sm.toFixed(1)+'/'+WC.h[1-sd].sm.toFixed(1)})}}
  // espera un instante y elige la mano que de verdad golpeó (al girar el tronco la otra también se mueve).
  // si la otra mano está tranquila no hay nada que esperar: el golpe sale en ese mismo fotograma
- if(WC.cand&&WC.cand.length&&(t-WC.cand[0].t>=.03||WC.cand.length==1&&WC.h[1-WC.cand[0].sd].sm<WC.h[WC.cand[0].sd].sm*.7)){const b_=WC.cand.reduce((a,b)=>b.v>a.v?b:a);WC.cand=null;const h=WC.h[b_.sd];h.cd=1;h.z=4;h.ft=t;h.k=b_.kr;h.pk=null;h.pn=0;WC.lf=t;fire=b_;if(WC.dbgF)WC.dbgF.push([t.toFixed(2),b_.k,b_.sd,b_.dbg].join(' '))}
+ if(WC.cand&&WC.cand.length&&(t-WC.cand[0].t>=.03||WC.cand.length==1&&WC.h[1-WC.cand[0].sd].sm<WC.h[WC.cand[0].sd].sm*.7)){const b_=WC.cand.reduce((a,b)=>b.v>a.v?b:a);WC.cand=null;const h=WC.h[b_.sd];h.cd=1;h.z=4;h.ft=t;h.k=b_.kr;h.pk=null;h.rv=0;h.fv=[...h.wv];h.fw=[...h.tr[h.tr.length-1].w];WC.lf=t;fire=b_;if(CFG.wcd)wcDgLog(1,b_.sd,WDN[b_.kr]);if(WC.dbgF)WC.dbgF.push([t.toFixed(2),b_.k,b_.sd,b_.dbg].join(' '))}
  // guardia: las dos manos junto a la cara. Se mira en la imagen (arriba/abajo e izquierda/derecha, que la cámara ve bien),
  // no la distancia hacia la pantalla, que la cámara calcula mal; entra enseguida y, puesta, aguanta aunque bajes un poco las manos.
  // Los brazos tienen que estar recogidos (un brazo estirado hacia la cámara también tapa la cara) y sin un puño saliendo rápido.
@@ -4072,7 +4095,7 @@ for(const sd of[0,1])WC.h[sd].fe.push(WC.h[1-sd].sm*.2,WC.h[1-sd].fe[14],WC.h[1-
  // guardia puesta, a medias o baja (las dos manos por debajo del pecho un momento)
  {const P_=WC.pv,ar=WC.ar||.75,low=P_&&[0,1].every(sd=>P_.y[15+sd]*ar>m.img.sy+.42*(m.img.tl||.2));if(!low)WC.gdL=t;const g_=WC.blk?'up':t-(WC.gdL||t)>.2?'low':pun?'hit':'mid';if(g_!=WC.gst){WC.gst=g_;const e=$('wcV');if(e){e.classList.toggle('gUp',g_=='up');e.classList.toggle('gLow',g_=='low')}wcStatus()}}
  WC.blkN=gb?(WC.blkN||0)+1:0;WC.blk=gb&&(WC.blkN>1||WC.blk)||WC.blk&&!pun&&t-(WC.blkT||0)<.3;
- // tronco y cabeza: esquivar a un lado, agacharse, echarse atrás o golpe al cuerpo (giro fuerte sin bajar la cabeza)
+ // tronco y cabeza: esquivar a un lado, agacharse o echarse atrás. Girar el tronco sin sacar el brazo no lanza ningún golpe
  const H=WC.hd,recent=Math.max(WC.h[0].ft||0,WC.h[1].ft||0),hd=m.head,TL=c0.sh[1]||.4;
  // postura de referencia: sigue despacio cómo estás parado (si boxeas más agachado que al calibrar, no cuenta como agacharse)
  const B=H.b||(H.b={n:[...c0.head],sh:c0.sh[0],hy:c0.img.hy,tl:c0.img.tl,ln:c0.ln,tw:c0.tw,hr:m.arm.hr,ha:m.arm.ha,ay:m.arm.hy,sr:m.arm.sr,fc:null,t});{const kb=H.pd||H.cd||t-recent<.45?0:Math.min(1,Math.max(0,t-B.t)/1.3);for(let i=0;i<3;i++)B.n[i]+=(hd[i]-B.n[i])*kb;B.sh+=(m.sh[0]-B.sh)*kb;B.hy+=(m.img.hy-B.hy)*kb;B.tl+=(m.img.tl-B.tl)*kb;B.ln+=(m.ln-B.ln)*kb;B.tw+=(m.tw-B.tw)*kb;for(const k of['hr','ha','sr'])B[k]+=(m.arm[k]-B[k])*kb;B.ay+=(m.arm.hy-B.ay)*kb;const c_=m.arm.fc;if(c_)B.fc=B.fc?B.fc.map((v,i)=>v+(c_[i]-v)*kb):[...c_]}B.t=t;
@@ -4108,18 +4131,16 @@ for(const sd of[0,1])WC.h[sd].fe.push(WC.h[1-sd].sm*.2,WC.h[1-sd].fe[14],WC.h[1-
    else if(P.dln>TB&&P.dz>.05&&P.rb>.8*s)k='back';
    // a un lado: cabeza y hombros van juntos (ladear solo la cabeza o mirar a un lado no es esquivar). Si además vas bajando, espera a ver si es agacharse
    else if(Math.abs(P.dl)>TS&&P.ds*P.dl>0&&Math.abs(P.ds)>Math.abs(P.dl)*.35&&P.rl>.45*s&&!(rd>.5*s&&dd>Math.abs(dl)*.5&&age<.1)){k='slip';side=Math.sign(P.dl)}
-   else if(age>=.12&&Math.abs(P.tw)>.4*s&&Math.abs(P.dl)>.11&&P.dd<.1&&P.a[P.tw>0?0:1]<.12&&P.t-recent>.55&&WC.h[P.tw>0?0:1].vm>1.2*s&&(WC.h[P.tw>0?0:1].p||[1])[0]<.6)k='body';
-   if(k&&k!='body'&&aft&&!over(k))k=null;
+   if(k&&aft&&!over(k))k=null;
    if(k||age>=.3)H.pd=null;
-   if(k=='body'){const sd=P.tw>0?0:1;H.cd=1;H.ft=t;H.k=k;WC.lf=t;const hh=WC.h[sd];hh.cd=1;hh.z=4;hh.ft=t;hh.k='recto';hh.pk=null;hh.pn=0;fire={k:wcHand(f,sd)?'cross':'jab',sd,body:1,t};if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'body',sd,P.tw.toFixed(2),P.dl.toFixed(2)].join(' '))}
-   else if(k){H.cd=1;H.ft=t;H.k=k;H.sd=side||Math.sign(P.dl);H.mx=0;H.lr=0;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));
+   if(k){H.cd=1;H.ft=t;H.k=k;H.sd=side||Math.sign(P.dl);H.mx=0;H.lr=0;WC.act={slip:'Esquiva',weave:'Agachada',back:'Atrás'}[k];WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),k,P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2)].join(' '));
     // agacharse pasando de un lado a otro (cintura): el peleador sale por el mismo lado que tú
     if(ok)wcDodge(k,k=='slip'?side:Math.abs(P.dl)>.05?-Math.sign(P.dl):0)}
    else if(!H.pd&&WC.dbgF)WC.dbgF.push([t.toFixed(2),'nada',P.dl.toFixed(2),P.dd.toFixed(2),P.dln.toFixed(2),P.tw.toFixed(2),P.a.map(v=>v.toFixed(2))].join(' '))}}
  // la esquiva lateral que termina en agachada se convierte en agachada
  if(H.cd&&H.k=='slip'&&t-H.ft<.3&&dd>TW*1.15&&dd>Math.abs(dl)*.8){H.k='weave';WC.act='Agachada';WC.actT=performance.now();if(WC.dbgF)WC.dbgF.push([t.toFixed(2),'->weave',dd.toFixed(2)].join(' '));if(ok){if(f.dg>0&&f.dgk!='weave')f.dg=0;wcDodge('weave',-H.sd)}}
  // cuanto más te mueves tú, más se mueve el peleador (nunca menos que su esquiva normal). Y aprende tu recorrido de siempre
- if(H.cd&&H.k!='body'){const a={slip:Math.abs(dl),weave:dd,back:dln}[H.k]||0;H.mx=Math.max(H.mx||0,a);if(t-H.ft<.35&&f.dg>0&&f.dgk==H.k)f.dga=cl(H.mx/{slip:.2,weave:.21,back:.33}[H.k],1,1.45);}
+ if(H.cd){const a={slip:Math.abs(dl),weave:dd,back:dln}[H.k]||0;H.mx=Math.max(H.mx||0,a);if(t-H.ft<.35&&f.dg>0&&f.dgk==H.k)f.dga=cl(H.mx/{slip:.2,weave:.21,back:.33}[H.k],1,1.45);}
  if(fire&&ok)wcFire(fire);if(fire){if(!fire.body&&t-(WC.cbT||0)<.75)WC.cb=(WC.cb||1)+1;else WC.cb=1;WC.cbT=t;WC.act=(WC.cb>1?WC.cb+' · ':'')+(NAME[fire.k]||fire.k)+(fire.body?' al cuerpo':'');WC.actT=performance.now()}
  // pasos: acercarte/alejarte (largo del tronco en la imagen, no cambia al girar) y moverte a los lados (cadera)
  if((CFG.wcm??1)&&m.img&&c0.img){const mb=WC.mb||(WC.mb={x:c0.img.x,tl:c0.img.tl,t}),kb=Math.min(1,Math.max(0,t-mb.t)/2.2);mb.t=t;mb.x+=(m.img.x-mb.x)*kb;mb.tl+=(m.img.tl-mb.tl)*kb;
@@ -4133,16 +4154,17 @@ const wcCtl=()=>WC.on&&WC.cal&&!WC.calN&&mode=='fight'&&!paused&&!cxSel&&F[0]&&F
 const wcCtlD=()=>WC.on&&WC.cal&&!WC.calN&&mode=='down'&&!paused&&!cxSel&&F[0]&&F[0].c.cs&&!F[0].down&&performance.now()/1000-WC.seen<.35;
 // los golpes de la cámara van en fila: en una combinación rápida salen todos, en orden, con su mano y su velocidad (antes, el que
 // llegaba con otro a medias se perdía). La esquiva que llega en mitad de un golpe sale en cuanto el golpe lo permite
-function wcFire(e){if(!PU[e.k])return;audio();const Q=WC.pq||(WC.pq=[]);if(Q.length>2)Q.shift();Q.push({...e,at:performance.now()/1000});wcTick(F[0])}
+function wcFire(e){if(!PU[e.k])return;audio();const Q=WC.pq||(WC.pq=[]);if(Q.length>3)Q.shift();Q.push({...e,at:performance.now()/1000});wcTick(F[0])}
 function wcDodge(k,side){WC.dq={k,side,at:performance.now()/1000};wcTick(F[0])}
 function wcTick(f){const T_=performance.now()/1000,Q=WC.pq||(WC.pq=[]),D=WC.dq;if(!f||!Q.length&&!D)return;
  if(mode!='fight'||f.down||f.cx||f.stun>0){Q.length=0;WC.dq=null;return}
  if(D){if(T_-D.at>.35)WC.dq=null;else if(f.dg<=0&&(!Q.length||D.at<=Q[0].at)){dodge(f,D.k);if(f.dg>0){f.dgk=D.k;if(D.side)f.dgs=D.side*f.m;WC.dq=null}}}
- while(Q.length&&T_-Q[0].at>.6)Q.shift();if(!Q.length||f.tb>.18||f.dg>.18)return;
+ while(Q.length&&T_-Q[0].at>.9)Q.shift();if(!Q.length||f.tb>.18||f.dg>.18)return;
  // el golpe anterior ya llegó: el siguiente no espera a que termine de recoger el brazo
  const p=f.p;if(p){const x=(p.t-p.H)/(p.T-p.H);if(!(x>.42||x>.1&&(p.hit||p.miss)))return;f.p=null}
  wcThrow(f,Q.shift())}
-function wcThrow(f,e){const d=PU[e.k],want=wcHand(f,e.sd);
+function wcThrow(f,e){if(e.kr=='recto')e.k=wcHand(f,e.sd)?'cross':'jab';// por si el peleador cambió de guardia mientras el golpe esperaba
+ const d=PU[e.k],want=wcHand(f,e.sd);
  // gancho y uppercut con la mano que usaste (throwP alterna mano si se repite: se le indica cuál)
  if(e.k=='hook'||e.k=='upper')f.lh=want==d.a?null:{a:d.a,t:now};const p0=f.p;
  // velocidad real: tu puño a la velocidad normal (WC.vref brazos/s) = golpe a su velocidad de siempre; más rápido o más lento, en proporción y sin tope
@@ -4215,7 +4237,7 @@ function wcLoop(){if(!WC.on)return;const v=$('wcVid');clearTimeout(WC.loopT);
  // veces al detector y la mano parecía pararse y saltar en fotogramas alternos
  for(const id of['wcVid','wcVid2']){const e=$(id);if(e&&e.requestVideoFrameCallback&&!e._vf){e._vf=1;const f=(_,md)=>{if(!WC.on){e._vf=0;return}e.requestVideoFrameCallback(f);const n_=performance.now();if(WC.ld!==e){if(WC.ld&&n_-(WC.ld._cT||0)<250)return;WC.ld=e;WC.cfps=0}
    if(e._cT){const g=(n_-e._cT)/1000;if(g>0&&g<.5)WC.cfps=(WC.cfps||1/g)+(1/g-(WC.cfps||1/g))*.1}e._cT=n_;WC.vfN=(WC.vfN||0)+1;WC.vfC=md&&md.captureTime||0;WC.vfT=n_;if(WC.pump&&!WC.busy)WC.pump()};e.requestVideoFrameCallback(f)}}
- const go=WC.pump=()=>{clearTimeout(WC.loopT);if(!WC.on)return;const nowp=performance.now(),gap=WC.mode=='main'?(WC.ft>24?50:33):WC.wks&&WC.wks.length>1?14:28;
+ const go=WC.pump=()=>{clearTimeout(WC.loopT);if(!WC.on)return;const nowp=performance.now(),gap=WC.mode=='main'?(WC.ft>24?50:33):WC.wks&&WC.wks.length>1||WC.ready&&WC.msA&&WC.msA<20&&WC.ft<19?12:28;
   if(WC.vfT&&nowp-WC.vfT<150&&WC.vfN===WC.vfS&&!document.hidden&&!WC.busy){WC.loopT=setTimeout(go,60);return}
   if(document.hidden||WC.busy||v.readyState<2||nowp-WC.lastSend<gap){WC.loopT=setTimeout(go,WC.busy?(WC.vfT?60:12):Math.max(4,gap-(nowp-WC.lastSend)));return}
   const v_=WC.ld&&WC.ld.readyState>1?WC.ld:v,vw=v_.videoWidth,vh=v_.videoHeight;if(vw)WC.ar=vh/vw;if(!vw){WC.loopT=setTimeout(go,50);return}
@@ -4231,7 +4253,7 @@ setInterval(()=>{if(!WC.on||!WC.ready||!WC.cal||document.hidden||!WC.vis){WC.lo=
  if(f<need-1&&slowD){WC.hi=0;if(++WC.lo>=3&&(WC.lv||0)<2){WC.lv=(WC.lv||0)+1;WC.lo=0}}else if(f>=need){WC.lo=0;if(++WC.hi>=8&&(WC.lv||0)>0){WC.lv--;WC.hi=0}}else WC.lo=WC.hi=0;
  WC.qc=[1,.75,.6][WC.lv||0];
  // segundo detector solo si uno no llega a 20 fps y sobran núcleos: cada uno sigue el cuerpo por su cuenta y alternarlos añade temblor, además de calor
- if(WC.mode=='worker'&&WC.wks&&WC.wks.length==1&&!WC.w2&&f<20&&(WC.cfps||30)>f*1.3&&WC.msA>48&&(navigator.hardwareConcurrency||2)>=6&&(WC.t2=(WC.t2||0)+1)>4){WC.w2=1;const w2=wcWorker(WC.mdl,()=>{if(WC.on&&WC.wk&&WC.wks.length==1){WC.wks.push(w2);wcStatus()}else wcWkDrop(w2)},()=>wcWkDrop(w2))}},1500);
+ if(WC.mode=='worker'&&WC.wks&&WC.wks.length==1&&!WC.w2&&f<20&&(WC.cfps||30)>f*1.3&&WC.msA>48&&(navigator.hardwareConcurrency||2)>=4&&(WC.t2=(WC.t2||0)+1)>4){WC.w2=1;const w2=wcWorker(WC.mdl,()=>{if(WC.on&&WC.wk&&WC.wks.length==1){WC.wks.push(w2);wcStatus()}else wcWkDrop(w2)},()=>wcWkDrop(w2))}},1500);
 function wcStop(){clearTimeout(WC.loopT);if(WC.stream)for(const t of WC.stream.getTracks())t.stop();WC.stream=null;WC.te=null;WC.pq=[];WC.dq=null;WC.gst='';$('wcTe').hidden=true;for(const id of['wcVid','wcVid2']){const v=$(id);if(v){v.pause();v.srcObject=null;v._vf=0}}
  for(const w of(WC.wks&&WC.wks.length?WC.wks:WC.wk?[WC.wk]:[]))wcWkDrop(w);WC.wk=null;WC.wks=[];WC.rts=0;WC.cfps=0;WC.ld=null;WC.vfT=0;WC.mdl=null;WC.qt=1;for(const i of['wcVid','wcVid2']){const x=$(i);if(x)x._cT=0}try{WC.lm&&WC.lm.close()}catch(e){}for(const k of['lmC','lmG'])try{WC[k]&&WC[k]!==WC.lm&&WC[k].close()}catch(e){}WC.lm=WC.lmC=WC.lmG=null;WC.gt='';WC.mN=0;WC.msA=0;
  if(WC.on&&WC.q0)q0=CFG.q==2?.62:CFG.q==1?1:Math.max(q0,.55);WC.on=false;WC.ready=false;WC.busy=false;WC.inf=0;WC.lv=0;WC.qc=1;WC.calN=0;WC.vis=0;WC.blk=false;WC.mx=WC.my=0;WC.w=0;WC.sm=null;WC.pv=null;wcStatus();for(const id of['wcC','wcC2']){const c=$(id);c&&c.getContext('2d').clearRect(0,0,c.width,c.height)}}
@@ -4245,8 +4267,8 @@ function wcDraw(){const big=!$('wcP').hidden,c=$(big?'wcC':'wcC2'),v=$(big?'wcVi
  if(p.v[0]>.4){const A=P(0);g.fillStyle='#fff';g.beginPath();g.arc(A[0],A[1],big?6:3.5,0,7);g.fill()}
  const a=$('wcA'),b=$('wcA2'),on=performance.now()-WC.actT<700&&WC.act;for(const e of[a,b])if(e){wcTx(e,on?WC.act:'');if(e._o!==on){e._o=on;e.style.opacity=on?1:0}}}
 // controles de la pantalla
-function wcOpen(){audio();for(const n of['menu',...CPAN])$(n)&&($(n).hidden=true);$('wcP').hidden=false;mode='menu';$('wcSen').innerHTML=['Baja','Normal','Alta'].map((v,i)=>`<button aria-pressed="${(CFG.wcs??1)==i}">${v}</button>`).join('');$('wcMov').innerHTML=['No','Sí'].map((v,i)=>`<button aria-pressed="${(CFG.wcm??1)==i}">${v}</button>`).join('');
- [...$('wcSen').children].forEach((b,i)=>b.onclick=()=>{CFG.wcs=i;save();wcOpen()});[...$('wcMov').children].forEach((b,i)=>b.onclick=()=>{CFG.wcm=i;save();wcOpen()});wcStatus()}
+function wcOpen(){audio();for(const n of['menu',...CPAN])$(n)&&($(n).hidden=true);$('wcP').hidden=false;mode='menu';$('wcSen').innerHTML=['Baja','Normal','Alta'].map((v,i)=>`<button aria-pressed="${(CFG.wcs??1)==i}">${v}</button>`).join('');$('wcDgS').innerHTML=['No','Sí'].map((v,i)=>`<button aria-pressed="${(CFG.wcd|0)==i}">${v}</button>`).join('');$('wcMov').innerHTML=['No','Sí'].map((v,i)=>`<button aria-pressed="${(CFG.wcm??1)==i}">${v}</button>`).join('');
+ [...$('wcSen').children].forEach((b,i)=>b.onclick=()=>{CFG.wcs=i;save();wcOpen()});[...$('wcDgS').children].forEach((b,i)=>b.onclick=()=>{CFG.wcd=i;WC.dl=[];save();wcOpen()});[...$('wcMov').children].forEach((b,i)=>b.onclick=()=>{CFG.wcm=i;save();wcOpen()});wcStatus()}
 function wcFight(){if(!CR||!WC.cal)return;audio();$('wcP').hidden=true;const n=Math.min(5,Math.floor(Math.random()*(Math.min(5,sv.up|0)+1)));const i0=CFG.int;CFG.int=0;try{start(n)}finally{CFG.int=i0}const a=F[0];F[0]=mk(cMe(),a.x,a.z,a.yaw);$('n0').textContent=F[0].c.n;wcBtns()}
 $('wcB').onclick=wcOpen;$('wcOn').onclick=wcStart;$('wcTeB').onclick=()=>WC.te?wcTeachEnd():wcTeachGo();$('wcTeS').onclick=()=>{audio();wcTeachNext()};$('wcTeX').onclick=()=>{audio();if($('wcTeX').dataset.ok){delete $('wcTeX').dataset.ok;$('wcTeX').textContent='Borrar mi perfil';wcProfReset();wcBtns()}else{$('wcTeX').dataset.ok=1;$('wcTeX').textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete $('wcTeX').dataset.ok;$('wcTeX').textContent='Borrar mi perfil'},4000)}};$('wcOff').onclick=()=>{wcStop();$('wcMsg').textContent='Cámara detenida.'};$('wcCal').onclick=()=>{if(WC.ready)wcCalStart()};
 $('wcGo').onclick=wcFight;$('wcBk').onclick=()=>{wcTeachEnd();RFQ=null;$('wcP').hidden=true;home();wcBtns()};$('wcCar').onclick=()=>{RFQ=null;$('wcP').hidden=true;audio();nw='';cold=null;hub();wcBtns()};$('wcNoB').onclick=()=>{$('wcP').hidden=true;audio();nw='';cold=null;hub()};
@@ -5270,6 +5292,7 @@ requestAnimationFrame(loop)}
 #wcA,#wcA2{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:900 30px/1 "Big Shoulders Display",Impact,sans-serif;color:#ffd45e;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;text-transform:uppercase;pointer-events:none}
 #wcTe{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:8px 10px;text-align:center;background:linear-gradient(#0000 45%,#000c);pointer-events:none}#wcTe[hidden]{display:none}
 #wcTe b{font:900 34px/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;color:#ffffffb0}#wcTe.go b{color:#ffd45e}#wcTe span{font-weight:700;font-size:16px}#wcTe i{font-style:normal;font-weight:800;letter-spacing:2px;color:#4be07a}
+#wcDl{position:fixed;z-index:7;left:calc(10px + env(safe-area-inset-left));top:calc(242px + env(safe-area-inset-top));max-width:210px;padding:4px 7px;border-radius:7px;background:#000b;color:#fff;font:600 12px/1.35 system-ui,sans-serif;pointer-events:none;white-space:pre-line}#wcDl[hidden]{display:none}#wcBox #wcDl{position:absolute;left:auto;right:6px;top:36px}#wcDl b{color:#4be07a}#wcDl i{color:#ffb14a;font-style:normal}@media(max-height:560px){#wcDl{top:calc(186px + env(safe-area-inset-top))}}
 #wcPf{margin:8px 0 0;font-size:14px;color:#f1e6e2}#wcV.gUp{border-color:#4be07a}#wcV.gLow{border-color:#ff9a3c}
 #wcMsg{min-height:0;margin:0 0 8px;color:#ffd45e;font-weight:700}#wcMsg:empty{display:none}
 #wcP .row{margin-top:8px}#wcP .b:disabled{opacity:.45}
@@ -6352,7 +6375,7 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 #tnL .vsO button{align-content:center}#tnL .vsO button b{grid-row:auto;min-width:0;line-height:1.1}#tnL .vsO small{grid-column:2;color:#c3c7d6}#tnL .vsO .ns{grid-template-columns:1fr;padding-left:10px}#tnL .vsO .ns small{grid-column:1}#tnL .vsO [aria-pressed=true] small{color:#0a0a10}#tnW[hidden],#tnT [hidden]{display:none}#tnW{margin:0 0 6px}
 /* el menú principal tiene una opción más: en pantallas bajas sigue cabiendo entero */
 @media(orientation:portrait) and (max-height:740px){#menu #mD,#menu .sub{display:none}}
-@media(orientation:landscape) and (max-height:600px){#mNav{display:grid;grid-template-columns:auto auto;grid-template-rows:repeat(5,auto);grid-auto-flow:column;justify-content:start;column-gap:6px}#mNav button{justify-self:start}#mNav button::after{display:none}}
+@media(orientation:landscape) and (max-height:600px){#menu{--mf:clamp(26px,calc((100dvh - 86px)/9),42px)}#menu #mNav button{min-height:0;height:var(--mf);padding-block:0;font-size:min(19px,calc(var(--mf)*.58))}}
 /* candado y precio sobre cualquier opción bloqueada */
 [data-lk]{position:relative}[data-lk]::after,.pr::before{content:attr(data-lk);font:700 13px/1 "Barlow Semi Condensed",sans-serif;color:#ffd45e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath fill='none' stroke='%23ffd45e' stroke-width='1.8' d='M3 7V4.500a3 3 0 0 1 6 0V7'/%3E%3Crect x='1' y='6.500' width='10' height='7' rx='1' fill='%23ffd45e'/%3E%3C/svg%3E") 0 50%/10px 12px no-repeat;padding-left:13px;margin-left:8px;white-space:nowrap}
 .pr::before{content:'';margin:0 4px 0 0;padding:0 0 0 11px;display:inline-block;height:13px;vertical-align:-1px}
