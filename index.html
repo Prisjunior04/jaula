@@ -6351,7 +6351,7 @@ body.cer #card,body.cer #hud,body.cer #msg,body.cer #com{visibility:hidden}
 #tnL .vsO button{align-content:center}#tnL .vsO button b{grid-row:auto;min-width:0;line-height:1.1}#tnL .vsO small{grid-column:2;color:#c3c7d6}#tnL .vsO .ns{grid-template-columns:1fr;padding-left:10px}#tnL .vsO .ns small{grid-column:1}#tnL .vsO [aria-pressed=true] small{color:#0a0a10}#tnW[hidden],#tnT [hidden]{display:none}#tnW{margin:0 0 6px}
 /* el menú principal tiene una opción más: en pantallas bajas sigue cabiendo entero */
 @media(orientation:portrait) and (max-height:740px){#menu #mD,#menu .sub{display:none}}
-@media(orientation:landscape) and (max-height:600px){#mNav{display:grid;grid-template-columns:auto auto;grid-template-rows:repeat(5,auto);grid-auto-flow:column;justify-content:start;column-gap:6px}#mNav button{justify-self:start}#mNav button::after{display:none}}
+@media(orientation:landscape) and (max-height:600px){#menu{--mf:clamp(26px,calc((100dvh - 86px)/9),42px)}#menu #mNav button{min-height:0;height:var(--mf);padding-block:0;font-size:min(19px,calc(var(--mf)*.58))}}
 /* candado y precio sobre cualquier opción bloqueada */
 [data-lk]{position:relative}[data-lk]::after,.pr::before{content:attr(data-lk);font:700 13px/1 "Barlow Semi Condensed",sans-serif;color:#ffd45e;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath fill='none' stroke='%23ffd45e' stroke-width='1.8' d='M3 7V4.500a3 3 0 0 1 6 0V7'/%3E%3Crect x='1' y='6.500' width='10' height='7' rx='1' fill='%23ffd45e'/%3E%3C/svg%3E") 0 50%/10px 12px no-repeat;padding-left:13px;margin-left:8px;white-space:nowrap}
 .pr::before{content:'';margin:0 4px 0 0;padding:0 0 0 11px;display:inline-block;height:13px;vertical-align:-1px}
