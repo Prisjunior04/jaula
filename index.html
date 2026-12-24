@@ -1691,8 +1691,8 @@ if(P!='fold'){o.kKn*=lnd;o.kHip*=lnd;o.kSp*=lnd;o.kAn*=lnd}
  return o}
 // ya en la lona las piernas y la cadera bajan por su peso y no vuelven a subir: cada parte tiene una altura máxima que desciende
 // desde donde estaba al caer hasta la de un cuerpo tendido (la rodilla puede quedar doblada con el pie en el piso)
-const LOW=[[0,.23],[10,.27],[13,.27],[1,.27],[11,.50],[14,.50],[12,.19],[15,.19],[17,.22],[18,.22]];
-function lowGo(r,sc,h){const X=r.X,c=r.cy||(r.cy=LOW.map(([i])=>Math.max(X[i*3+1],.1)));r.cs=Math.min(2.6,(r.cs||.5)+7*h);const kn=r.plan=='fold'&&r.awake;for(let j=0;j<LOW.length;j++){const g=(kn&&(j<3?.46:j==3?.62:0)||(r.awake||j<4||j>5?LOW[j][1]:.34))*sc;c[j]=Math.max(g,Math.min(c[j],Math.max(g,X[LOW[j][0]*3+1])+.02)-r.cs*h)}}
+const LOW=[[0,.23],[10,.27],[13,.27],[1,.27],[11,.50],[14,.50],[12,.19],[15,.19],[17,.22],[18,.22],[2,.25],[3,.28]];// al final, cuello y cabeza: un brazo atrapado debajo no los deja en alto
+function lowGo(r,sc,h){const X=r.X,c=r.cy||(r.cy=LOW.map(([i])=>Math.max(X[i*3+1],.1)));r.cs=Math.min(2.6,(r.cs||.5)+7*h);const kn=r.plan=='fold'&&r.awake&&!r.tum;for(let j=0;j<LOW.length;j++){const g=(kn&&(j<3?.46:j==3?.62:j>9?9:0)||(r.awake||j<4||j>5?LOW[j][1]:.34))*sc;c[j]=Math.max(g,Math.min(c[j],Math.max(g,X[LOW[j][0]*3+1])+.02)-r.cs*h)}}
 const lowDo=r=>{const X=r.X,c=r.cy;for(let j=0;j<LOW.length;j++){const y=LOW[j][0]*3+1;if(X[y]>c[j])X[y]=c[j]}};
 // postura de descanso: ya caído, el cuerpo termina tendido como una persona, boca arriba o boca abajo según cómo venía,
 // con brazos y piernas donde quedaron pero apoyados en la lona (consciente y boca arriba: rodillas dobladas, pies en el piso)
@@ -1728,7 +1728,9 @@ function lieGo(f,r,h){const X=r.X,sc=f.c.s,Q=frs(X),aw=r.awake;let L=r.lie;
  return T}
 function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Math.max(dt,1/240);if(r.cv>0||r.up)r.slp=0;if(r.slp||dt<1e-4)return;
  const Y=r.Y||(r.Y=new Float32Array(NJ*3)),n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n,op=F[f===F[0]?1:0],oc=!op.rag&&Math.hypot(op.x-X[0],op.z-X[2])<2.4?OCAP.map(([a,b,R])=>[gp(op.jp,a),b<0?null:gp(op.jp,b),R*op.c.s]):[],con=r.con||(r.con=new Uint8Array(NJ)),Z=new Float32Array(NJ*3);
- for(let st=0;st<n;st++){const lw=r.land!=null&&!r.up;if(lw)lowGo(r,sc,h);const li=lw&&!(r.awake&&r.plan=='fold')?lieGo(f,r,h):null;if(!li&&r.lie)r.lie=null;const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
+ for(let st=0;st<n;st++){const lw=r.land!=null&&!r.up;if(lw)lowGo(r,sc,h);// de rodillas por un golpe al cuerpo: si lo van a rematar o cayó de espaldas ya no se queda encogido a medio levantar, se tiende
+  if(lw&&!r.tum&&r.plan=='fold'&&r.awake&&(op.gp||r.t>r.land+.25&&frs(X).f2[1]>.3))r.tum=1;
+  const li=lw&&(r.tum||!(r.awake&&r.plan=='fold'))?lieGo(f,r,h):null;if(!li&&r.lie)r.lie=null;const dr=drives(f,r);o.set(X);con.fill(0);Z.fill(0);
   // hacia dónde se vence el cuerpo: el tronco sigue el lado de la caída hasta que los hombros llegan al piso
   if(r.gd&&!li&&!r.up&&r.plan!='fold'){const hs=Math.min(X[13],X[22])/sc,g=ss(.1,.3,r.t)*(1+ss(.8,1.4,r.t))*(1-ss(2.1,2.6,r.t))*ss(.2,.42,hs)*ss(.05,.25,(X[7]-X[1])/sc)*.25*h;if(g>0)for(const i of UPB){v[i*3]+=r.gd[0]*g;v[i*3+2]+=r.gd[1]*g}
    // boca abajo con la cadera en alto: resbala hacia atrás hasta quedar tendido
@@ -1748,7 +1750,8 @@ function ragStep(f,dt){const r=f.rag,X=r.X,v=r.v,o=r.o,sc=f.c.s;r.t+=dt;r.dtF=Ma
    const cr=r.cr||(r.cr=capR(f));for(const[a,b]of SELF){if(li&&r.lie.fr)break;const A=CAP[a],B=CAP[b];segC(X,A[0],A[1],B[0],B[1]<0?null:B[1],(cr[a]+cr[b])*sc,IM[A[0]],A[1]<0?0:IM[A[1]],IM[B[0]],B[1]<0?0:IM[B[1]])}
    // el rival empuja con suavidad y con un tope por paso (no lanza el cuerpo); sus brazos no cuentan mientras golpea
    if(oc.length){Y.set(X);for(let c=0;c<oc.length;c++){if(c>6&&(r.t<.45||op.p))continue;const[A,B,R]=oc[c];for(const k in CAP){const q=CAP[k];segC(X,q[0],q[1],A,B,R+q[2]*sc,IM[q[0]],q[1]<0?0:IM[q[1]],0,0)}}
-    const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
+    // ya en la lona solo lo aparta de lado: las piernas del que remata no lo levantan ni lo dejan apoyado en el aire
+    const mx=1.6*h/8;for(let i=0;i<NJ*3;i++){let d=X[i]-Y[i];if(lw&&i%3==1&&d>0)d=0;if(d>mx)d=mx;else if(d<-mx)d=-mx;X[i]=Y[i]+d;Z[i]+=d}}
    if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   for(let it=0;it<3;it++){if(lw)lowDo(r);flex(X,sc);rigid(X,sc,1);bounds(X,sc,con)}
   // ya en el piso, ninguna corrección mueve una parte más rápido de lo que venía (o de un tope bajo): si dos límites se pelean
