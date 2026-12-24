@@ -6185,7 +6185,12 @@ const _show=show;show=function(fn,push){if(fn===V.photo)return photoStart();retu
 // ===================== conexión con el juego (solo observa) =====================
 function refreshBadges(){const c=CRf(),L=c&&c.lg;let n=0;if(L){n=L.ag.p.length+L.nw.length+awYears(c).filter(y=>!L.awH.includes(y)).length+(L.st&&!L.stS?1:0)}const t=n?`Mi legado (${n})`:'Mi legado';for(const id of['lgHB','lgMB']){const b=$(id);if(b)b.textContent=id=='lgHB'?'★ '+t:t}}
 function hubShown(){const c=CRf();if(!c)return;const L=ensure(c);if(spSync(c))persist();let hf=$('lgHF');if(!hf){hf=document.createElement('div');hf.id='lgHF';$('hN').before(hf)}hf.innerHTML=`${flag(c.L.nat|0,28,19)}<span>${esc(NAT[c.L.nat|0])} · ${c.w}-${c.l}${titlesOf(L).length?' · '+esc(titlesOf(L)[0]):''}</span>`;
- if(!$('lgHB')){const b=document.createElement('button');b.className='b lgHubB';b.id='lgHB';b.onclick=()=>show(vHub);$('hTo').after(b)}refreshBadges()}
+ if(!$('lgHB')){const b=document.createElement('button');b.className='b lgHubB';b.id='lgHB';b.onclick=()=>show(vHub);$('hTo').after(b)}refreshBadges();awNotice()}
+// al terminar un año de la carrera, avisa una vez que hay ceremonia por celebrar
+function awNotice(){const c=CRf();if(!c)return;const L=ensure(c),P=awYears(c).filter(y=>!L.awH.includes(y)),last=P[P.length-1];if(!last||(L.awN|0)>=last)return;
+ setTimeout(()=>{if($('cHub').hidden||document.querySelector('.lgCine,.lgDoc,dialog[open]')||($('lgC')&&!$('lgC').hidden)||($('lgO')&&!$('lgO').hidden))return;L.awN=last;persist();
+  const m=modal(`<div class="lgModB" style="text-align:center"><div style="width:110px;margin:0 auto">${awardSVG('foty')}</div><div class="lgSec" style="justify-content:center">${P.length>1?'¡Premios sin celebrar!':'¡Terminó el año '+last+'!'}</div><p class="lgP">${P.length>1?`Tienes ${P.length} ceremonias de premios esperándote (años ${P.join(', ')}).`:'La ceremonia de premios te está esperando.'} Después la encuentras en Mi legado › Ceremonia de premios.</p></div>`,{close:'Después',extra:'<button class="lgBtn g" data-aw>Celebrar ahora</button>'});
+  m.querySelector('[data-aw]').onclick=()=>{m.hidden=true;m.innerHTML='';show(vAwards);awCeremony(c,P[0],true)}},700)}
 let VSK='';
 function vsShown(){const c=CRf();if(!c)return;ensure(c);snapNow();const p=ctxNow();if(!p)return;if(SNAP)SNAP.k=p.k;let bx=$('lgVsB');if(!bx){bx=document.createElement('div');bx.id='lgVsB';bx.className='lgVsB';$('vC').after(bx)}
  bx.innerHTML='<button data-a="f">Ficha del rival</button><button data-a="p">Cartel</button><button data-a="e">Presentación</button>';
