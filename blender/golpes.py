@@ -2,6 +2,10 @@
 
   crear   -> python golpes.py crear   golpes.blend      (arma el esqueleto y las claves)
   exportar-> python golpes.py exportar golpes.blend ../index.html   (curvas de Blender -> tablas HKT y MVT del juego)
+  vista   -> python golpes.py vista    golpes.blend golpes_vista.blend   (añade los brazos que se DIBUJAN, con las claves VISTA)
+  expvista-> python golpes.py expvista golpes_vista.blend ../index.html  (tablas HVT y HMV del juego)
+
+HKT manda en el combate (alcance, tiempos y daño). HVT es solo lo que se ve: hombro, codo y antebrazo en ejes del pecho.
 
 También sirve `blender -b -P golpes.py -- crear golpes.blend`.
 Para retocar el golpe: abre golpes.blend y mueve PUNO_* (el puño), CODO_* (hacia dónde apunta el codo) o las curvas de
@@ -173,6 +177,49 @@ MOV = {
  'paso': dict(hy=((18, -.012), (48, .008), (82, -.008)), ln=((30, .03), (66, -.004), (86, .01)), hz=((22, -.008), (60, .010), (88, .002)), tw=((26, .032), (62, -.018)), sd=((36, .016), (74, -.006)),
    hp=((34, -.022), (70, .006), (90, -.004)), k0=((22, .05), (60, -.025)), k1=((30, .02), (70, -.008)), Ly=((40, .007), (84, -.009)), Lz=((30, -.008), (66, .006)), Ry=((46, .006), (90, -.008)))}
 
+# Brazos dibujados: (codo en grados, rumbo, altura) y hacia dónde apunta el codo, igual que b y c. El cuerpo es el de las claves de arriba.
+# El puño no se va por fuera ni sube más que la sien, el codo sube tarde y al fallar el brazo pasa de largo, se pliega y baja el codo antes de volver.
+VIS = {
+ 'jab': ({26: ((76, 88, 14), (.42, -.88, -.25)), 56: ((98, 89, 9), (.42, -.88, -.22)), 80: ((134, 91, 9), (.56, -.8, -.2)), 100: ((159, 93, 8), (.72, -.66, -.2))},
+  {116: ((148, 93, 8), (.68, -.7, -.2)), 150: ((104, 91, 9), (.46, -.87, -.22)), 195: ((78, 88, 15), (.42, -.88, -.26)), 240: ((71, 87, 17), (.42, -.88, -.27))},
+  {114: ((164, 94, 7.5), (.74, -.64, -.2)), 136: ((146, 95, 7), (.64, -.74, -.2)), 170: ((101, 92, 8), (.46, -.87, -.2)), 210: ((76, 89, 15), (.42, -.88, -.26)), 250: ((71, 87, 17), (.42, -.88, -.27))}),
+ 'cross': ({26: ((70, 82, 15), (.4, -.88, -.3)), 58: ((80, 85, 13), (.44, -.86, -.28)), 82: ((127, 89, 10), (.6, -.76, -.18)), 100: ((159, 92, 9), (.74, -.64, -.1))},
+  {116: ((149, 93, 9), (.7, -.68, -.1)), 154: ((102, 92, 9), (.5, -.84, -.16)), 204: ((76, 88, 16), (.42, -.87, -.27)), 250: ((68, 86, 21), (.4, -.88, -.3))},
+  {116: ((161, 96, 7), (.76, -.62, -.05)), 140: ((138, 98, 6), (.66, -.73, .02)), 180: ((95, 95, 7), (.48, -.86, -.04)), 224: ((74, 89, 16), (.42, -.87, -.24)), 262: ((68, 86, 21), (.4, -.88, -.3))}),
+ 'hook': ({22: ((66, 80, 17), (.62, -.76, -.24)), 50: ((72, 64, 11), (.88, -.38, -.3)), 78: ((87, 67, 14), (.95, .02, -.24)), 100: ((99, 85, 15), (.95, .16, .02))},
+  {118: ((88, 90, 14), (.93, .02, .14)), 156: ((68, 86, 16), (.72, -.66, .02)), 204: ((66, 86, 20), (.46, -.86, -.2)), 250: ((67, 86, 20), (.42, -.88, -.27))},
+  {120: ((96, 101, 9), (.92, .1, .3)), 150: ((80, 109, 1), (.8, -.3, .42)), 192: ((66, 99, 6), (.58, -.76, .14)), 236: ((64, 89, 17), (.44, -.86, -.2)), 268: ((67, 86, 20), (.42, -.88, -.27))}),
+ 'upper': ({18: ((66, 82, 6), (.4, -.9, -.2)), 40: ((68, 78, -14), (.42, -.84, -.45)), 64: ((78, 85, -8), (.42, -.86, -.36)), 84: ((90, 90, 7), (.42, -.9, -.14)), 100: ((94, 92, 21), (.42, -.9, 0))},
+  {118: ((82, 95, 29), (.46, -.88, .04)), 160: ((67, 91, 30), (.44, -.88, -.08)), 208: ((67, 87, 25), (.42, -.88, -.24)), 256: ((68, 86, 21), (.42, -.88, -.27))},
+  {118: ((84, 96, 35), (.46, -.88, .1)), 146: ((70, 98, 41), (.48, -.87, .06)), 190: ((62, 94, 36), (.44, -.89, -.06)), 232: ((64, 88, 26), (.42, -.88, -.22)), 266: ((68, 86, 21), (.42, -.88, -.27))})}
+
+# Cuerpo dibujado en esquivas, bloqueo y pasos (se suma a MOV y solo se ve; la cabeza no se mueve de donde la pone el combate):
+# px, py, pz = la cadera hace contrapeso (metros) · cs, ct, cl = el pecho se ladea, gira e inclina colgado del cuello (radianes)
+# L* y R* = mano adelantada y mano atrás (x hacia afuera). Las manos salen tarde, llegan tarde y se pasan un poco: no van pegadas al pecho.
+CANV = ['px', 'py', 'pz', 'cs', 'ct', 'cl', 'Lx', 'Ly', 'Lz', 'Rx', 'Ry', 'Rz']
+MOVV = {
+ 'slip_a': dict(px=((10, .012), (30, -.045), (52, -.058), (82, .010)), py=((16, .004), (42, -.012), (74, .003)), pz=((34, -.018), (58, -.012), (86, .004)),
+   cs=((12, -.02), (36, .055), (56, .085), (84, -.02)), ct=((12, -.04), (38, .06), (56, .10), (84, -.03)), cl=((14, .02), (40, .085), (58, .06), (88, -.01)),
+   Lx=((22, .034), (50, .046), (80, .014)), Ly=((16, -.012), (40, .010), (60, .008), (86, -.010)), Lz=((18, .014), (46, -.006), (62, -.004), (88, .006)),
+   Rx=((20, .016), (46, -.020), (64, -.014), (88, .006)), Ry=((20, -.046), (44, -.018), (60, .004), (86, -.014)), Rz=((18, -.018), (42, .034), (58, .040), (84, -.008))),
+ 'slip_b': dict(px=((10, -.012), (30, .045), (52, .058), (82, -.010)), py=((16, .004), (42, -.012), (74, .003)), pz=((34, -.012), (58, -.016), (86, .004)),
+   cs=((12, .02), (36, -.055), (56, -.085), (84, .02)), ct=((12, .04), (38, -.06), (56, -.10), (84, .03)), cl=((14, .02), (40, .085), (58, .06), (88, -.01)),
+   Lx=((20, .018), (46, -.018), (64, -.012), (88, .006)), Ly=((20, -.050), (44, -.024), (60, -.004), (86, -.014)), Lz=((18, -.020), (42, .026), (58, .030), (84, -.008)),
+   Rx=((22, .022), (50, .034), (80, .012)), Ry=((16, -.012), (40, .012), (60, .010), (86, -.010)), Rz=((18, .008), (46, -.020), (62, -.016), (88, .006))),
+ 'back': dict(pz=((10, -.008), (32, .050), (54, .056), (84, -.010)), py=((34, -.014), (60, -.010), (86, .004)), cl=((12, .03), (36, -.05), (58, -.075), (86, .025)), ct=((34, -.05), (58, -.07), (88, .02)),
+   Lx=((30, -.010), (58, -.012)), Ly=((16, .010), (40, -.040), (60, -.050), (88, .008)), Lz=((14, .030), (38, .070), (58, .050), (86, -.014)),
+   Rx=((36, -.016), (60, -.014)), Ry=((18, -.022), (44, .018), (62, .020), (88, -.006)), Rz=((16, .020), (42, -.012), (62, -.014), (88, .004))),
+ 'weave': dict(px=((8, -.010), (20, .046), (34, .030), (48, 0), (62, -.034), (74, -.050), (90, .010)), py=((26, .006), (48, -.014), (72, .002)), pz=((26, -.020), (48, -.034), (72, -.014), (90, .004)),
+   cs=((10, .02), (24, -.07), (40, -.03), (52, .02), (72, .08), (90, -.02)), ct=((10, .03), (26, -.08), (48, 0), (70, .09), (90, -.03)), cl=((12, -.02), (34, .07), (50, .10), (72, .04), (92, -.01)),
+   Lx=((24, .012), (50, .010), (68, .040), (84, .012)), Ly=((12, -.030), (34, .006), (52, .026), (72, .004), (90, -.014)), Lz=((14, .016), (36, .022), (54, -.022), (80, -.004)),
+   Rx=((10, .014), (24, .036), (50, .008), (76, .014)), Ry=((14, .002), (36, .014), (56, .016), (74, -.026), (92, -.010)), Rz=((16, -.012), (40, -.018), (60, .022), (80, .012))),
+ 'cubre': dict(py=((24, -.016), (60, .004)), pz=((26, -.012), (62, .003)), cl=((24, .075), (52, .02), (76, -.012)), ct=((28, .05), (62, -.016)), cs=((22, .02), (56, -.01)),
+   Lx=((20, .022), (50, -.008)), Lz=((26, .026), (56, -.010)), Ly=((16, -.020), (44, .016), (70, -.004)), Rx=((30, .026), (60, -.008)), Rz=((34, .022), (66, -.008)), Ry=((26, -.030), (54, .018), (80, -.004))),
+ 'abre': dict(py=((26, .008), (62, -.006)), cl=((26, -.05), (60, .016)), ct=((30, -.045), (66, .012)), Lx=((26, .024), (60, -.006)), Ly=((30, -.030), (64, .008)), Lz=((24, .030), (58, -.008)),
+   Rx=((36, .022), (70, -.006)), Ry=((40, -.030), (74, .008)), Rz=((34, .022), (68, -.006))),
+ 'paso': dict(px=((24, .012), (62, -.008)), py=((20, -.010), (52, .008), (84, -.008)), ct=((28, -.055), (66, .030)), cs=((30, .030), (70, -.014)), cl=((34, .024), (74, -.012)),
+   Ly=((26, -.012), (56, .012), (86, -.008)), Lz=((30, .012), (70, -.008)), Ry=((34, -.014), (64, .012), (92, -.006)), Rz=((38, -.010), (76, .006)))}
+
 def brazo(nom):
     dg = bpy.context.evaluated_depsgraph_get(); O = lambda n: bpy.data.objects[n + '_' + nom].evaluated_get(dg)
     I = bpy.data.objects['PELEADOR_' + nom].matrix_world.inverted(); a = O('brazo'); M = I @ a.matrix_world; q = a.pose.bones['antebrazo']
@@ -265,7 +312,61 @@ def exportar(ruta, html):
     if n != 1: sys.exit('No encuentro la línea const MVT= en ' + html)
     open(html, 'w', encoding='utf8', newline='').write(s)
 
+def vista(ruta, sal):
+    """Copia cada muñeco de golpes.blend (cuerpo y esqueleto incluidos) y le pone al puño y al codo las claves VISTA."""
+    bpy.ops.wm.open_mainfile(filepath=ruta); sc = bpy.context.scene
+    for nom, g, *_ in GOLPES:
+        golpe, mano, tipo = nom.split('_'); pre, con, aire = VIS[golpe]; GV = ((60, 84, 22), (.42, -.88, -.27)); cl = {0: GV, **pre, **(con if tipo == 'golpe' else aire), 300: GV}
+        P, Q, H = (bpy.data.objects[n + '_' + nom] for n in ('PUNO', 'CODO', 'hombro')); raiz = bpy.data.objects['PELEADOR_' + nom]
+        P.animation_data_clear(); Q.animation_data_clear()
+        for f in cl:
+            sc.frame_set(f); S = raiz.matrix_world.inverted() @ H.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world.translation
+            (c, az, el), (x, y, z) = cl[f]; l = math.sqrt(BR * BR + AN * AN - 2 * BR * AN * math.cos(R(c)))
+            P.location = S + l * Vector((g * math.cos(R(az)) * math.cos(R(el)), math.sin(R(el)), math.sin(R(az)) * math.cos(R(el))))
+            Q.location = S + Vector((g * x, y, z)).normalized() * .6; P.keyframe_insert('location', frame=f); Q.keyframe_insert('location', frame=f)
+        ik = bpy.data.objects['brazo_' + nom].pose.bones['antebrazo'].constraints[0]; sc.frame_set(82)
+        def fallo(gr):
+            ik.pole_angle = R(gr); bpy.context.view_layer.update(); S, E, W, C = brazo(nom)
+            u = (W - S).normalized(); m = lambda v: (v - u * v.dot(u)).normalized(); return (m(E - S) - m(C - S)).length
+        ik.pole_angle = R(min(range(-180, 180, 5), key=fallo)); print(nom, 'error del codo', round(fallo(math.degrees(ik.pole_angle)), 3))
+    for nom, canales in MOVV.items():      # la segunda fila gana los canales v_* (se ven en el muñeco y salen en HMV)
+        c = bpy.data.objects['CTRL_' + nom]
+        for k in CANV:
+            c['v_' + k] = 0.0
+            for f, v in ((0, 0), *canales.get(k, ()), (100, 0)): c['v_' + k] = float(v); c.keyframe_insert(f'["v_{k}"]', frame=f)
+        def suma(o, prop, i, k, e):
+            d = next(a for a in o.animation_data.drivers if a.data_path == prop and a.array_index == i).driver
+            q = d.variables.new(); q.name = 'v_' + k; q.targets[0].id = c; q.targets[0].data_path = f'["v_{k}"]'; d.expression += e
+        cad, lum, pec = (bpy.data.objects[f'{n}_{nom}'] for n in ('cadera', 'lumbar', 'pecho'))
+        for i, k in enumerate(('px', 'py', 'pz')): suma(cad, 'location', i, k, f'+v_{k}')
+        for o, w in ((lum, .5), (pec, .5)):
+            for i, k in enumerate(('cl', 'ct', 'cs')): suma(o, 'rotation_euler', i, k, f'{"-" if k == "cs" else "+"}v_{k}*{w}')
+        for m, g in (('L', 1), ('R', -1)):
+            for i, x in enumerate('xyz'): suma(bpy.data.objects[f'MANO_{m}_{nom}'], 'location', i, m + x, f'+v_{m + x}*{g if x == "x" else 1}')
+    bpy.ops.wm.save_as_mainfile(filepath=sal, compress=True)
+
+def expvista(ruta, html):
+    bpy.ops.wm.open_mainfile(filepath=ruta); sc = bpy.context.scene; T = {}
+    def muestra(nom, g, f):
+        sc.frame_set(int(f), subframe=f % 1); S, E, W, _ = brazo(nom); dg = bpy.context.evaluated_depsgraph_get()
+        M = (bpy.data.objects['PELEADOR_' + nom].matrix_world.inverted() @ bpy.data.objects['pecho_' + nom].evaluated_get(dg).matrix_world).to_3x3().inverted()
+        u, v = (M @ (E - S)).normalized(), (M @ (W - E)).normalized(); return [round(1000 * x) for x in (u.x * g, u.y, u.z, v.x * g, v.y, v.z)]
+    for nom, g, *_ in GOLPES:
+        golpe, mano, tipo = nom.split('_'); H = T.setdefault(golpe, [None, None]); m = 0 if mano == 'izq' else 1; H[m] = H[m] or [None] * 3
+        H[m][0] = [muestra(nom, g, i * 100 / 16) for i in range(17)]; H[m][1 if tipo == 'golpe' else 2] = [muestra(nom, g, 100 + i * 200 / 24) for i in range(25)]
+    s = open(html, encoding='utf8').read(); lin = 'const HVT=' + json.dumps(T, separators=(',', ':')) + ';// brazos dibujados, en ejes del pecho (blender/golpes.py expvista)'
+    s, n = re.subn(r'^const HVT=.*$', lambda m: lin, s, flags=re.M)
+    if n != 1: sys.exit('No encuentro la línea const HVT= en ' + html)
+    MV = {}
+    for nom in MOVV:
+        c = bpy.data.objects['CTRL_' + nom]; MV[nom] = []
+        for i in range(25): sc.frame_set(int(i * 100 / 24), subframe=i * 100 / 24 % 1); MV[nom].append([round(1000 * c['v_' + k]) for k in CANV])
+    lin = 'const HMV=' + json.dumps(MV, separators=(',', ':')) + ';// cuerpo dibujado en esquivas, bloqueo y pasos (blender/golpes.py expvista)'
+    s, n = re.subn(r'^const HMV=.*$', lambda m: lin, s, flags=re.M)
+    if n != 1: sys.exit('No encuentro la línea const HMV= en ' + html)
+    open(html, 'w', encoding='utf8', newline='').write(s)
+
 ar = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 import os
 ar[1:] = [os.path.abspath(x) for x in ar[1:]]
-{'crear': crear, 'exportar': exportar}[ar[0]](*ar[1:])
+{'crear': crear, 'exportar': exportar, 'vista': vista, 'expvista': expvista}[ar[0]](*ar[1:])

@@ -6,6 +6,6 @@ Incluye MediaPipe Tasks Vision (Apache 2.0), ver cam/MEDIAPIPE_README.md.
 
 La forma de los brazos, el torso y la cabeza se ajustó sobre la malla base de [MakeHuman](https://github.com/makehumancommunity/makehuman) (recursos CC0).
 
-Los golpes (jab, directo, gancho y uppercut), las esquivas, la entrada y salida del bloqueo y los pasos están animados en Blender: `blender/golpes.blend`. Para retocarlos y pasarlos al juego, ver las instrucciones al inicio de `blender/golpes.py`.
+Los golpes (jab, directo, gancho y uppercut), las esquivas, la entrada y salida del bloqueo y los pasos están animados en Blender: `blender/golpes.blend`. Para retocarlos y pasarlos al juego, ver las instrucciones al inicio de `blender/golpes.py`. Esas tablas mandan en el combate (alcance y daño). Lo que se dibuja encima —hombros, codos, contrapeso de la cadera y manos— sale de `blender/golpes_vista.blend` y se puede retocar sin cambiar el combate.
 
 El público y las pantalonetas también salen de Blender: `blender/publico.py` (tipos de espectador, ropa y poses) y `blender/pantaloneta.py` (tela con pliegues simulados). Las fotos de fichas, noticias, cartas y carteles las toma el propio juego del peleador 3D.
