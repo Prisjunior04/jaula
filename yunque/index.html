@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17424d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>YUNQUE — Demo visual</title>
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="juego"></canvas>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<button id="golpe" aria-label="Golpear"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30c0-4 3-6 6-6v-4c0-4 6-5 8-2 2-3 8-3 9 1 3-2 8 0 8 4v2c4 0 6 3 6 7v5c0 9-6 16-16 16h-4c-10 0-17-7-17-17z"/><path d="M28 19v11M37 20v10M20 27c0 6 2 8 8 8h8"/></svg></button>
+<div id="barra">
+  <button id="calidad" type="button">Calidad: Alta</button>
+  <button id="sonido" type="button" aria-pressed="true">Sonido: Sí</button>
+  <span id="fps" hidden></span>
+</div>
+<div id="aviso" role="status" hidden></div>
+<div id="carga"><strong>YUNQUE</strong><div class="riel"><i></i></div><span>Cargando la plaza</span></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

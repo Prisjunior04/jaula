@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+*.blend1
+blender/datos/*.pkl
+blender/datos/tex_*.png
+blender/datos/heroe_color.png
+blender/datos/rostro.png

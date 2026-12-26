@@ -1,0 +1,2 @@
+{ "name": "yunque-herramientas", "private": true, "type": "module", "scripts": { "comprimir": "node comprimir.mjs" },
+  "dependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "@gltf-transform/functions": "^4", "meshoptimizer": "^1" } }
