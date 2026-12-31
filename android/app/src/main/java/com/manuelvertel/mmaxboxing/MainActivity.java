@@ -8,13 +8,11 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -26,13 +24,10 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /** Muestra el juego, incluido en la app, dentro de un WebView. */
@@ -41,29 +36,14 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final int PEDIR_CAMARA = 1, GUARDAR_FOTO = 2;
 
-    // El WebView no trae síntesis de voz: se usa la del sistema para el presentador.
-    private static final String VOZ = "<script>if(!window.speechSynthesis){"
-            + "window.SpeechSynthesisUtterance=function(t){this.text=t};"
-            + "window.speechSynthesis={getVoices:function(){return[]},cancel:function(){JaulaVoz.callar()},"
-            + "speak:function(u){JaulaVoz.decir(u.text,u.rate||1,u.pitch||1,u.volume==null?1:u.volume,u.lang||'es')}}}</script>";
-
     private WebView web;
     private PermissionRequest camaraPendiente;
     private byte[] fotoPendiente;
-    private TextToSpeech tts;
-    private boolean ttsListo;
 
     @Override
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        tts = new TextToSpeech(this, s -> {
-            if (s == TextToSpeech.SUCCESS) {
-                tts.setLanguage(new Locale("es", "US"));
-                ttsListo = true;
-            }
-        });
-
         web = new WebView(this);
         FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(getColor(R.color.fondo));
@@ -85,7 +65,6 @@ public class MainActivity extends Activity {
         a.setAllowFileAccess(false);
         a.setAllowContentAccess(false);
         a.setTextZoom(100);
-        web.addJavascriptInterface(new Voz(), "JaulaVoz");
         web.setWebViewClient(new Cliente());
         web.setWebChromeClient(new Permisos());
         web.setDownloadListener((url, agente, disposicion, tipo, largo) -> guardarFoto(url));
@@ -100,7 +79,6 @@ public class MainActivity extends Activity {
             String ruta = u.getPath().substring(1);
             try {
                 InputStream in = getAssets().open("www/" + ruta);
-                if (ruta.equals("index.html")) in = conVoz(in);
                 String tipo = tipo(ruta);
                 String codigo = tipo.startsWith("text/") ? "utf-8" : null;
                 Map<String, String> h = new HashMap<>();
@@ -126,15 +104,6 @@ public class MainActivity extends Activity {
             }
             return true;
         }
-    }
-
-    private static InputStream conVoz(InputStream in) throws IOException {
-        ByteArrayOutputStream b = new ByteArrayOutputStream();
-        byte[] t = new byte[65536];
-        for (int n; (n = in.read(t)) > 0; ) b.write(t, 0, n);
-        in.close();
-        String html = b.toString("UTF-8").replaceFirst("<head>", "<head>" + VOZ);
-        return new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String tipo(String ruta) {
@@ -205,24 +174,6 @@ public class MainActivity extends Activity {
         fotoPendiente = null;
     }
 
-    private class Voz {
-        @JavascriptInterface
-        public void decir(String texto, float ritmo, float tono, float volumen, String idioma) {
-            if (!ttsListo) return;
-            tts.setLanguage(new Locale(idioma.startsWith("en") ? "en" : "es", "US"));
-            tts.setSpeechRate(ritmo);
-            tts.setPitch(tono);
-            Bundle p = new Bundle();
-            p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volumen);
-            tts.speak(texto, TextToSpeech.QUEUE_ADD, p, "jaula");
-        }
-
-        @JavascriptInterface
-        public void callar() {
-            if (ttsListo) tts.stop();
-        }
-    }
-
     // Botón Atrás: cierra la ventana abierta o vuelve en el juego; en el menú principal sale de la app.
     @Override
     @SuppressWarnings("deprecation")
@@ -259,7 +210,6 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.onPause();
-        if (ttsListo) tts.stop();
     }
 
     @Override
@@ -270,7 +220,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        tts.shutdown();
         web.destroy();
         super.onDestroy();
     }

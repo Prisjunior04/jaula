@@ -1336,7 +1336,6 @@ window.TEXTOS_EN = {
 "Volumen de la música": "Music volume",
 "Volumen del público": "Crowd volume",
 "Volumen de golpes y efectos": "Punches and effects volume",
-"Voz del presentador": "Announcer's voice",
 "MMA (sin cuenta)": "MMA (no count)",
 "Boxeo (cuenta de 10)": "Boxing (10 count)",
 "Presentación antes de pelear": "Introduction before fighting",

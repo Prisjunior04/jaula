@@ -1345,8 +1345,8 @@ const audio=()=>{if(AC){if(AC.state!='running'&&!document.hidden)AC.resume();ret
  // eco del recinto
  const n=(CFG.q==2?.8:1.5)*AC.sampleRate|0,ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c),R=sRng(91+c);let lp=0;for(let i=0;i<n;i++){const u=i/AC.sampleRate;lp+=((R()*2-1)-lp)*(.12+.5*Math.exp(-u*5));d[i]=u<.011?0:lp*Math.exp(-u*4.6)}}
  const cv=AC.createConvolver();cv.buffer=ir;BUS.eco=AC.createGain();BUS.eco.gain.value=.55;BUS.eco.connect(cv).connect(mas);sVol();sCarga();clearTimeout(sJt);if(sJt!=-1)sWork()}catch(e){AC=null}};
-const sVol=()=>{if(!AC)return;const t=AC.currentTime,k=paused?.25:1;volG.gain.setTargetAtTime(CFG.vol/100,t,.03);BUS.fx.gain.setTargetAtTime(VOLN[CFG.vf]*.95,t,.03);BUS.pub.gain.setTargetAtTime(VOLN[CFG.vc]*k*(t<S_.dk?.32:1),t,t<S_.dk?.02:.22);BUS.mus.gain.setTargetAtTime(VOLN[CFG.vm]*(paused?0:1)*(t<S_.vz?.5:1),t,.12)};
-const S_={dk:0,vz:0,rx:-9,rv:0,hy:0,af:0,bed:null,mus:null,tk:0};
+const sVol=()=>{if(!AC)return;const t=AC.currentTime,k=paused?.25:1;volG.gain.setTargetAtTime(CFG.vol/100,t,.03);BUS.fx.gain.setTargetAtTime(VOLN[CFG.vf]*.95,t,.03);BUS.pub.gain.setTargetAtTime(VOLN[CFG.vc]*k*(t<S_.dk?.32:1),t,t<S_.dk?.02:.22);BUS.mus.gain.setTargetAtTime(VOLN[CFG.vm]*(paused?0:1),t,.12)};
+const S_={dk:0,rx:-9,rv:0,hy:0,af:0,bed:null,mus:null,tk:0};
 // reproduce un efecto. No repite la misma versión dos veces seguidas, varía tono y volumen, y no deja que el mismo efecto se encime
 const SGAP={paso:.09,foto:.05,aireR:.05,aireM:.05,aireG:.05,peso:.09,caida:.4,lona:.12,koG:.8,koS:.8,fuego:.12,toque:.03};
 function play(n,o={}){if(!AC||!snd||AC.state!='running')return null;const t=AC.currentTime,C=GEN[n]?0:1,v=o.v==null?1:o.v;if(v<.01||t+(o.d||0)-(STIME[n]??-9)<(o.gap??SGAP[n]??.03))return null;if(sVoc>18&&v<.6)return null;let src;
@@ -3479,13 +3479,11 @@ const CEL=['Brazos arriba','Un puño al cielo','Con pirotecnia','Saluda al públ
  // luces y efectos de las entradas nuevas: mismos campos que el editor de entradas; lo que el jugador elija allí manda
  ENTX=[{lc:2,l2:7,le:2,fx:1|16},{lc:3,l2:17,le:1,fx:1|8192},{lc:4,l2:11,le:2,fx:256},{lc:5,l2:10,le:4,fx:1|128},{lc:9,l2:19,le:10,fx:256|8},{lc:8,l2:1,le:11,fx:4|16384},{lc:6,l2:14,le:1,fx:1|1024},{lc:7,l2:9,le:3,fx:1|16|131072},{lc:9,le:5,fx:256},{lc:19,l2:9,le:1,fx:1|512}],
  entX=(E,k)=>k>2&&ENTX[k-3]?{...ENTX[k-3],...E}:E;
-const CFG=Object.assign({vm:2,vc:2,vf:2,voz:1,com:1,int:1,dif:1,q:0,cam:2,reg:0,cxl:1,vol:100,fps:0},sv.cfg||{});if(!CFG.cv){CFG.cam=2;CFG.cv=1}
+const CFG=Object.assign({vm:2,vc:2,vf:2,int:1,dif:1,q:0,cam:2,reg:0,cxl:1,vol:100,fps:0},sv.cfg||{});if(!CFG.cv){CFG.cam=2;CFG.cv=1}
 const decT=()=>{const v=sc.map(s=>Math.sign(s[0]-s[1])),a=v.filter(x=>x>0).length,b=v.filter(x=>x<0).length;return Math.max(a,b)==3?'unánime':Math.min(a,b)>0?'dividida':'mayoritaria'};sv.cfg=CFG;
 const difA=f=>{const d=CFG.dif;f.c={...f.c,ai:Math.min(.97,f.c.ai*[.62,1,1.18][d]+[0,0,.06][d]),pow:f.c.pow*[.86,1,1.08][d]}};
-// voz del presentador y comentarios
-let sayT=0;const say=t=>{if(!snd||!CFG.voz||!window.speechSynthesis)return;try{t=traduce(t);const EN=window.IDIOMA=='en';speechSynthesis.cancel();if(AC)S_.vz=AC.currentTime+.6+t.length*.062;const u=new SpeechSynthesisUtterance(t);u.lang=EN?'en-US':'es-MX';u.rate=1.04;u.pitch=.85;u.volume=CFG.vol/100;const v=speechSynthesis.getVoices().filter(v=>(EN?/^en/i:/^es/i).test(v.lang));if(v.length)u.voice=v.find(x=>(EN?/US/:/MX|US|419/).test(x.lang))||v[0];speechSynthesis.speak(u)}catch(e){}};
 let comT=0,comV=0,quiet=0,lastLan=0,c10=0;const pk1=a=>a[Math.random()*a.length|0];
-const com=(t,v)=>{if(v&&now-comV>2.5){comV=now;say(t)}};
+const com=()=>{}; // los comentarios ya no se muestran ni se oyen
 function comStep(d){if(comT>0&&(comT-=d)<=0)$('com').className='';if(mode!='fight'||train||PRE)return;const ln=F[0].lan+F[1].lan;if(ln!=lastLan){lastLan=ln;quiet=0}else quiet+=d;
  if(quiet>9){quiet=-6;S.boo();pubGo(4,.6);ex=Math.max(ex,.25);com(pk1(['El público pide acción.','¡Abucheos en la arena!','Se están estudiando demasiado.']))}
  if(clock<10&&clock>9&&c10!=round){c10=round;S.clap10();pubGo(2,.55);com(round==(CF?CF.r:3)?'¡Últimos diez segundos de la pelea!':'Diez segundos para terminar el asalto.')}}
@@ -3554,17 +3552,16 @@ const PRH=[
   return`<div class="pg pOf"><div class="pOh"><small>${esc(P.ev.n?'MMA X BOXING '+P.ev.n:'MMA X BOXING')} · ${esc(P.ven)}</small><b>${P.ti?'Campeonato mundial':'Pelea estelar'}</b></div><div class="pOb"><div class="pSd az">${prNm(el.n)}<span>${el.fi.w}-${el.fi.l}-${el.fi.e}</span></div><div class="pVs"><b>VS</b></div><div class="pSd ro">${prNm(yo.n)}<span>${yo.fi.w}-${yo.fi.l}-${yo.fi.e}</span></div>
   ${P.ti?`<div class="pBt">${prBelt()}<p>${esc(ch)}</p></div>`:''}<div class="pSl" style="--n:${P.ev.kind.length}"><b>${esc(P.ev.kind)}</b></div><div class="pCe">${c.map((x,i)=>`<div style="--i:${i}"><b>${esc(String(x[0]))}</b><span>${x[1]}</span></div>`).join('')}</div></div></div>`},
  ()=>''];
-// arranca una fase: escena, rótulos, música y voz
+// arranca una fase: escena, rótulos y música
 function prePh(ph){const P=PRE,e=$('pres');P.ph=ph;P.wk=P.duo=null;P.co=0;pts.length=0;S.cheer(.8);$('entF').style.opacity=0;if(ph==1||ph==4)preDuo(ph==4);const w=ph==2||ph==3,p=w?P.P[ph-2]:null;if(w){P.co=ph-1;entGo(ph-1)}
  e.dataset.ph=ph;e.innerHTML=(ph<5?`<div class="pBg"><b>MMA X Boxing</b><span>En vivo</span></div>`:'')+PRH[w?2:ph](P,p,ph==2)+(ph<5?'<small class="pTp">Toca para avanzar</small>':'');
- if(ph==0)say(`Damas y caballeros, bienvenidos a ${P.ven}. ${P.ti?'¡Esta noche, pelea por el campeonato mundial!':'¡Que comience el espectáculo!'}`);
- else if(ph==1){say(`Frente a frente: ${P.P[0].n} y ${P.P[1].n}.`);if(P.ti)musOn('ti')}
+ if(ph==1){if(P.ti)musOn('ti')}
  else if(w){const m=enMu(p.en);if(m=='no')musOff(1);else if(m){if(!S_.mus||S_.mus.k!=m)musOn(m)}else if(!P.ti||!S_.mus||S_.mus.k!='ti')musOn(P.ti?'ti':ph==2?'riv':'yo');
   // el módulo de carrera manda aquí los títulos reales del peleador
   P.info=d=>{const b=$('entI');if(b&&!b.dataset.k){b.dataset.k=1;b.innerHTML=[p.fi.rk&&!p.ch?p.fi.rk+' de la clasificación':'',...(d.tt||[]).slice(0,2)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}};
-  say(`En la esquina ${ph==2?'azul':'roja'}${p.nat?', desde '+p.nat:''}, con un récord de ${p.rec.split('-')[0]} victorias${p.ch?', ¡el campeón del mundo!':'...'} ¡${p.apo?p.apo+', ':''}${p.n}!`)}
- else if(ph==4){musOff(1.6);preQ0();const r=CF?CF.r:3;say(`${P.ti?'Por el campeonato mundial':'Combate'} de ${P.cat.toLowerCase()}, a ${r} ${r==1?'asalto':'asaltos'}. ¡${P.P[0].n} contra ${P.P[1].n}!`)}
- else say('¡A pelear!')}
+  }
+ else if(ph==4){musOff(1.6);preQ0();const r=CF?CF.r:3;}
+}
 function preStep(d){const P=PRE;if(P.ed)return edStep(d);ARX[0]=ARX[1]=ARX[2]=1;if(P.ph<0)prePh(0);const e=P.T[P.ph];P.t+=d;
  if(P.sk&&!P.go&&PW.t>PWE)preGo(6);else if(!P.go&&P.ph<5&&P.t>e-PWC&&PW.t>PWE)preGo(P.ph+1);
  if(P.t>=e){if(P.ph==5&&!P.go)return preEnd();P.t=e-1e-3}
@@ -4016,7 +4013,7 @@ const enFree=m=>{if(m){for(const b of m.b)gl.deleteBuffer(b);gl.deleteVertexArra
 function entWear(f){const g=f.gar;if(!g){dynD(hoodOf(f.c),f.B.subarray(32,48));return}const[a,b]=rbCo(f),E=g.E,own=E.r1!=null||E.r2!=null||f.c.kit;if(g.h==1||g.h==2)dynD(own||g.h==2?hoodOf(f.c,a,b):hoodOf(f.c),f.B.subarray(32,48));if(g.h==2)dynD(hoodUp(a,b),f.B.subarray(48,64));
  if(g.sk){const k=a.join()+b.join()+(f.c.b||B0).join()+(g.rp|0);if(!skI||skI.id!==k){if(skI)enFree(skI.m);skI=skirtMk(f.c,a,b,g.rp);skI.id=k}skirtDraw(f,skI)}}
 // botón para saltar toda la presentación
-function presSkip(){if(!PRE)return;if(PRE.ed){if(PRE.full)edPlay(false);return}const P=PRE;P.sk=1;if(P.go)PW.f=()=>{if(PRE===P)preEnd()};try{speechSynthesis.cancel()}catch(e){}}
+function presSkip(){if(!PRE)return;if(PRE.ed){if(PRE.full)edPlay(false);return}const P=PRE;P.sk=1;if(P.go)PW.f=()=>{if(PRE===P)preEnd()};}
 $('entX').onclick=e=>{e.stopPropagation();presSkip()};addEventListener('keydown',e=>{if(PRE&&!PRE.ed&&!paused&&(e.key=='Escape'||e.key=='Enter')){e.preventDefault();presSkip()}});
 // pirotecnia elegida por el jugador mientras celebra
 const celFx=d=>{const w=mode=='end'&&endR&&endR.w;if(w&&w===F[0]&&w.cel&&w.cel.k==2&&Math.random()<d*6){spray([w.x+rnd(1.2,-1.2),.05,w.z+rnd(1.2,-1.2)],7,[0,1.3,0]);ex=Math.max(ex,.8)}};
@@ -4091,7 +4088,7 @@ function tResult(win,how,btn){const c=CR,T=c.tc,t=TOR[T.t],rd=T.R[T.R.length-1],
  const hl=`${how=='Decisión'?'Decisión '+decT()+' de los jueces':how+' en el asalto '+round}. +${p} ${p==1?'punto':'puntos'} para repartir.`,put=()=>$('cb').insertAdjacentHTML('afterbegin',ec);
  if(!win){c.tc=null;csave();$('ct').textContent='Eliminado';$('cp').textContent=`${hl} ${F[1].c.n} sigue en ${TAR[T.t]} ${t.n}. Entrena y vuelve a intentarlo.`;btn('Volver a la carrera',hub);put();return}
  m[2]=0;for(const x of rd)if(x[2]==null){const a=tFi(T.t,T.P[x[0]]),b=tFi(T.t,T.P[x[1]]),pa=a.pow*a.chin*(1+a.ai),pb=b.pow*b.chin*(1+b.ai);x[2]=Math.random()<pa/(pa+pb)?x[0]:x[1];uvTo(a.uid,b.uid,x[2]==x[0])}
- if(fin){c.tw=c.tw||[];c.tw[T.t]=(c.tw[T.t]|0)+1;c.tc=null;const bo=TBO[T.t]*3,rp=[3,5,8,12][T.t];c.mo+=bo;c.rep+=rp;csave();$('ct').textContent='¡Campeón del torneo!';$('cp').textContent=`${hl} Ganaste ${TAR[T.t]} ${t.n}: ${t.pr}, ${mny(bo)} de premio y +${rp} de reputación.`;S.cheer(1);say('¡Tenemos campeón del torneo!');btn('Seguir',()=>cIntv(win,ko,torOpen));put();return}
+ if(fin){c.tw=c.tw||[];c.tw[T.t]=(c.tw[T.t]|0)+1;c.tc=null;const bo=TBO[T.t]*3,rp=[3,5,8,12][T.t];c.mo+=bo;c.rep+=rp;csave();$('ct').textContent='¡Campeón del torneo!';$('cp').textContent=`${hl} Ganaste ${TAR[T.t]} ${t.n}: ${t.pr}, ${mny(bo)} de premio y +${rp} de reputación.`;S.cheer(1);btn('Seguir',()=>cIntv(win,ko,torOpen));put();return}
  const w=rd.map(x=>x[2]),nx=[];for(let i=0;i<w.length;i+=2)nx.push([w[i],w[i+1],null]);T.R.push(nx);csave();$('ct').textContent='¡Pasas de ronda!';$('cp').textContent=`${hl} ${nx.length==1?'Estás en la final.':'Siguiente: semifinal.'}`;btn('Ver el cuadro',torOpen);put()}
 // ---------- récord, clasificación y configuración
 function recOpen(){cHide();$('recp').hidden=false;$('recp').scrollTop=0;mode='menu';venue(5);const h=[],c=CR;
@@ -4100,7 +4097,7 @@ function recOpen(){cHide();$('recp').hidden=false;$('recp').scrollTop=0;mode='me
  const L=[...(c?c.log.slice(-15).map(g=>[g[0],g[1],g[2],g[3]?'Título':'Carrera']):[]),...(sv.hist||[]).slice(-15).map(g=>[g[0],g[1],g[2],'Rápida'])];
  h.push('<div class="sec">Últimas peleas</div>'+(L.length?L.reverse().map(g=>`<div class="rk"><b>${g[0]?'G':'P'}</b><div><b>${esc(g[1])}</b><small>${esc(g[2])}</small></div><i>${g[3]}</i></div>`).join(''):'<p>Todavía no hay peleas.</p>'));$('reL').innerHTML=h.join('')}
 function cfgOpen(){cHide();$('cfg').hidden=false;mode='menu';cfgU()}
-function cfgU(){CFG.idi=window.IDIOMA=='en'?1:0;const O=[['Idioma · Language','idi',['Español','English']],['Sonido','snd',['No','Sí']],['Volumen de la música','vm',['No','Bajo','Medio','Alto']],['Volumen del público','vc',['No','Bajo','Medio','Alto']],['Volumen de golpes y efectos','vf',['No','Bajo','Medio','Alto']],['Voz del presentador','voz',['No','Sí']],['Reglas','reg',['MMA (sin cuenta)','Boxeo (cuenta de 10)']],['Presentación antes de pelear','int',['No','Sí']],['Dificultad (pelea rápida y torneos)','dif',['Fácil','Normal','Difícil']],['Gráficos','q',['Automático','Alta calidad','Ahorro de batería']],['Cámara al empezar','cam',['Detrás','Lateral','Transmisión']],['Cámara lenta en combos especiales (50%)','cxl',['No','Sí']],['Medidor de rendimiento (FPS)','fps',['No','Sí']]];
+function cfgU(){CFG.idi=window.IDIOMA=='en'?1:0;const O=[['Idioma · Language','idi',['Español','English']],['Sonido','snd',['No','Sí']],['Volumen de la música','vm',['No','Bajo','Medio','Alto']],['Volumen del público','vc',['No','Bajo','Medio','Alto']],['Volumen de golpes y efectos','vf',['No','Bajo','Medio','Alto']],['Reglas','reg',['MMA (sin cuenta)','Boxeo (cuenta de 10)']],['Presentación antes de pelear','int',['No','Sí']],['Dificultad (pelea rápida y torneos)','dif',['Fácil','Normal','Difícil']],['Gráficos','q',['Automático','Alta calidad','Ahorro de batería']],['Cámara al empezar','cam',['Detrás','Lateral','Transmisión']],['Cámara lenta en combos especiales (50%)','cxl',['No','Sí']],['Medidor de rendimiento (FPS)','fps',['No','Sí']]];
  $('cfL').innerHTML=O.map(([l,k,a])=>`<div class="lb">${l}</div><div class="sw" data-c="${k}">${a.map((v,i)=>`<button aria-pressed="${(k=='snd'?+snd:CFG[k])==i}">${v}</button>`).join('')}</div>`).join('')+'<div class="sec">Respaldo</div><p>Guarda este código en un lugar seguro. Con él recuperas todo tu progreso.</p><textarea id="cfT" spellcheck="false" placeholder="Pega aquí un código de respaldo"></textarea><div class="row"><button class="b" id="cfE">Crear código</button><button class="b" id="cfI">Restaurar</button></div><p id="cfM"></p><button class="b" id="cfX">Borrar todo el progreso</button>';
  for(const g of $('cfL').querySelectorAll('[data-c]'))[...g.children].forEach((b,i)=>b.onclick=()=>{const k=g.dataset.c;if(k=='idi'){if(window.ponIdioma)ponIdioma(i?'en':'es')}else if(k=='snd'){if(+snd!=i)$('bSnd').onclick()}else{CFG[k]=i;if(k=='q'){q0=i==2?.62:1;slow=0}if(k=='cam'){camM=i;camAz=null}if(k=='fps')fpmSet();save()}audio();sVol();cfgU()});
  $('cfE').onclick=()=>{const d={a:lsG('jaula1'),b:lsG('jaulaCarrera1'),c:lsG('jaulaFama')};$('cfT').value=btoa(unescape(encodeURIComponent(JSON.stringify(d))));$('cfT').select();try{navigator.clipboard.writeText($('cfT').value);$('cfM').textContent='Código copiado.'}catch(e){$('cfM').textContent='Copia el código de arriba.'}};
@@ -5413,11 +5410,11 @@ function blOpen(k,bk){const back=typeof bk=='function'?bk:home;cHide();mode='men
 // ---- ceremonia de coronación. Primero se presenta el cinturón de su categoría; después el campeón, solo en el ring y con luces de gala, lo mira,
 // lo levanta, se lo abrocha y hace su celebración. o: n nombre, sub récord, inv invicto, again lo recupera; k nulo = torneo (o.tt, o.pr, o.art)
 function blCer(k,o,done){k=k&&blKey(k);const b=BLK[k];if(k&&!b||!F[0]||mode!='end')return done();const e=$('cer'),nm=o.n||F[0].c.n,w1=k&&b.c.startsWith('Peso'),t1=k?3.7:0;
- const fin=()=>{if(!blV||!blV.cer)return;blV=null;ARX.fill(1);e.hidden=true;document.body.classList.remove('cer');const c=F[0].cel;if(c)c.ti=false;if(F[0].bh){F[0].belt=F[0].bh.k;F[0].bh=null}try{speechSynthesis.cancel()}catch(x){}done()};
+ const fin=()=>{if(!blV||!blV.cer)return;blV=null;ARX.fill(1);e.hidden=true;document.body.classList.remove('cer');const c=F[0].cel;if(c)c.ti=false;if(F[0].bh){F[0].belt=F[0].bh.k;F[0].bh=null}done()};
  F[0].belt='';blV={k,cer:1,t:0,t1,r:0,on:1,ph:0,end:fin,nm,inv:!!o.inv};e.style.setProperty('--a0',k?b.m[0]:'#ffd45e');
  e.innerHTML=`<div class="cT">${o.art&&!k?`<div class="cA">${o.art}</div>`:''}<small>${o.again?'Y otra vez':o.inv?'Y el nuevo, invicto':'Y el nuevo'}</small><h2>${esc(k?b.n:'Campeón')}</h2><p>${esc(k?w1?b.c:b.c+(o.dv?' · '+o.dv:''):o.tt+' · '+o.pr)}</p></div><div class="cN"><b>${esc(nm)}</b><span>${esc(o.sub||'')}${o.inv?' · Invicto':''}</span></div><button class="b p" id="cerX">Saltar</button>`;
  e.className='';e.hidden=false;document.body.classList.add('cer');$('cerX').onclick=e=>{e.stopPropagation();fin()};S.cheer(1);S.bell(1);musGet('ti').then(()=>{if(blV&&blV.cer)musOn('ti')}).catch(()=>{});
- say(`¡Damas y caballeros! ¡Tenemos ${o.again?'':'nuevo '}${k?b.n.toLowerCase():'campeón del '+o.tt}${w1?' de '+b.c.toLowerCase():''}${o.inv?', ¡y sigue invicto!':'!'} ¡${nm}!`);if(!k)cerRing(blV)}
+ if(!k)cerRing(blV)}
 // el campeón queda solo en el centro; el rival ya salió de la jaula
 function cerRing(o){const f=F[0],car=CF&&CR&&CF.k!='s',k0=car?CR.L.cel|0:sv.cel|0,k=o.inv?6:k0==6?0:k0;o.ph=1;F[1].gone=1;if(f.rag)f.rag=null;f.down=false;f.fall=0;f.x=f.z=0;f.vx=f.vz=0;f.yaw=0;f.ft=[null,null];f.go=0;f.gk=0;f.gp=null;f.stun=f.tb=0;f.kb=f.kbs=0;huRest();
  // invicto: primero la rodilla en la lona, después el cinturón. Los demás empiezan con él en las manos
@@ -5569,8 +5566,8 @@ const edMu=()=>{const m=enMu(ED.E);return m||'yo'};
 function edMus(on){const k=edMu();if(!on||k=='no'){musOff(.5);edEq();return}audio();if(!S_.mus||S_.mus.k!=k)musOn(k);edEq()}
 const edEq=()=>{if(ED)$('ened').classList.toggle('mus',!!S_.mus)};
 // reproducir la entrada completa, con sus tomas, su música y el presentador
-function edPlay(on){const o=ED;if(!o)return;const x=$('enF');if(on){edBuild(true);mode='intro';$('ened').hidden=true;x.hidden=false;const p=PRE.P[1];x.querySelector('.bx').innerHTML=`<div class="tg">Camino al ring</div><h3>${esc(p.n)}</h3>${p.apo?`<p class="gold">«${esc(p.apo)}»</p>`:''}<p>${[p.nat,'Récord '+p.rec].filter(Boolean).map(esc).join(' · ')}</p>`;musOff(.1);edMus(true);S.cheer(.9);ex=.8;say(`¡${p.apo?p.apo+', ':''}${p.n}!`);return}
- $('entF').style.opacity=0;x.hidden=true;$('ened').hidden=false;mode='menu';try{speechSynthesis.cancel()}catch(e){}edBuild(false);if(!o.snd)musOff(.6);edEq()}
+function edPlay(on){const o=ED;if(!o)return;const x=$('enF');if(on){edBuild(true);mode='intro';$('ened').hidden=true;x.hidden=false;const p=PRE.P[1];x.querySelector('.bx').innerHTML=`<div class="tg">Camino al ring</div><h3>${esc(p.n)}</h3>${p.apo?`<p class="gold">«${esc(p.apo)}»</p>`:''}<p>${[p.nat,'Récord '+p.rec].filter(Boolean).map(esc).join(' · ')}</p>`;musOff(.1);edMus(true);S.cheer(.9);ex=.8;return}
+ $('entF').style.opacity=0;x.hidden=true;$('ened').hidden=false;mode='menu';edBuild(false);if(!o.snd)musOff(.6);edEq()}
 const edKey=E=>JSON.stringify(enClean(E)||{},['st','mu','ro','r1','r2','ou','g','lc','l2','le','fx',0,1,2,3]),edDirty=()=>edKey(ED.E)!=edKey(ED.s);
 function edStore(E){const o=ED;E=enClean(E);if(o.car){CR.L.en=E||0;csave()}else{sv.ens={...sv.ens};if(E)sv.ens[o.id]=E;else if(o.id=='yo')sv.ens.yo=0;else delete sv.ens[o.id];save()}o.s=E?JSON.parse(JSON.stringify(E)):{}}
 // car: boxeador de la carrera; si no, c es el de combate rápido
