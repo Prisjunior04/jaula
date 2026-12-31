@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private static final String VOZ = "<script>if(!window.speechSynthesis){"
             + "window.SpeechSynthesisUtterance=function(t){this.text=t};"
             + "window.speechSynthesis={getVoices:function(){return[]},cancel:function(){JaulaVoz.callar()},"
-            + "speak:function(u){JaulaVoz.decir(u.text,u.rate||1,u.pitch||1,u.volume==null?1:u.volume)}}}</script>";
+            + "speak:function(u){JaulaVoz.decir(u.text,u.rate||1,u.pitch||1,u.volume==null?1:u.volume,u.lang||'es')}}}</script>";
 
     private WebView web;
     private PermissionRequest camaraPendiente;
@@ -207,8 +207,9 @@ public class MainActivity extends Activity {
 
     private class Voz {
         @JavascriptInterface
-        public void decir(String texto, float ritmo, float tono, float volumen) {
+        public void decir(String texto, float ritmo, float tono, float volumen, String idioma) {
             if (!ttsListo) return;
+            tts.setLanguage(new Locale(idioma.startsWith("en") ? "en" : "es", "US"));
             tts.setSpeechRate(ritmo);
             tts.setPitch(tono);
             Bundle p = new Bundle();

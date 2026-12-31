@@ -32,7 +32,7 @@ android {
 // El juego se copia tal cual desde la raíz del repositorio: hay una sola fuente.
 tasks.register('copiarJuego', Sync) {
     from(rootProject.file('..')) {
-        include 'index.html', 'legal/**', 'fonts/**', 'snd/**', 'cam/LICENSE'
+        include 'index.html', 'idioma/**', 'reto/**', 'legal/**', 'fonts/**', 'snd/**', 'cam/LICENSE'
         include 'cam/pose-worker.js', 'cam/pose_landmarker_lite.task', 'cam/vision_bundle.mjs'
         include 'cam/vision_wasm_module_internal.js', 'cam/vision_wasm_module_internal.wasm'
     }
