@@ -8,7 +8,7 @@ La forma de los brazos, el torso y la cabeza se ajustó sobre la malla base de [
 
 Los golpes (jab, directo, gancho y uppercut), las esquivas, la entrada y salida del bloqueo y los pasos están animados en Blender: `blender/golpes.blend`. Para retocarlos y pasarlos al juego, ver las instrucciones al inicio de `blender/golpes.py`. Esas tablas mandan en el combate (alcance y daño). Lo que se dibuja encima —hombros, codos, contrapeso de la cadera y manos— sale de `blender/golpes_vista.blend` y se puede retocar sin cambiar el combate.
 
-La patada a la cara viene de una captura de movimiento del [Open Motion Project by ACCAD / The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), adaptada con `blender/patada.py` (reflejada, girada, recortada y mezclada con la guardia).
+Las patadas (giro, alta, al cuerpo y lateral) vienen de capturas de movimiento del [Open Motion Project by ACCAD / The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), y el rodillazo de [Universal Animation Library 2](https://quaternius.itch.io/universal-animation-library-2) de Quaternius (CC0). Todas están adaptadas con `blender/patada.py` (reflejadas si hace falta, giradas, recortadas y mezcladas con la guardia).
 
 El público y las pantalonetas también salen de Blender: `blender/publico.py` (tipos de espectador, ropa y poses) y `blender/pantaloneta.py` (tela con pliegues simulados). Las fotos de fichas, noticias, cartas y carteles las toma el propio juego del peleador 3D.
 
