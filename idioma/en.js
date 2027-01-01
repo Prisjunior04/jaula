@@ -107,7 +107,7 @@ window.TEXTOS_EN = {
 "El puño más fuerte y el más lento.": "The strongest punch and the slowest.",
 "Patadas": "Kicks",
 "Cambia los botones de puños por los de patadas, y al revés.": "Swaps the punch buttons for the kick buttons, and back.",
-"Alta: a la cara, con la pierna de adelante. Cuerpo: a las costillas, con la de atrás. Lateral: al tronco, la que más lejos llega. Rodilla: la más rápida, pero hay que estar cerca. Giro: de capoeira a la cara, la más dura y la más lenta. Si fallas una patada, quedas expuesto.": "High: to the face, with the front leg. Body: to the ribs, with the rear leg. Side: to the torso, the longest reach. Knee: the fastest, but you have to be close. Spin: capoeira style to the face, the hardest and the slowest. If you miss a kick, you are left exposed.",
+"Alta: a la cara, con la pierna de adelante. Cuerpo: a las costillas, con la de atrás. Lateral: al tronco, la que más lejos llega. Rodilla: al tronco, hay que estar cerca. Giro: de capoeira a la cara, la más dura. Si fallas una patada, quedas expuesto.": "High: to the face, with the front leg. Body: to the ribs, with the rear leg. Side: to the torso, the longest reach. Knee: to the torso, you have to be close. Spin: capoeira style to the face, the hardest. If you miss a kick, you are left exposed.",
 "Cambiar entre puños y patadas": "Switch between punches and kicks",
 "Actívalo para pegar abajo: roba aire y pasa mejor la guardia.": "Turn it on to punch low: it drains stamina and gets past the guard better.",
 "Mantén presionado para cubrirte.": "Hold to cover up.",
