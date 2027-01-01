@@ -2175,7 +2175,7 @@ function patada(f,o,dt,p,W,nk){if(f.fall>.02||f.down){f.kk=null;return}
  const sc=f.c.s,m=k.m,w=ss(0,1,k.w),cy=Math.cos(f.yaw),sy=Math.sin(f.yaw),B=f.B,jp=f.jp,A=KKV;
  {const i=Math.min(KKE-1,k.r|0),u=k.r-i,a=i*KKN;for(let j=0;j<KKN;j++)A[j]=mix(KKT[a+j],KKT[a+KKN+j],u)/1000}
  // distancia y altura: el cuerpo entra más o menos y el talón busca la cara. Si el rival esquiva, ya no lo sigue
- if(p&&k.r<KKC&&!(o.dg>0)&&!p.hit){const dx=o.hd[0]-f.x,dz=o.hd[2]-f.z,q=p.demo?[1.1,1.56]:[dx*sy+dz*cy,o.hd[1]],e=1-Math.exp(-14*dt);k.z+=(cl(q[0]-1.19*sc,-.4,.2)-k.z)*e;k.h+=(cl(q[1]-1.5*sc,-.3,.14)-k.h)*e}
+ if(p&&k.r<KKC&&!(o.dg>0)&&!p.hit){const dx=o.hd[0]-f.x,dz=o.hd[2]-f.z,q=p.demo?[1.1,1.56]:[dx*sy+dz*cy,o.hd[1]],e=1-Math.exp(-14*dt);k.z+=(cl(q[0]-1.24*sc,-.68,.2)-k.z)*e;k.h+=(cl(q[1]-1.5*sc,-.3,.14)-k.h)*e}
  const r=k.r,fz=k.z*ss(0,10,r)*(1-ss(25,34,r))-.17*ss(25,33,r),dv=v=>{const x=v[0]*m;return[x*cy+v[2]*sy,v[1],v[2]*cy-x*sy]},at=(i,y=0)=>{const v=dv([A[i]*sc,A[i+1]*sc+y,A[i+2]*sc+fz]);return[f.x+v[0],v[1],f.z+v[2]]},
   dr=i=>V.n(dv([A[i],A[i+1],A[i+2]])),Y=RY(f.yaw),ro=i=>{const l=Math.hypot(A[i],A[i+1],A[i+2],A[i+3]),q=qm([A[i]/l,A[i+1]/l,m*A[i+2]/l,m*A[i+3]/l]);return RZ3(mul(Y,[q[0],q[1],q[2],0,q[3],q[4],q[5],0,q[6],q[7],q[8],0,0,0,0,1]),sc)},
   put=(M,v)=>{M[12]=v[0];M[13]=v[1];M[14]=v[2];return M},C=k.C||(k.C=new Float32Array(256)),G=k.G||(k.G=new Float32Array(256));G.set(B);
@@ -2536,6 +2536,20 @@ function sepB(L,dt){SEA=L.length>1?1.2:1.6;const Z=[];for(const f of L){if(f.bEc
   armV(A,L[j],i,dt);const a=V.s(A.E,A.E0),b=V.s(A.W,A.W0);st[i]=[...a,...b];
   const u0=V.n(V.s(A.E0,A.S)),v0=V.n(V.s(A.W0,A.E0)),u1=V.n(V.s(A.E,A.S)),v1=V.n(V.s(A.W,A.E)),n0=V.x(u0,v0),n1=V.x(u1,v1),w=ss(.06,.3,Math.min(V.l(n0),V.l(n1))),a0=V.n(n0),a1=V.n(n1),RU=sepR(u0,a0,u1,a1,w),RF=sepR(v0,a0,v1,a1,w);
   mxv(A.m,RU,A.S,A.S);mxv(A.n,RF,A.E0,A.E);mxv(A.h,RF,A.W0,A.W)}}
+
+// la pierna de la patada no atraviesa al rival (solo dibujo, corrige f.VB): al tocar se apoya en su cuerpo, dobla la rodilla y resbala por delante.
+// Dos pasadas: antes de separar los brazos (cabeza y tronco) y después (también brazos y guantes, ya en su sitio)
+function patSep(f,o,dt,ar){const k=f.kk,R=o.bER;if(!R||o.rag&&o.rag.t>.5)return;const g=-k.m,b=g>0?10:13,sc=f.c.s,B=f.VB,W=vB(o),M=i=>B.subarray((b+i)*16,(b+i)*16+16),H=tp(M(0),[g*HP[0],HP[1],0]),K0=tp(M(0),[g*KN[0],KN[1],KN[2]]),A0=tp(M(1),[g*AN[0],AN[1],AN[2]]),T0=V.s(tp(M(2),[g*TOE[0],TOE[1],TOE[2]]),A0);
+ if(!ar)k.d0=k.D||0;const l=Math.hypot(f.x-o.x,f.z-o.z)||1,n=[(f.x-o.x)/l,0,(f.z-o.z)/l],po=nz(prj(V.s(K0,H),V.n(V.s(A0,H))),[0,1,0]),rs=o.c.s,L=[];
+ if(ar)for(const i of[0,1]){const q_=i?-1:1,c=(i?7:4)*16,J=(j,p)=>tp(W.subarray(c+j*16,c+j*16+16),[q_*p[0],p[1],p[2]]),e=J(1,EL),w=J(2,WR);L.push([J(0,SH),e,.046*rs],[e,w,.04*rs],[w,J(2,sepH),.05*rs])}
+ const base=ar?k.Da:0,dep=(K,A)=>{let m=0;const T=V.a(A,T0);for(const[p,q_,r,c]of[[H,K,.07,5],[K,A,.05,8],[A,T,.035,4]])for(let i=1;i<=c;i++){const x=V.mix(p,q_,i/c);m=Math.max(m,sepQ(W,R,x,r*sc));for(const[y,z,s]of L)m=Math.max(m,r*sc+s-segD(x,y,z)[0])}return m},sol=D=>limb(H,V.a(A0,V.m(n,D-base)),.441*sc,.4115*sc,po);
+ // lo que hace falta recoger ahora, y se suelta poco a poco
+ let D=Math.max(base,k.d0-5*dt),s=sol(D),bd=9,bD=D;for(let i=0;i<26&&D<.8;i++){const d=dep(s[0],s[1]);if(d<bd-.004){bd=d;bD=D}if(d<.006)break;D+=Math.max(.012,d*.8);s=sol(D)}if(bd>=.006){if(bD<D)s=sol(D=bD);
+  // sin sitio hacia atrás (el rival se metió en el camino): prueba por encima y por los lados
+  if(bd>.02)for(const w of[[n[0],1,n[2]],[0,1,0],[n[2],.6,-n[0]],[-n[2],.6,n[0]]])for(let e=.08;e<.65;e+=.08){const t=limb(H,V.a(A0,V.m(V.n(w),e)),.441*sc,.4115*sc,po),d=dep(t[0],t[1]);if(d<bd-.004){bd=d;s=t;k.alt=1}}}
+ k.Da=k.D=D;if(D-base<1e-4&&!k.alt)return;k.alt=0;const[kn,ak,kq]=s,F_=Array.from(M(2)),z=td(F_,[g*AN[0],AN[1],AN[2]]);
+ B.set(AL(sc,[g*(KN[0]-HP[0]),KN[1]-HP[1],KN[2]],[0,0,1],V.s(kn,H),kq,[g*HP[0],HP[1],0],H),b*16);B.set(AL(sc,[g*(AN[0]-KN[0]),AN[1]-KN[1],AN[2]-KN[2]],[0,0,1],V.s(ak,kn),kq,[g*KN[0],KN[1],KN[2]],kn),b*16+16);F_[12]=ak[0]-z[0];F_[13]=ak[1]-z[1];F_[14]=ak[2]-z[2];B.set(F_,b*16+32);
+ if(!ar&&f.lgP){const q_=f.lgP[g>0?0:1];q_.K=kn;q_.Z=ak}}
 
 // ---------- lógica de pelea
 let mode='menu',rival=0,train=false,round=1,clock=90,kick=0,zoom=0,ts=1,tsT=0,msgT=0,ex=0,fl=0,shake=0,bodyOn=false,joy=[0,0],paused=false,camM=0,sc=[],seq=0,cnt=0,cntT=0,taps=0,dn=null,combo=0,comboT=0,endR=null,rep=null,tmr=[],now=0,flash=0;
@@ -2906,7 +2920,7 @@ function sim(dt){const[a,b]=F,dx=b.x-a.x,dz=b.z-a.z,ds=Math.hypot(dx,dz)||1;
  const X=b.x-a.x,Z=b.z-a.z,D=Math.hypot(X,Z)||1,mn=.84;{const ah=estD(a).hd,bh=estD(b).hd,hx=ah[0]-bh[0],hy=ah[1]-bh[1],hz=ah[2]-bh[2],h=Math.hypot(hx,hy,hz);if(h<.29&&!b.gone&&!a.down&&!b.down&&a.fall<.1&&b.fall<.1){const e=Math.min(.29-h,dt*(1.2+22*(.29-h)))/2/D;a.x-=X*e;a.z-=Z*e;b.x+=X*e;b.z+=Z*e}}if(D<mn&&!b.gone&&!a.down&&!b.down){const e=Math.min(mn-D,dt*2.4)/2/D;a.x-=X*e;a.z-=Z*e;b.x+=X*e;b.z+=Z*e}
  if(mode=='down'&&!dn.fin){if(!F[dn===F[0]?1:0].gp)cntT+=dt;if(dn.down&&cntT>=1){cntT=0;cnt++;if(CFG.reg)S.cnt();if(dn===F[0]&&cnt==1)$('up').hidden=false;if(cnt>=10)finish(F[dn===F[0]?1:0],CFG.reg?'Nocaut':'Nocaut técnico');else{if(CFG.reg)msg(String(cnt));else if(cnt==2&&dn===F[0])msg('¡Defiéndete!');else if(cnt==7)com('El árbitro está a punto de detenerla.');if(cnt>=dn.upAt)rise(dn)}}
   taps=Math.max(0,taps-dt*2.2);}
- pose(a,b.gone?entFarOf(a):b,dt);if(!b.gone)pose(b,a,dt);for(let i=0;i<2;i++){const f=F[i],p=f.p;if(mode=='fight'&&p&&!p.hit&&p.k!='gnp'&&!p.demo)(p.k=='kick'?kickScan:hitScan)(f,F[1-i])}visB(a,dt);if(!b.gone)visB(b,dt);legB(b.gone?[a]:F,dt);sepB(b.gone?[a]:F,dt);HT+=dt;if(!MG&&mode!='menu'){huSim(a,dt);huSim(b,dt)}goSim();
+ pose(a,b.gone?entFarOf(a):b,dt);if(!b.gone)pose(b,a,dt);for(let i=0;i<2;i++){const f=F[i],p=f.p;if(mode=='fight'&&p&&!p.hit&&p.k!='gnp'&&!p.demo)(p.k=='kick'?kickScan:hitScan)(f,F[1-i])}visB(a,dt);if(!b.gone)visB(b,dt);legB(b.gone?[a]:F,dt);if(a.kk&&!b.gone)patSep(a,b,dt,0);sepB(b.gone?[a]:F,dt);if(a.kk&&!b.gone)patSep(a,b,dt,1);HT+=dt;if(!MG&&mode!='menu'){huSim(a,dt);huSim(b,dt)}goSim();
  if((mode!='menu'&&!rep&&mode!='end'||mode=='end'&&!rep&&endR&&!endR.w.win)&&!(KOI&&F[KOI.v]&&F[KOI.v].down&&ri-KOI.i>RN-110)){const s=REC[ri%RN]||(REC[ri%RN]=new Float32Array(512));s.set(vB(a));s.set(vB(b),256);RT[ri%RN]=HT;ri++}}
 
 // ---------- entrada
