@@ -422,7 +422,6 @@ window.TEXTOS_EN = {
 "Compacto y marcado como piedra tallada. Entra, conecta y sale.": "Compact and cut like carved stone. Gets in, lands and gets out.",
 "Técnico y paciente. Trabaja de afuera hacia adentro.": "Technical and patient. Works from the outside in.",
 "Hombros enormes y cintura fina. Explota en ráfagas y luego respira.": "Huge shoulders and a thin waist. Explodes in bursts and then breathes.",
-"Brazos, pecho y espalda llenos de tinta. Te corta el paso y pega con las dos manos.": "Arms, chest and back covered in ink. Cuts you off and hits with both hands.",
 "Tú": "You",
 "Tu peleador, equilibrado en todo.": "Your fighter, balanced in everything.",
 "Giro de capoeira": "Capoeira spin kick",
